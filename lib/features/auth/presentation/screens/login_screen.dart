@@ -205,17 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       label: 'Forgot password?',
                       onPressed: _submitting
                           ? null
-                          : () {
-                              ScaffoldMessenger.of(context)
-                                ..clearSnackBars()
-                                ..showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Password reset is coming in Phase 15.',
-                                    ),
-                                  ),
-                                );
-                            },
+                          : () => context.go(RouteNames.forgotPassword),
                       variant: AppButtonVariant.text,
                       isFullWidth: false,
                     ),

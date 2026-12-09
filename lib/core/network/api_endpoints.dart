@@ -22,6 +22,8 @@ class ApiEndpoints {
   static const String updateProfile = '/auth/profile';
   static const String changePassword = '/auth/password';
   static const String registerDistributor = '/auth/register/distributor';
+  static const String requestPasswordResetOtp = '/auth/password/forgot';
+  static const String resetPasswordWithOtp = '/auth/password/reset';
 
   // ─── Owner — core (Phase 5) ──────────────────────────────────────
   static const String ownerBranches = '/owner/branches';

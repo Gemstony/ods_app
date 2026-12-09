@@ -161,6 +161,34 @@ class AuthRepository {
     });
   }
 
+  Future<ApiResult<void>> requestPasswordResetOtp({required String email}) {
+    return ApiResult.guard(() async {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.requestPasswordResetOtp,
+        data: {'email': email.trim().toLowerCase()},
+      );
+    });
+  }
+
+  Future<ApiResult<void>> resetPasswordWithOtp({
+    required String email,
+    required String otp,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    return ApiResult.guard(() async {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.resetPasswordWithOtp,
+        data: {
+          'email': email.trim().toLowerCase(),
+          'otp': otp.trim(),
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        },
+      );
+    });
+  }
+
   // ─── Envelope extraction ──────────────────────────────────
   /// Validates the standard `{success, message, data}` envelope from the
   /// backend and returns `data`. Throws a descriptive `AppException` if

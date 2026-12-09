@@ -70,6 +70,22 @@ void main() {
       );
     });
 
+    test('password recovery routes are allowed while signed out', () {
+      for (final path in [
+        RouteNames.forgotPassword,
+        RouteNames.resetPassword,
+      ]) {
+        expect(
+          AppRouter.resolveRedirect(
+            location: path,
+            isRestoring: false,
+            role: null,
+          ),
+          isNull,
+        );
+      }
+    });
+
     test('on splash → allowed (splash handles navigation)', () {
       expect(
         AppRouter.resolveRedirect(

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../config/app_config.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/distributor/presentation/screens/distributor_dashboard_screen.dart';
 import '../../features/manager/presentation/screens/manager_dashboard_screen.dart';
@@ -37,6 +39,20 @@ class AppRouter {
         GoRoute(
           path: RouteNames.register,
           builder: (_, __) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: RouteNames.forgotPassword,
+          builder: (_, __) => const ForgotPasswordScreen(),
+        ),
+        GoRoute(
+          path: RouteNames.resetPassword,
+          redirect: (_, state) =>
+              state.extra is String && (state.extra as String).isNotEmpty
+                  ? null
+                  : RouteNames.forgotPassword,
+          builder: (_, state) => ResetPasswordScreen(
+            email: state.extra as String,
+          ),
         ),
         GoRoute(
           path: RouteNames.owner,
@@ -80,6 +96,8 @@ class AppRouter {
   static const Set<String> _authRoutes = {
     RouteNames.login,
     RouteNames.register,
+    RouteNames.forgotPassword,
+    RouteNames.resetPassword,
   };
 
   /// Pure redirect logic — exposed for unit tests.

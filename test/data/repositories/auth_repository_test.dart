@@ -14,12 +14,11 @@ class _MockAdapter implements HttpClientAdapter {
   _MockAdapter({
     required this.statusCode,
     required this.body,
-    this.responseHeaders,
   });
 
   final int statusCode;
   final Map<String, dynamic>? body;
-  final Map<String, List<String>>? responseHeaders;
+  RequestOptions? lastRequestOptions;
 
   @override
   Future<ResponseBody> fetch(
@@ -27,12 +26,12 @@ class _MockAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    lastRequestOptions = options;
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
-        ...?responseHeaders,
       },
     );
   }
@@ -255,6 +254,59 @@ void main() {
       final result = await repo.refresh(refreshToken: 'invalid');
       expect(result, isA<ApiFailure>());
       expect(result.failureOrNull!.message, contains('Invalid or expired'));
+    });
+  });
+
+  group('AuthRepository.passwordReset', () {
+    test('requests an OTP with a normalized email address', () async {
+      final adapter = _MockAdapter(
+        statusCode: 200,
+        body: {
+          'success': true,
+          'message':
+              'If an account matches this email, a code will be sent to its registered phone. Wait 5 minutes before requesting another code.',
+          'data': null,
+        },
+      );
+      final repo = AuthRepository(dio: _dioWith(adapter));
+
+      final result =
+          await repo.requestPasswordResetOtp(email: ' Ahmed@ods.test ');
+
+      expect(result, isA<ApiSuccess>());
+      expect(adapter.lastRequestOptions?.path, '/auth/password/forgot');
+      expect(adapter.lastRequestOptions?.data['email'], 'ahmed@ods.test');
+    });
+
+    test('submits OTP and confirmed password to the reset endpoint', () async {
+      final adapter = _MockAdapter(
+        statusCode: 200,
+        body: {
+          'success': true,
+          'message': 'Password updated.',
+          'data': null,
+        },
+      );
+      final repo = AuthRepository(dio: _dioWith(adapter));
+
+      final result = await repo.resetPasswordWithOtp(
+        email: 'Ahmed@ods.test',
+        otp: '123456',
+        password: 'new-secure-pass',
+        passwordConfirmation: 'new-secure-pass',
+      );
+
+      expect(result, isA<ApiSuccess>());
+      expect(adapter.lastRequestOptions?.path, '/auth/password/reset');
+      expect(
+        adapter.lastRequestOptions?.data,
+        {
+          'email': 'ahmed@ods.test',
+          'otp': '123456',
+          'password': 'new-secure-pass',
+          'password_confirmation': 'new-secure-pass',
+        },
+      );
     });
   });
 }
