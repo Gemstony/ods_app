@@ -16,8 +16,8 @@ class DarEsSalaamMapPicker extends StatefulWidget {
 
   static const darEsSalaam = LatLng(-6.7924, 39.2083);
   static final _bounds = LatLngBounds(
-    LatLng(-8.25, 38.25),
-    LatLng(-5.65, 40.75),
+    const LatLng(-8.25, 38.25),
+    const LatLng(-5.65, 40.75),
   );
 
   final LatLng? initialPosition;
@@ -41,6 +41,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
   ));
 
   final _mapController = MapController();
+  final _mapKey = GlobalKey();
   final _searchController = TextEditingController();
   List<_PlaceResult> _results = const [];
   bool _isSearching = false;
@@ -65,7 +66,8 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
     if (cachedResults != null) {
       setState(() {
         _results = cachedResults;
-        _searchError = cachedResults.isEmpty ? 'No places found. Try another name.' : null;
+        _searchError =
+            cachedResults.isEmpty ? 'No places found. Try another name.' : null;
       });
       return;
     }
@@ -111,14 +113,17 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
       if (!mounted) return;
       setState(() {
         _results = places;
-        _searchError = places.isEmpty ? 'No places found. Try another name.' : null;
+        _searchError =
+            places.isEmpty ? 'No places found. Try another name.' : null;
       });
     } on DioException {
       if (!mounted) return;
-      setState(() => _searchError = 'Search is unavailable. Check your connection and try again.');
+      setState(() => _searchError =
+          'Search is unavailable. Check your connection and try again.');
     } catch (_) {
       if (!mounted) return;
-      setState(() => _searchError = 'Could not read search results. Please try again.');
+      setState(() =>
+          _searchError = 'Could not read search results. Please try again.');
     } finally {
       if (mounted) setState(() => _isSearching = false);
     }
@@ -128,18 +133,34 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
     final point = place.point;
     field.didChange(point);
     widget.onChanged?.call(point);
-    _mapController.move(point, 16);
+    FocusScope.of(context).unfocus();
     setState(() {
       _searchController.text = place.name;
       _results = const [];
       _searchError = null;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      _mapController.move(point, 16);
+      final mapContext = _mapKey.currentContext;
+      if (mapContext != null) {
+        Scrollable.ensureVisible(
+          mapContext,
+          alignment: 0.15,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        );
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) => FormField<LatLng>(
         initialValue: widget.initialPosition,
-        validator: (value) => widget.errorText ??
+        validator: (value) =>
+            widget.errorText ??
             (value == null ? 'Select a location on the map.' : null),
         builder: (field) {
           final selected = field.value;
@@ -214,14 +235,18 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
                         ListTile(
                           dense: true,
                           leading: const Icon(Icons.place_outlined),
-                          title: Text(place.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                          onTap: widget.enabled ? () => _selectPlace(place, field) : null,
+                          title: Text(place.name,
+                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                          onTap: widget.enabled
+                              ? () => _selectPlace(place, field)
+                              : null,
                         ),
                     ],
                   ),
                 ),
               const SizedBox(height: 10),
               SizedBox(
+                key: _mapKey,
                 height: 360,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -276,7 +301,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
                       if (!widget.enabled)
                         Positioned.fill(
                           child: ColoredBox(
-                            color: Colors.black.withOpacity(0.15),
+                            color: Colors.black.withValues(alpha: 0.15),
                           ),
                         ),
                     ],

@@ -11,6 +11,7 @@ import '../../../shared/presentation/widgets/verification_code_entry_sheet.dart'
 import '../providers/rider_active_providers.dart';
 import '../providers/rider_dashboard_providers.dart';
 import '../providers/rider_tasks_providers.dart';
+import '../widgets/rider_delivery_details_sheet.dart';
 
 class RiderActiveTab extends ConsumerStatefulWidget {
   const RiderActiveTab({super.key});
@@ -60,6 +61,10 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
           child: _ActiveDeliveryCard(
             delivery: delivery,
             isBusy: _busyIds.contains(delivery.id),
+            onTap: () => RiderDeliveryDetailsSheet.show(
+              context,
+              delivery: delivery,
+            ),
             onPickup: () => _onPickupTap(delivery),
             onDeliver: () => _onDeliverTap(delivery),
           ),
@@ -194,7 +199,7 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
     _showSnackbar('Delivery completed. Nice work!');
   }
 
-   bool _handleIfVerificationRequired({
+  bool _handleIfVerificationRequired({
     required ApiResult<Delivery> result,
     required Delivery delivery,
     required String codeType,
@@ -242,12 +247,14 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
 class _ActiveDeliveryCard extends StatelessWidget {
   final Delivery delivery;
   final bool isBusy;
+  final VoidCallback onTap;
   final VoidCallback onPickup;
   final VoidCallback onDeliver;
 
   const _ActiveDeliveryCard({
     required this.delivery,
     required this.isBusy,
+    required this.onTap,
     required this.onPickup,
     required this.onDeliver,
   });
@@ -256,106 +263,109 @@ class _ActiveDeliveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.primary, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.delivery_dining_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  delivery.trackingId,
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              DeliveryStatusChip(status: delivery.status),
-            ],
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            border: Border.all(color: AppColors.primary, width: 1.5),
           ),
-          const SizedBox(height: AppSpacing.sm),
-
-          if (delivery.pickupAddress != null)
-            _AddressRow(
-              icon: Icons.warehouse_outlined,
-              label: 'Pickup',
-              value: delivery.pickupAddress!,
-            ),
-          if (_destinationLabel() != null) ...[
-            if (delivery.pickupAddress != null)
-              const SizedBox(height: AppSpacing.xxs),
-            _AddressRow(
-              icon: Icons.place_outlined,
-              label: 'Drop at',
-              value: _destinationLabel()!,
-            ),
-          ],
-
-          if (delivery.recipientName != null ||
-              delivery.recipientPhone != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              ),
-              child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
                   const Icon(
-                    Icons.person_outline_rounded,
-                    size: 16,
+                    Icons.delivery_dining_rounded,
                     color: AppColors.primary,
+                    size: 20,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (delivery.recipientName != null)
-                          Text(
-                            delivery.recipientName!,
-                            style: text.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        if (delivery.recipientPhone != null)
-                          Text(
-                            delivery.recipientPhone!,
-                            style: text.bodySmall?.copyWith(
-                              color: AppColors.onSurfaceMuted,
-                            ),
-                          ),
-                      ],
+                    child: Text(
+                      delivery.trackingId,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  DeliveryStatusChip(status: delivery.status),
                 ],
               ),
-            ),
-          ],
-
-          const SizedBox(height: AppSpacing.md),
-
-          _PrimaryCta(
-            status: delivery.status,
-            isBusy: isBusy,
-            onPickup: onPickup,
-            onDeliver: onDeliver,
+              const SizedBox(height: AppSpacing.sm),
+              if (delivery.pickupAddress != null)
+                _AddressRow(
+                  icon: Icons.warehouse_outlined,
+                  label: 'Pickup',
+                  value: delivery.pickupAddress!,
+                ),
+              if (_destinationLabel() != null) ...[
+                if (delivery.pickupAddress != null)
+                  const SizedBox(height: AppSpacing.xxs),
+                _AddressRow(
+                  icon: Icons.place_outlined,
+                  label: 'Drop at',
+                  value: _destinationLabel()!,
+                ),
+              ],
+              if (delivery.recipientName != null ||
+                  delivery.recipientPhone != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (delivery.recipientName != null)
+                              Text(
+                                delivery.recipientName!,
+                                style: text.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            if (delivery.recipientPhone != null)
+                              Text(
+                                delivery.recipientPhone!,
+                                style: text.bodySmall?.copyWith(
+                                  color: AppColors.onSurfaceMuted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              _PrimaryCta(
+                status: delivery.status,
+                isBusy: isBusy,
+                onPickup: onPickup,
+                onDeliver: onDeliver,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

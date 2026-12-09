@@ -11,6 +11,9 @@ import '../../../../../shared/providers/auth_provider.dart';
 import '../../../../../widgets/widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
 
+// Set to true to restore WhatsApp ordering in distributor delivery flows.
+const bool _showWhatsAppOrderOption = false;
+
 /// Step 2 (Receive) / Step 1 (Send): enter order details.
 ///
 /// Two modes (per the ODS doc):
@@ -113,9 +116,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
       return;
     }
 
-    final items = _mode == 'exgo'
-        ? _buildExgoItems()
-        : _buildWhatsappItems();
+    final items = _mode == 'exgo' ? _buildExgoItems() : _buildWhatsappItems();
 
     if (items.isEmpty) {
       ScaffoldMessenger.of(context)
@@ -174,24 +175,24 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                       label: Text('M-Commerce'),
                       icon: Icon(Icons.cloud_outlined),
                     ),
-                    ButtonSegment(
-                      value: 'whatsapp',
-                      label: Text('WhatsApp'),
-                      icon: Icon(Icons.chat_outlined),
-                    ),
+                    if (_showWhatsAppOrderOption)
+                      ButtonSegment(
+                        value: 'whatsapp',
+                        label: Text('WhatsApp'),
+                        icon: Icon(Icons.chat_outlined),
+                      ),
                   ],
                   selected: {_mode},
-                  onSelectionChanged: (s) =>
-                      setState(() => _mode = s.first),
+                  onSelectionChanged: (s) => setState(() => _mode = s.first),
                 ),
 
                 const SizedBox(height: AppSpacing.lg),
 
                 // ─── Mode-specific input ─────────────────────
-                if (_mode == 'exgo')
-                  _buildExgoSection()
-                else
+                if (_mode == 'whatsapp' && _showWhatsAppOrderOption)
                   _buildWhatsappSection(),
+                if (_mode != 'whatsapp' || !_showWhatsAppOrderOption)
+                  _buildExgoSection(),
 
                 if (widget.showContactPhone) ...[
                   const SizedBox(height: AppSpacing.lg),
@@ -333,8 +334,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                borderRadius:
-                    BorderRadius.circular(AppSpacing.radiusMd),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 border: Border.all(color: AppColors.border),
               ),
               child: Column(
