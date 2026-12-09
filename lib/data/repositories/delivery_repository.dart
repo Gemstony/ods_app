@@ -125,10 +125,23 @@ class DeliveryRepository {
   Future<ApiResult<List<Delivery>>> listAtBranch() {
     return ApiResult.guard(() async {
       final response = await _dio.get<Map<String, dynamic>>(
-        '/manager/packages',
+        ApiEndpoints.managerPackages,
       );
       final data = _extractData(response);
       return _extractList(data, Delivery.fromJson);
+    });
+  }
+
+  Future<ApiResult<Delivery>> assignManagerPackageToRider(
+    int deliveryId,
+    int riderId,
+  ) {
+    return ApiResult.guard(() async {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '${ApiEndpoints.managerPackages}/$deliveryId/assign',
+        data: {'rider_id': riderId},
+      );
+      return Delivery.fromJson(_extractData(response));
     });
   }
 

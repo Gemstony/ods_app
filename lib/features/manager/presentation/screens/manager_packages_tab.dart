@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/delivery.dart';
+import '../../../../data/models/rider_assignment_option.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../shared/presentation/screens/delivery_detail_screen.dart';
+import '../../../../shared/providers/repository_providers.dart';
 import '../providers/manager_delivery_providers.dart';
 import '../providers/manager_packages_providers.dart';
 
@@ -14,11 +16,18 @@ import '../providers/manager_packages_providers.dart';
 /// Shows deliveries sitting at the branch waiting for a Rider, ordered
 /// oldest-first, with per-package aging. Filters by age bucket so
 /// managers can focus on what's been sitting too long.
-class ManagerPackagesTab extends ConsumerWidget {
+class ManagerPackagesTab extends ConsumerStatefulWidget {
   const ManagerPackagesTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ManagerPackagesTab> createState() => _ManagerPackagesTabState();
+}
+
+class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
+  final Set<int> _assigningPackageIds = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
     final packagesAsync = ref.watch(managerPackagesProvider);
     final filter = ref.watch(packageAgeFilterProvider);
 
@@ -39,9 +48,7 @@ class ManagerPackagesTab extends ConsumerWidget {
               // the filter so counts are always accurate.
               packagesAsync.maybeWhen(
                 data: (_) => _SummaryBanner(
-                  packages: ref
-                      .watch(managerPackagesProvider)
-                      .valueOrNull ??
+                  packages: ref.watch(managerPackagesProvider).valueOrNull ??
                       const [],
                 ),
                 orElse: () => const SizedBox.shrink(),
@@ -54,12 +61,10 @@ class ManagerPackagesTab extends ConsumerWidget {
         const Divider(height: 1),
         Expanded(
           child: packagesAsync.when(
-            loading: () =>
-                const LoadingView(message: 'Loading packages…'),
+            loading: () => const LoadingView(message: 'Loading packages…'),
             error: (_, __) => ErrorView(
               message: 'Could not load packages at branch.',
-              onRetry: () =>
-                  ref.invalidate(managerPackagesProvider),
+              onRetry: () => ref.invalidate(managerPackagesProvider),
             ),
             data: (packages) {
               if (packages.isEmpty) {
@@ -84,10 +89,16 @@ class ManagerPackagesTab extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (_, i) {
                     final pkg = packages[i];
-                    return DeliveryCard(
-                      delivery: pkg,
-                      trailing: _AgingChip(hours: pkg.hoursAtBranch),
-                      onTap: () => _openDetail(context, ref, pkg),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DeliveryCard(
+                          delivery: pkg,
+                          trailing: _AgingChip(hours: pkg.hoursAtBranch),
+                          onTap: () => _openDetail(context, ref, pkg),
+                        ),
+                        _assignmentPanel(pkg),
+                      ],
                     );
                   },
                 ),
@@ -97,6 +108,345 @@ class ManagerPackagesTab extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Widget _assignmentPanel(Delivery package) {
+    final isAssigned = package.status == DeliveryStatus.assigned;
+    final canAssign = package.serviceType == ServiceType.receive &&
+        package.riderId == null &&
+        (package.status == DeliveryStatus.paid ||
+            package.status == DeliveryStatus.batched);
+    final canReassign = package.serviceType == ServiceType.receive &&
+        isAssigned &&
+        package.acceptedAt == null &&
+        package.riderId != null;
+    final isBusy = _assigningPackageIds.contains(package.id);
+
+    if (!canAssign && !canReassign) return const SizedBox.shrink();
+
+    final riderName = package.riderName ?? 'Rider #${package.riderId ?? ''}';
+    final title =
+        canReassign ? 'Awaiting rider acceptance' : 'Ready for a rider';
+    final detail = canReassign
+        ? 'Assigned to $riderName · waiting in the rider Tasks tab'
+        : 'No rider assigned yet';
+
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            canReassign
+                ? Icons.pending_actions_rounded
+                : Icons.person_add_alt_1,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                Text(
+                  detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceMuted,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          FilledButton.tonalIcon(
+            key: Key('assign-package-${package.id}'),
+            onPressed: isBusy ? null : () => _assignPackage(package),
+            icon: isBusy
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(
+                    canReassign
+                        ? Icons.swap_horiz_rounded
+                        : Icons.person_add_alt_1_rounded,
+                  ),
+            label: Text(canReassign ? 'Change rider' : 'Assign rider'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _assignPackage(Delivery package) async {
+    if (_assigningPackageIds.contains(package.id)) return;
+    setState(() => _assigningPackageIds.add(package.id));
+
+    try {
+      final ridersResult =
+          await ref.read(staffRepositoryProvider).listAvailableRiders();
+      if (!mounted) return;
+
+      List<RiderAssignmentOption>? riders;
+      String? ridersError;
+      ridersResult.fold(
+        onSuccess: (value) => riders = value,
+        onFailure: (failure) => ridersError = failure.message,
+      );
+
+      if (ridersError != null) {
+        _showSnackbar(ridersError!);
+        return;
+      }
+      if (riders!.isEmpty) {
+        _showSnackbar('No active riders are available at this branch.');
+        return;
+      }
+
+      setState(() => _assigningPackageIds.remove(package.id));
+      final selectedRider = await _showRiderPicker(package, riders!);
+      if (selectedRider == null || !mounted) return;
+
+      setState(() => _assigningPackageIds.add(package.id));
+      final result = await ref
+          .read(deliveryRepositoryProvider)
+          .assignManagerPackageToRider(package.id, selectedRider.id);
+      if (!mounted) return;
+
+      result.fold(
+        onSuccess: (_) {
+          ref.invalidate(managerPackagesProvider);
+          _showSnackbar(
+            'Assigned to ${selectedRider.name}. The rider can accept it from Tasks.',
+          );
+        },
+        onFailure: (failure) {
+          ref.invalidate(managerPackagesProvider);
+          _showSnackbar(failure.message);
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _assigningPackageIds.remove(package.id));
+      }
+    }
+  }
+
+  Future<RiderAssignmentOption?> _showRiderPicker(
+    Delivery package,
+    List<RiderAssignmentOption> riders,
+  ) {
+    return showModalBottomSheet<RiderAssignmentOption>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) {
+        RiderAssignmentOption? selectedRider;
+        final isReassignment = package.status == DeliveryStatus.assigned;
+        final currentRiderName =
+            package.riderName ?? 'Rider #${package.riderId ?? ''}';
+
+        return StatefulBuilder(
+          builder: (context, setModalState) => Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.82,
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.md,
+              AppSpacing.screenH,
+              AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppSpacing.radiusXl),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  isReassignment ? 'Change assigned rider' : 'Assign a rider',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '${package.trackingId} · ${riders.length} available '
+                  '${riders.length == 1 ? 'rider' : 'riders'}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceMuted,
+                      ),
+                ),
+                if (isReassignment) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.warningSurface,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    ),
+                    child: Text(
+                      'Currently with $currentRiderName. You can change the '
+                      'assignment because the rider has not accepted it yet.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: riders.length,
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(height: AppSpacing.xs),
+                    itemBuilder: (context, index) {
+                      final rider = riders[index];
+                      final isSelected = selectedRider?.id == rider.id;
+
+                      return Material(
+                        color: isSelected
+                            ? AppColors.primary.withValues(alpha: 0.08)
+                            : Colors.white,
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusMd),
+                        child: InkWell(
+                          key: Key('rider-option-${rider.id}'),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                          onTap: () => setModalState(
+                            () => selectedRider = rider,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor:
+                                      AppColors.primary.withValues(alpha: 0.12),
+                                  foregroundColor: AppColors.primary,
+                                  child: Text(
+                                    rider.name.isEmpty
+                                        ? 'R'
+                                        : rider.name[0].toUpperCase(),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        rider.name,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      Text(
+                                        rider.phone,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.onSurfaceMuted,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  isSelected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.onSurfaceMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const Key('confirm-package-assignment'),
+                        onPressed: selectedRider == null
+                            ? null
+                            : () =>
+                                Navigator.of(sheetContext).pop(selectedRider),
+                        icon: Icon(
+                          isReassignment
+                              ? Icons.swap_horiz_rounded
+                              : Icons.person_add_alt_1_rounded,
+                        ),
+                        label: Text(
+                          isReassignment
+                              ? 'Change assignment'
+                              : 'Assign package',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSnackbar(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _openDetail(

@@ -43,6 +43,7 @@ class ApiEndpoints {
   // ─── Manager (Phase 6) ───────────────────────────────────────────
   static const String managerStaff = '/manager/staff';
   static const String managerDeliveries = '/manager/deliveries';
+  static const String managerAssignmentRiders = '/manager/assignment/riders';
   static const String managerBranch = '/manager/branch';
   static const String managerPackages = '/manager/packages';
   static const String managerDashboard = '/manager/dashboard';

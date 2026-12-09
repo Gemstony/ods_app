@@ -122,6 +122,7 @@ class Delivery {
   final String currency;
 
   final int? riderId;
+  final String? riderName;
   final DateTime? assignedAt;
   final DateTime? assignmentExpiresAt;
   final DateTime? acceptedAt;
@@ -187,6 +188,7 @@ class Delivery {
     this.discountReason,
     this.totalAmount,
     this.riderId,
+    this.riderName,
     this.assignedAt,
     this.assignmentExpiresAt,
     this.acceptedAt,
@@ -214,6 +216,7 @@ class Delivery {
   factory Delivery.fromJson(Map<String, dynamic> json) {
     final rawStatus = json['status'] as String;
     final rawTicket = json['dispatcher_ticket'];
+    final rawRider = json['rider'];
 
     return Delivery(
       id: asInt(json['id']),
@@ -271,6 +274,7 @@ class Delivery {
           json['total_amount'] == null ? null : asDouble(json['total_amount']),
       currency: json['currency'] as String? ?? 'TZS',
       riderId: json['rider_id'] == null ? null : asInt(json['rider_id']),
+      riderName: rawRider is Map ? asStringOrNull(rawRider['name']) : null,
       assignedAt: parseDate(json['assigned_at']),
       assignmentExpiresAt: parseDate(json['assignment_expires_at']),
       acceptedAt: parseDate(json['accepted_at']),

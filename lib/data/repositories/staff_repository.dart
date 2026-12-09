@@ -5,6 +5,7 @@ import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_result.dart';
 import '../models/auth/auth_user.dart';
 import '../models/create_user_input.dart';
+import '../models/rider_assignment_option.dart';
 
 /// Manager's staff management for their own branch.
 ///
@@ -42,6 +43,24 @@ class StaffRepository {
       );
 
       return _extractList(response);
+    });
+  }
+
+  Future<ApiResult<List<RiderAssignmentOption>>> listAvailableRiders() {
+    return ApiResult.guard(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.managerAssignmentRiders,
+      );
+      final data = response.data?['data'];
+      if (data is! Map<String, dynamic> || data['data'] is! List) {
+        throw StateError('Unexpected available-rider response shape.');
+      }
+      return (data['data'] as List)
+          .whereType<Map>()
+          .map((json) => RiderAssignmentOption.fromJson(
+                Map<String, dynamic>.from(json),
+              ))
+          .toList(growable: false);
     });
   }
 
@@ -100,8 +119,7 @@ class StaffRepository {
           if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
           if (vehicleType != null) 'vehicle_type': vehicleType,
           if (vehicleColor != null) 'vehicle_color': vehicleColor,
-          if (vehicleOwnership != null)
-            'vehicle_ownership': vehicleOwnership,
+          if (vehicleOwnership != null) 'vehicle_ownership': vehicleOwnership,
           if (plateNumber != null) 'plate_number': plateNumber,
         },
       );
