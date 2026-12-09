@@ -9,7 +9,6 @@ import '../wizards/widgets/service_picker_sheet.dart';
 import 'distributor_history_tab.dart';
 import 'distributor_home_tab.dart';
 import 'distributor_profile_tab.dart';
-import 'distributor_rewards_tab.dart';
 
 class DistributorDashboardScreen extends StatelessWidget {
   const DistributorDashboardScreen({super.key});
@@ -65,11 +64,6 @@ class DistributorDashboardScreen extends StatelessWidget {
           label: 'History',
           icon: Icons.receipt_long_rounded,
           body: DistributorHistoryTab(),
-        ),
-        const RoleDashboardTab(
-          label: 'Rewards',
-          icon: Icons.card_giftcard_rounded,
-          body: DistributorRewardsTab(),
         ),
         const RoleDashboardTab(
           label: 'Profile',

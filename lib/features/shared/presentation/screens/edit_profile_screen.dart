@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../data/models/auth/auth_user.dart';
 import '../../../../shared/providers/auth_provider.dart';
@@ -146,6 +147,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 label: 'Phone',
                 hint: '0712 345 678',
                 keyboardType: TextInputType.phone,
+                inputFormatters: tanzaniaPhoneInputFormatters,
                 prefixIcon: Icons.phone_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.done,

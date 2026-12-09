@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../../core/utils/validators.dart';
 import '../../../../../widgets/dar_es_salaam_map_picker.dart';
 import '../../../../../widgets/widgets.dart';
@@ -44,7 +45,9 @@ class _SendRecipientStepState extends State<SendRecipientStep> {
   LatLng? get _initialMapPosition {
     final latitude = double.tryParse(_latController.text);
     final longitude = double.tryParse(_lngController.text);
-    if (latitude == null || longitude == null || (latitude == 0 && longitude == 0)) return null;
+    if (latitude == null ||
+        longitude == null ||
+        (latitude == 0 && longitude == 0)) return null;
     return LatLng(latitude, longitude);
   }
 
@@ -118,6 +121,7 @@ class _SendRecipientStepState extends State<SendRecipientStep> {
                   label: 'Recipient phone',
                   hint: '0712 345 678',
                   keyboardType: TextInputType.phone,
+                  inputFormatters: tanzaniaPhoneInputFormatters,
                   prefixIcon: Icons.phone_outlined,
                   textInputAction: TextInputAction.next,
                   validator: (v) => Validators.phone(v),

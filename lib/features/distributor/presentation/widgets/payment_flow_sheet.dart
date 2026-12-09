@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/tanzania_phone_input_formatters.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../data/models/delivery.dart';
 import '../../../../data/models/payment.dart';
 import '../../../../shared/providers/auth_provider.dart';
@@ -66,10 +67,12 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
   }
 
   static String _normalizePhone(String raw) {
-    final t = raw.trim().replaceAll(' ', '');
-    if (t.startsWith('+255') && t.length == 13) return t.substring(1);
-    if (t.startsWith('0') && t.length == 10) return '255${t.substring(1)}';
-    return t;
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('255') && digits.length == 12) return digits;
+    if (digits.startsWith('0') && digits.length == 10) {
+      return '255${digits.substring(1)}';
+    }
+    return digits;
   }
 
   @override
@@ -200,12 +203,9 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         TextField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(12),
-          ],
+          inputFormatters: tanzaniaPhoneInputFormatters,
           decoration: const InputDecoration(
-            hintText: '255712345678',
+            hintText: '0712 345 678 or 255712345678',
             prefixIcon: Icon(Icons.phone_rounded),
             border: OutlineInputBorder(),
           ),
@@ -244,15 +244,17 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
   }
 
   void _onSubmit() {
-    final phone = _phoneController.text.trim();
-    if (!RegExp(r'^255\d{9}$').hasMatch(phone)) {
+    final rawPhone = _phoneController.text.trim();
+    final phoneError = Validators.phone(rawPhone);
+    if (phoneError != null) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text('Enter a valid phone in 255XXXXXXXXX format.'),
+        ..showSnackBar(SnackBar(
+          content: Text(phoneError),
         ));
       return;
     }
+    final phone = _normalizePhone(rawPhone);
     ref
         .read(paymentFlowProvider(widget.delivery.id).notifier)
         .initiate(phoneNumber: phone);

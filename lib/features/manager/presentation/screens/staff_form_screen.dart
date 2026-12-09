@@ -6,6 +6,8 @@ import 'package:ods_app/features/manager/presentation/providers/manager_dashboar
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/tanzania_phone_input_formatters.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../data/models/auth/auth_user.dart';
 import '../../../../data/models/create_user_input.dart';
 import '../providers/manager_branch_providers.dart';
@@ -291,6 +293,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 label: 'Phone',
                 hint: '0712 345 678',
                 keyboardType: TextInputType.phone,
+                inputFormatters: tanzaniaPhoneInputFormatters,
                 prefixIcon: Icons.phone_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
@@ -458,12 +461,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
   }
 
   String? _validatePhone(String? v) {
-    final s = (v ?? '').replaceAll(RegExp(r'[\s\-]'), '');
-    if (s.isEmpty) return 'Phone is required.';
-    if (!RegExp(r'^(?:\+?255|0)(?:6[1-9]|7[1-9])\d{7}$').hasMatch(s)) {
-      return 'Enter a valid Tanzania phone number.';
-    }
-    return null;
+    return Validators.required(v, label: 'Phone') ?? Validators.phone(v);
   }
 
   String? _validatePassword(String? v) {

@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/routing/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../data/models/auth/auth_user.dart';
 import '../../../../data/repositories/auth_repository.dart';
@@ -174,7 +175,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-
               Form(
                 key: _formKey,
                 autovalidateMode: _autoValidate,
@@ -194,7 +194,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           Validators.minLength(v, 2, label: 'Your name'),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-
                     AppTextField(
                       controller: _distributorIdController,
                       label: 'Distributor ID',
@@ -212,7 +211,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-
                     AppTextField(
                       controller: _emailController,
                       label: 'Email',
@@ -225,12 +223,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           _serverFieldErrors['email'] ?? Validators.email(v),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-
                     AppTextField(
                       controller: _phoneController,
                       label: 'Phone',
                       hint: '0712 345 678',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: tanzaniaPhoneInputFormatters,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.phone_outlined,
                       enabled: !_submitting,
@@ -238,7 +236,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           _serverFieldErrors['phone'] ?? Validators.phone(v),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-
                     AppTextField(
                       controller: _passwordController,
                       label: 'Password',
@@ -252,7 +249,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           Validators.password(v, minLength: 8),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-
                     AppTextField(
                       controller: _passwordConfirmController,
                       label: 'Confirm password',
@@ -260,12 +256,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textInputAction: TextInputAction.done,
                       prefixIcon: Icons.lock_outline_rounded,
                       enabled: !_submitting,
-                      validator: (v) =>
-                          Validators.confirmPassword(v, _passwordController.text),
+                      validator: (v) => Validators.confirmPassword(
+                          v, _passwordController.text),
                       onFieldSubmitted: (_) => _onSubmit(),
                     ),
                     const SizedBox(height: AppSpacing.md),
-
                     AppButton(
                       label: 'Create account',
                       onPressed: _onSubmit,
@@ -274,7 +269,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: AppSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -286,9 +280,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => context.go(RouteNames.login),
+                    onPressed:
+                        _submitting ? null : () => context.go(RouteNames.login),
                     child: const Text('Sign in'),
                   ),
                 ],

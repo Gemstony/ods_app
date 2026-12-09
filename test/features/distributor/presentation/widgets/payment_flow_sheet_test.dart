@@ -61,6 +61,7 @@ class _FakePaymentRepo extends PaymentRepository {
   final ApiResult<Payment>? refreshResult;
   int initiateCalls = 0;
   int refreshCalls = 0;
+  String? initiatedPhone;
 
   @override
   Future<ApiResult<Payment>> initiate({
@@ -69,6 +70,7 @@ class _FakePaymentRepo extends PaymentRepository {
     PaymentStage stage = PaymentStage.full,
   }) async {
     initiateCalls++;
+    initiatedPhone = phoneNumber;
     return initiateResult ??
         ApiSuccess(_payment(status: PaymentStatus.processing));
   }
@@ -160,9 +162,24 @@ void main() {
     await tester.pump();
 
     expect(
-      find.textContaining('valid phone'),
+      find.textContaining('Tanzania phone number'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('normalizes a valid local Tanzania phone for payment',
+      (tester) async {
+    final repo = _FakePaymentRepo();
+    await tester.pumpWidget(_wrapSheet(repo: repo, onResult: (_) {}));
+    await _openSheet(tester);
+
+    await tester.enterText(find.byType(TextField).first, '0712345678');
+    await tester.tap(find.text('Send USSD prompt'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(repo.initiateCalls, 1);
+    expect(repo.initiatedPhone, '255712345678');
   });
 
   testWidgets('submit calls repository', (tester) async {

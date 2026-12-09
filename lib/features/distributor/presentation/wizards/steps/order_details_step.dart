@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/validators.dart';
+import '../../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../../data/models/delivery.dart';
 import '../../../../../data/models/delivery_input.dart';
 import '../../../../../shared/providers/auth_provider.dart';
@@ -210,6 +211,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                     label: 'Phone',
                     hint: '0712 345 678',
                     keyboardType: TextInputType.phone,
+                    inputFormatters: tanzaniaPhoneInputFormatters,
                     prefixIcon: Icons.phone_outlined,
                     helperText:
                         'Used by the branch and rider to reach you at pickup.',

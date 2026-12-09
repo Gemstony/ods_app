@@ -5,6 +5,8 @@ import 'package:ods_app/features/owner/presentation/providers/owner_branch_provi
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/tanzania_phone_input_formatters.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../data/models/auth/auth_user.dart';
 import '../../../../data/models/branch.dart';
 import '../../../../data/models/create_user_input.dart';
@@ -13,6 +15,7 @@ import '../../../../widgets/widgets.dart';
 import '../providers/owner_user_providers.dart';
 import '../../../../shared/providers/dashboard_providers.dart';
 import '../../../../data/models/branch.dart';
+
 /// Create a new user (Manager / Receiver / Rider).
 ///
 /// Role-conditional field display:
@@ -96,8 +99,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
       nida: _role == 'rider' ? _nidaController.text.trim() : null,
       sex: _role == 'rider' ? _sex : null,
       dateOfBirth: _role == 'rider' ? _dobController.text.trim() : null,
-      vehicleType:
-          _role == 'rider' ? _vehicleTypeController.text.trim() : null,
+      vehicleType: _role == 'rider' ? _vehicleTypeController.text.trim() : null,
       vehicleColor:
           _role == 'rider' ? _vehicleColorController.text.trim() : null,
       vehicleOwnership: _role == 'rider' ? _vehicleOwnership : null,
@@ -176,9 +178,8 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                   ButtonSegment(value: 'rider', label: Text('Rider')),
                 ],
                 selected: {_role},
-                onSelectionChanged: _submitting
-                    ? null
-                    : (s) => setState(() => _role = s.first),
+                onSelectionChanged:
+                    _submitting ? null : (s) => setState(() => _role = s.first),
               ),
               const SizedBox(height: AppSpacing.md),
 
@@ -190,8 +191,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
-                    _serverErrors['name'] ??
-                    _required(v, 'Full name'),
+                    _serverErrors['name'] ?? _required(v, 'Full name'),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -201,8 +201,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                 prefixIcon: Icons.mail_outline,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
-                validator: (v) =>
-                    _serverErrors['email'] ?? _validateEmail(v),
+                validator: (v) => _serverErrors['email'] ?? _validateEmail(v),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -210,11 +209,11 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                 label: 'Phone',
                 hint: '0712 345 678',
                 keyboardType: TextInputType.phone,
+                inputFormatters: tanzaniaPhoneInputFormatters,
                 prefixIcon: Icons.phone_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
-                validator: (v) =>
-                    _serverErrors['phone'] ?? _validatePhone(v),
+                validator: (v) => _serverErrors['phone'] ?? _validatePhone(v),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -265,9 +264,8 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                             child: Text('${b.name} (${b.code})'),
                           ))
                       .toList(growable: false),
-                  onChanged: _submitting
-                      ? null
-                      : (v) => setState(() => _branchId = v),
+                  onChanged:
+                      _submitting ? null : (v) => setState(() => _branchId = v),
                   validator: (v) => v == null ? 'Branch is required.' : null,
                 ),
               ),
@@ -302,8 +300,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(20),
                   ],
-                  validator: (v) =>
-                      _serverErrors['nida'] ?? _validateNida(v),
+                  validator: (v) => _serverErrors['nida'] ?? _validateNida(v),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
@@ -325,8 +322,8 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                   hint: 'YYYY-MM-DD',
                   prefixIcon: Icons.calendar_today_outlined,
                   enabled: !_submitting,
-                  validator: (v) => _serverErrors['date_of_birth'] ??
-                      _validateDate(v),
+                  validator: (v) =>
+                      _serverErrors['date_of_birth'] ?? _validateDate(v),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
@@ -414,12 +411,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
   }
 
   String? _validatePhone(String? v) {
-    final s = (v ?? '').replaceAll(RegExp(r'[\s\-]'), '');
-    if (s.isEmpty) return 'Phone is required.';
-    if (!RegExp(r'^(?:\+?255|0)(?:6[1-9]|7[1-9])\d{7}$').hasMatch(s)) {
-      return 'Enter a valid Tanzania phone number.';
-    }
-    return null;
+    return Validators.required(v, label: 'Phone') ?? Validators.phone(v);
   }
 
   String? _validatePassword(String? v) {

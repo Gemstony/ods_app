@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../../core/utils/validators.dart';
 import '../../../../../widgets/widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
@@ -111,6 +112,7 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
                   label: 'Recipient phone',
                   hint: '0712 345 678',
                   keyboardType: TextInputType.phone,
+                  inputFormatters: tanzaniaPhoneInputFormatters,
                   prefixIcon: Icons.phone_outlined,
                   textInputAction: TextInputAction.next,
                   validator: (v) => Validators.phone(v),
@@ -153,8 +155,7 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
                   hint: 'e.g. Nairobi Road Station',
                   prefixIcon: Icons.directions_bus_outlined,
                   textInputAction: TextInputAction.done,
-                  helperText:
-                      'Where the recipient will collect the package.',
+                  helperText: 'Where the recipient will collect the package.',
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     return s.isEmpty
