@@ -11,19 +11,23 @@ import '../../../../widgets/widgets.dart';
 import '../providers/receiver_history_providers.dart';
 import '../providers/receiver_regional_providers.dart';
 
-/// The Receiver's Regional tab — regional deliveries at the branch, with
-/// the two-step dispatch flow:
+/// Regional dispatch operations at the origin branch.
 ///
-///   batched    → Assign to me         → assigned
-///   assigned   → Dispatch             → dispatched (+ ticket)
-///   dispatched → Confirm arrival      → delivered
+/// Manager mode dispatches paid deliveries directly, without assignment.
+/// The legacy receiver view remains in this file but is no longer in the
+/// Receiver dashboard and its API access is denied.
 ///
 /// `Confirm arrival` closes the loop from the ORIGIN branch's perspective
-/// (Phase 9.5). The origin receiver taps it only after the recipient or
+/// (Phase 9.5). The manager taps it only after the recipient or
 /// bus provider has acknowledged receipt. Once confirmed, the delivery
 /// drops out of the Regional tab and appears in History.
 class ReceiverRegionalTab extends ConsumerStatefulWidget {
-  const ReceiverRegionalTab({super.key});
+  final bool managerMode;
+
+  const ReceiverRegionalTab({
+    super.key,
+    this.managerMode = false,
+  });
 
   @override
   ConsumerState<ReceiverRegionalTab> createState() =>
@@ -37,17 +41,21 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
 
-    if (user == null || !user.dispatcherEnabled) {
+    final hasAccess = user != null &&
+        (widget.managerMode ? user.isManager : user.dispatcherEnabled);
+    if (!hasAccess) {
       return const _DispatcherGateMessage();
     }
 
-    final async = ref.watch(receiverRegionalProvider);
+    final async = widget.managerMode
+        ? ref.watch(managerRegionalProvider)
+        : ref.watch(receiverRegionalProvider);
 
     return async.when(
       loading: () => const LoadingView(message: 'Loading regional deliveries…'),
       error: (_, __) => ErrorView(
         message: 'Could not load regional deliveries.',
-        onRetry: () => ref.invalidate(receiverRegionalProvider),
+        onRetry: _invalidateRegional,
       ),
       data: (_) => _buildContent(context),
     );
@@ -55,10 +63,13 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
 
   Widget _buildContent(BuildContext context) {
     final filter = ref.watch(receiverRegionalFilterProvider);
-    final filtered = ref.watch(filteredReceiverRegionalProvider);
-    final hasAny =
-        (ref.watch(receiverRegionalProvider).valueOrNull ?? const [])
-            .isNotEmpty;
+    final regionalAsync = widget.managerMode
+        ? ref.watch(managerRegionalProvider)
+        : ref.watch(receiverRegionalProvider);
+    final filtered = widget.managerMode
+        ? ref.watch(filteredManagerRegionalProvider)
+        : ref.watch(filteredReceiverRegionalProvider);
+    final hasAny = (regionalAsync.valueOrNull ?? const <Delivery>[]).isNotEmpty;
 
     return Column(
       children: [
@@ -70,8 +81,7 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: () async {
-              ref.invalidate(receiverRegionalProvider);
-              await ref.read(receiverRegionalProvider.future);
+              await _refreshRegional();
             },
             child: filtered.isEmpty
                 ? _buildEmptyScrollable(hasAny: hasAny)
@@ -80,6 +90,24 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
         ),
       ],
     );
+  }
+
+  void _invalidateRegional() {
+    if (widget.managerMode) {
+      ref.invalidate(managerRegionalProvider);
+    } else {
+      ref.invalidate(receiverRegionalProvider);
+    }
+  }
+
+  Future<void> _refreshRegional() async {
+    if (widget.managerMode) {
+      ref.invalidate(managerRegionalProvider);
+      await ref.read(managerRegionalProvider.future);
+    } else {
+      ref.invalidate(receiverRegionalProvider);
+      await ref.read(receiverRegionalProvider.future);
+    }
   }
 
   Widget _buildList(List<Delivery> regional) {
@@ -93,6 +121,7 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: _RegionalDeliveryCard(
             delivery: delivery,
+            managerMode: widget.managerMode,
             isBusy: _busyIds.contains(delivery.id),
             onAssign: () => _onAssignTap(delivery),
             onDispatch: () => _onDispatchTap(delivery),
@@ -111,9 +140,8 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
         const SizedBox(height: 80),
         hasAny
             ? _FilterEmptyState(
-                onClear: () => ref
-                    .read(receiverRegionalFilterProvider.notifier)
-                    .clear(),
+                onClear: () =>
+                    ref.read(receiverRegionalFilterProvider.notifier).clear(),
               )
             : const _NoRegionalState(),
       ],
@@ -125,14 +153,16 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
     setState(() => _busyIds.add(delivery.id));
 
     final repo = ref.read(deliveryRepositoryProvider);
-    final result = await repo.assignRegionalDispatcher(delivery.id);
+    final result = widget.managerMode
+        ? await repo.assignManagerRegionalDispatcher(delivery.id)
+        : await repo.assignRegionalDispatcher(delivery.id);
 
     if (!mounted) return;
     setState(() => _busyIds.remove(delivery.id));
 
     result.fold(
       onSuccess: (_) {
-        ref.invalidate(receiverRegionalProvider);
+        _invalidateRegional();
         _showSnackbar('Dispatcher assigned. Ready to dispatch.');
       },
       onFailure: (f) => _showSnackbar(f.message),
@@ -150,25 +180,39 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
     setState(() => _busyIds.add(delivery.id));
 
     final repo = ref.read(deliveryRepositoryProvider);
-    final result = await repo.dispatchRegionalProvider(
-      delivery.id,
-      providerName: form.providerName,
-      providerType: form.providerType,
-      ticketNumber: form.ticketNumber,
-      routeFrom: form.routeFrom,
-      routeTo: form.routeTo,
-      transportFare: form.transportFare,
-      notes: form.notes,
-    );
+    final result = widget.managerMode
+        ? await repo.dispatchManagerRegionalProvider(
+            delivery.id,
+            providerName: form.providerName,
+            providerType: form.providerType,
+            ticketNumber: form.ticketNumber,
+            routeFrom: form.routeFrom,
+            routeTo: form.routeTo,
+            transportFare: form.transportFare,
+            notes: form.notes,
+          )
+        : await repo.dispatchRegionalProvider(
+            delivery.id,
+            providerName: form.providerName,
+            providerType: form.providerType,
+            ticketNumber: form.ticketNumber,
+            routeFrom: form.routeFrom,
+            routeTo: form.routeTo,
+            transportFare: form.transportFare,
+            notes: form.notes,
+          );
 
     if (!mounted) return;
     setState(() => _busyIds.remove(delivery.id));
 
     result.fold(
       onSuccess: (d) {
-        ref.invalidate(receiverRegionalProvider);
+        _invalidateRegional();
         final ticketNum = d.dispatcherTicket?.ticketNumber ?? 'created';
-        _showSnackbar('Dispatched via ${form.providerName}. Ticket $ticketNum.');
+        final message = ticketNum == 'created' || ticketNum.isEmpty
+            ? 'Dispatched via ${form.providerName}.'
+            : 'Dispatched via ${form.providerName}. Ticket $ticketNum.';
+        _showSnackbar(message);
       },
       onFailure: (f) => _showSnackbar(f.message),
     );
@@ -203,14 +247,16 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
     setState(() => _busyIds.add(delivery.id));
 
     final repo = ref.read(deliveryRepositoryProvider);
-    final result = await repo.confirmRegionalArrival(delivery.id);
+    final result = widget.managerMode
+        ? await repo.confirmManagerRegionalArrival(delivery.id)
+        : await repo.confirmRegionalArrival(delivery.id);
 
     if (!mounted) return;
     setState(() => _busyIds.remove(delivery.id));
 
     result.fold(
       onSuccess: (_) {
-        ref.invalidate(receiverRegionalProvider);
+        _invalidateRegional();
         ref.invalidate(receiverHistoryProvider);
         _showSnackbar('Arrival confirmed. Delivery complete.');
       },
@@ -252,6 +298,8 @@ class _FilterBar extends StatelessWidget {
           children: [
             _chip('All', null),
             const SizedBox(width: 6),
+            _chip('Paid', DeliveryStatus.paid),
+            const SizedBox(width: 6),
             _chip('Batched', DeliveryStatus.batched),
             const SizedBox(width: 6),
             _chip('Assigned', DeliveryStatus.assigned),
@@ -280,6 +328,7 @@ class _FilterBar extends StatelessWidget {
 
 class _RegionalDeliveryCard extends StatelessWidget {
   final Delivery delivery;
+  final bool managerMode;
   final bool isBusy;
   final VoidCallback onAssign;
   final VoidCallback onDispatch;
@@ -287,6 +336,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
 
   const _RegionalDeliveryCard({
     required this.delivery,
+    required this.managerMode,
     required this.isBusy,
     required this.onAssign,
     required this.onDispatch,
@@ -360,8 +410,23 @@ class _RegionalDeliveryCard extends StatelessWidget {
             _TicketBlock(ticket: ticket),
           ],
 
-          // CTAs by status
-          if (delivery.status == DeliveryStatus.batched) ...[
+          // Managers dispatch paid deliveries directly. Batched/assigned are
+          // kept dispatchable for regional deliveries already in the old flow.
+          if (managerMode &&
+              const {
+                DeliveryStatus.paid,
+                DeliveryStatus.batched,
+                DeliveryStatus.assigned,
+              }.contains(delivery.status)) ...[
+            const SizedBox(height: AppSpacing.md),
+            _ActionButton(
+              label: 'Dispatch via provider',
+              icon: Icons.local_shipping_rounded,
+              isBusy: isBusy,
+              onPressed: onDispatch,
+            ),
+          ] else if (!managerMode &&
+              delivery.status == DeliveryStatus.batched) ...[
             const SizedBox(height: AppSpacing.md),
             _ActionButton(
               label: 'Assign to me',
@@ -394,13 +459,20 @@ class _RegionalDeliveryCard extends StatelessWidget {
   Widget _destinationLine(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final parts = <String>[];
-    if (delivery.destinationRegion != null) parts.add(delivery.destinationRegion!);
-    if (delivery.destinationDistrict != null) parts.add(delivery.destinationDistrict!);
-    if (delivery.destinationBusStop != null) parts.add(delivery.destinationBusStop!);
+    if (delivery.destinationRegion != null) {
+      parts.add(delivery.destinationRegion!);
+    }
+    if (delivery.destinationDistrict != null) {
+      parts.add(delivery.destinationDistrict!);
+    }
+    if (delivery.destinationBusStop != null) {
+      parts.add(delivery.destinationBusStop!);
+    }
     final value = parts.isEmpty ? 'Regional destination' : parts.join(' · ');
     return Row(
       children: [
-        const Icon(Icons.place_outlined, size: 14, color: AppColors.onSurfaceMuted),
+        const Icon(Icons.place_outlined,
+            size: 14, color: AppColors.onSurfaceMuted),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(
@@ -467,7 +539,10 @@ class _TicketBlock extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  '${ticket.ticketNumber} · ${ticket.providerName}',
+                  ticket.ticketNumber == null ||
+                          ticket.ticketNumber!.trim().isEmpty
+                      ? ticket.providerName
+                      : '${ticket.ticketNumber} · ${ticket.providerName}',
                   style: text.bodySmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.onSurface,
@@ -543,13 +618,13 @@ class _ActionButton extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Dispatch form dialog (unchanged from 9.3)
+// Regional provider dispatch form dialog
 // ─────────────────────────────────────────────────────────────
 
 class _DispatchFormResult {
   final String providerName;
   final String providerType;
-  final String ticketNumber;
+  final String? ticketNumber;
   final String routeFrom;
   final String routeTo;
   final double? transportFare;
@@ -558,7 +633,7 @@ class _DispatchFormResult {
   const _DispatchFormResult({
     required this.providerName,
     required this.providerType,
-    required this.ticketNumber,
+    this.ticketNumber,
     required this.routeFrom,
     required this.routeTo,
     this.transportFare,
@@ -578,18 +653,23 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _providerName;
   late final TextEditingController _ticketNumber;
-  late final TextEditingController _routeFrom;
   late final TextEditingController _routeTo;
   late final TextEditingController _fare;
   late final TextEditingController _notes;
   String _providerType = 'bus';
+  static const _routeFromOptions = [
+    'Dar es Salaam',
+    'Mbeya',
+    'Mwanza',
+    'Arusha',
+  ];
+  String _routeFrom = 'Dar es Salaam';
 
   @override
   void initState() {
     super.initState();
     _providerName = TextEditingController();
     _ticketNumber = TextEditingController();
-    _routeFrom = TextEditingController();
     _routeTo = TextEditingController(
       text: widget.delivery.destinationRegion ?? '',
     );
@@ -603,7 +683,6 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
   void dispose() {
     _providerName.dispose();
     _ticketNumber.dispose();
-    _routeFrom.dispose();
     _routeTo.dispose();
     _fare.dispose();
     _notes.dispose();
@@ -619,8 +698,9 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
     Navigator.of(context).pop(_DispatchFormResult(
       providerName: _providerName.text.trim(),
       providerType: _providerType,
-      ticketNumber: _ticketNumber.text.trim(),
-      routeFrom: _routeFrom.text.trim(),
+      ticketNumber:
+          _ticketNumber.text.trim().isEmpty ? null : _ticketNumber.text.trim(),
+      routeFrom: _routeFrom,
       routeTo: _routeTo.text.trim(),
       transportFare: fare,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
@@ -667,21 +747,30 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
                 TextFormField(
                   controller: _ticketNumber,
                   decoration: const InputDecoration(
-                    labelText: 'Ticket number',
+                    labelText: 'Ticket number (optional)',
                     hintText: 'e.g. TKT-1234',
                   ),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 8),
-                TextFormField(
-                  controller: _routeFrom,
+                DropdownButtonFormField<String>(
+                  key: const Key('route-from-dropdown'),
+                  initialValue: _routeFrom,
                   decoration: const InputDecoration(
                     labelText: 'Route from',
-                    hintText: 'e.g. Dar es Salaam',
                   ),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Required' : null,
+                  items: _routeFromOptions
+                      .map(
+                        (region) => DropdownMenuItem(
+                          value: region,
+                          child: Text(region),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _routeFrom = value);
+                    }
+                  },
                 ),
                 const SizedBox(height: 8),
                 TextFormField(

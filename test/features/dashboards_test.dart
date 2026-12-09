@@ -132,7 +132,7 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     String? verificationCode,
   }) async =>
       throw StateError('Not stubbed in dashboard tests');
-      
+
   @override
   Future<ApiResult<List<Delivery>>> listReceiverRegional({
     List<DeliveryStatus>? statuses,
@@ -149,7 +149,7 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     int id, {
     required String providerName,
     required String providerType,
-    required String ticketNumber,
+    String? ticketNumber,
     required String routeFrom,
     required String routeTo,
     double? transportFare,
@@ -252,10 +252,10 @@ void main() {
     expect(navBar.destinations.length, 5);
     for (final label in [
       'Home',
-      'Staff',
       'Deliveries',
+      'Regional',
       'Packages',
-      'Profile'
+      'Settings',
     ]) {
       expect(find.text(label), findsWidgets);
     }
@@ -267,7 +267,7 @@ void main() {
     final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(navBar.destinations.length, 4);
 
-    for (final label in ['Home', 'History', 'Rewards', 'Profile']) {
+    for (final label in ['Home', 'Hours', 'History', 'Profile']) {
       expect(find.text(label), findsWidgets);
     }
 
@@ -285,13 +285,15 @@ void main() {
     }
   });
 
-  testWidgets('Receiver dashboard renders with 4 tabs', (tester) async {
+  testWidgets('Receiver dashboard renders without regional operations',
+      (tester) async {
     await _pumpDashboard(tester, const ReceiverDashboardScreen());
     final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(navBar.destinations.length, 4);
-    for (final label in ['Packages', 'Regional', 'History', 'Profile']) {
+    expect(navBar.destinations.length, 3);
+    for (final label in ['Packages', 'History', 'Profile']) {
       expect(find.text(label), findsWidgets);
     }
+    expect(find.text('Regional'), findsNothing);
   });
 
   testWidgets('Distributor FAB opens service picker with all 3 services',

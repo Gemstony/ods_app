@@ -270,9 +270,32 @@ class DeliveryRepository {
     List<DeliveryStatus>? statuses,
     int? perPage,
   }) {
+    return _listRegional(
+      ApiEndpoints.receiverRegional,
+      statuses: statuses,
+      perPage: perPage,
+    );
+  }
+
+  Future<ApiResult<List<Delivery>>> listManagerRegional({
+    List<DeliveryStatus>? statuses,
+    int? perPage,
+  }) {
+    return _listRegional(
+      ApiEndpoints.managerRegional,
+      statuses: statuses,
+      perPage: perPage,
+    );
+  }
+
+  Future<ApiResult<List<Delivery>>> _listRegional(
+    String endpoint, {
+    List<DeliveryStatus>? statuses,
+    int? perPage,
+  }) {
     return ApiResult.guard(() async {
       final response = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.receiverRegional,
+        endpoint,
         queryParameters: {
           if (statuses != null && statuses.isNotEmpty)
             'status': statuses.map((s) => s.name).join(','),
@@ -286,9 +309,20 @@ class DeliveryRepository {
   }
 
   Future<ApiResult<Delivery>> assignRegionalDispatcher(int id) {
+    return _assignRegionalDispatcher(ApiEndpoints.receiverRegional, id);
+  }
+
+  Future<ApiResult<Delivery>> assignManagerRegionalDispatcher(int id) {
+    return _assignRegionalDispatcher(ApiEndpoints.managerRegional, id);
+  }
+
+  Future<ApiResult<Delivery>> _assignRegionalDispatcher(
+    String endpoint,
+    int id,
+  ) {
     return ApiResult.guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
-        '${ApiEndpoints.receiverRegional}/$id/assign',
+        '$endpoint/$id/assign',
       );
       return Delivery.fromJson(_extractData(response));
     });
@@ -298,7 +332,54 @@ class DeliveryRepository {
     int id, {
     required String providerName,
     required String providerType,
-    required String ticketNumber,
+    String? ticketNumber,
+    required String routeFrom,
+    required String routeTo,
+    double? transportFare,
+    String? notes,
+  }) {
+    return _dispatchRegionalProvider(
+      ApiEndpoints.receiverRegional,
+      id,
+      providerName: providerName,
+      providerType: providerType,
+      ticketNumber: ticketNumber,
+      routeFrom: routeFrom,
+      routeTo: routeTo,
+      transportFare: transportFare,
+      notes: notes,
+    );
+  }
+
+  Future<ApiResult<Delivery>> dispatchManagerRegionalProvider(
+    int id, {
+    required String providerName,
+    required String providerType,
+    String? ticketNumber,
+    required String routeFrom,
+    required String routeTo,
+    double? transportFare,
+    String? notes,
+  }) {
+    return _dispatchRegionalProvider(
+      ApiEndpoints.managerRegional,
+      id,
+      providerName: providerName,
+      providerType: providerType,
+      ticketNumber: ticketNumber,
+      routeFrom: routeFrom,
+      routeTo: routeTo,
+      transportFare: transportFare,
+      notes: notes,
+    );
+  }
+
+  Future<ApiResult<Delivery>> _dispatchRegionalProvider(
+    String endpoint,
+    int id, {
+    required String providerName,
+    required String providerType,
+    String? ticketNumber,
     required String routeFrom,
     required String routeTo,
     double? transportFare,
@@ -306,11 +387,12 @@ class DeliveryRepository {
   }) {
     return ApiResult.guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
-        '${ApiEndpoints.receiverRegional}/$id/dispatch',
+        '$endpoint/$id/dispatch',
         data: {
           'provider_name': providerName,
           'provider_type': providerType,
-          'ticket_number': ticketNumber,
+          if (ticketNumber != null && ticketNumber.trim().isNotEmpty)
+            'ticket_number': ticketNumber.trim(),
           'route_from': routeFrom,
           'route_to': routeTo,
           if (transportFare != null) 'transport_fare': transportFare,
@@ -322,9 +404,20 @@ class DeliveryRepository {
   }
 
   Future<ApiResult<Delivery>> confirmRegionalArrival(int id) {
+    return _confirmRegionalArrival(ApiEndpoints.receiverRegional, id);
+  }
+
+  Future<ApiResult<Delivery>> confirmManagerRegionalArrival(int id) {
+    return _confirmRegionalArrival(ApiEndpoints.managerRegional, id);
+  }
+
+  Future<ApiResult<Delivery>> _confirmRegionalArrival(
+    String endpoint,
+    int id,
+  ) {
     return ApiResult.guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
-        '${ApiEndpoints.receiverRegional}/$id/confirm-arrival',
+        '$endpoint/$id/confirm-arrival',
       );
       return Delivery.fromJson(_extractData(response));
     });

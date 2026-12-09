@@ -13,7 +13,7 @@ class DispatcherTicket {
   final int dispatcherId;
   final String providerName;
   final String providerType; // 'bus' | 'cargo' | 'other'
-  final String ticketNumber;
+  final String? ticketNumber;
   final String routeFrom;
   final String routeTo;
   final double? transportFare;
@@ -36,7 +36,7 @@ class DispatcherTicket {
     required this.dispatcherId,
     required this.providerName,
     required this.providerType,
-    required this.ticketNumber,
+    this.ticketNumber,
     required this.routeFrom,
     required this.routeTo,
     required this.currency,
@@ -59,7 +59,7 @@ class DispatcherTicket {
       dispatcherId: asInt(json['dispatcher_id']),
       providerName: json['provider_name'] as String,
       providerType: json['provider_type'] as String,
-      ticketNumber: json['ticket_number'] as String,
+      ticketNumber: json['ticket_number'] as String?,
       routeFrom: json['route_from'] as String,
       routeTo: json['route_to'] as String,
       transportFare: json['transport_fare'] == null
@@ -73,9 +73,8 @@ class DispatcherTicket {
           : asInt(json['provider_confirmed_by']),
       ticketImagePath: json['ticket_image_path'] as String?,
       notes: json['notes'] as String?,
-      dispatcherName: rawDispatcher is Map
-          ? rawDispatcher['name'] as String?
-          : null,
+      dispatcherName:
+          rawDispatcher is Map ? rawDispatcher['name'] as String? : null,
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
     );

@@ -12,6 +12,8 @@ import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/dispatcher_ticket.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
+import 'package:ods_app/features/manager/presentation/screens/manager_regional_tab.dart';
+import 'package:ods_app/features/receiver/presentation/providers/receiver_regional_providers.dart';
 import 'package:ods_app/features/receiver/presentation/screens/receiver_regional_tab.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -36,12 +38,26 @@ AuthUser _dispatcherUser({bool enabled = true}) {
   );
 }
 
+AuthUser _managerUser() {
+  return const AuthUser(
+    id: 24,
+    name: 'Test Manager',
+    email: 'manager@ods.test',
+    phone: '0712345678',
+    role: 'manager',
+    status: 'active',
+    branchId: 7,
+    dispatcherEnabled: false,
+    permissions: [],
+  );
+}
+
 DispatcherTicket _ticket({
   int id = 100,
   int deliveryId = 7,
   String providerName = 'Kilimanjaro Express',
   String providerType = 'bus',
-  String ticketNumber = 'TKT-1234',
+  String? ticketNumber = 'TKT-1234',
   String routeFrom = 'Dar es Salaam',
   String routeTo = 'Arusha',
   double transportFare = 3500,
@@ -113,6 +129,8 @@ class _FakeDeliveryRepo extends DeliveryRepository {
   int confirmArrivalCallCount = 0;
   int? lastAssignedId;
   int? lastDispatchedId;
+  String? lastTicketNumber;
+  String? lastRouteFrom;
   int? lastConfirmedArrivalId;
 
   @override
@@ -142,7 +160,7 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     int id, {
     required String providerName,
     required String providerType,
-    required String ticketNumber,
+    String? ticketNumber,
     required String routeFrom,
     required String routeTo,
     double? transportFare,
@@ -150,6 +168,8 @@ class _FakeDeliveryRepo extends DeliveryRepository {
   }) async {
     dispatchCallCount++;
     lastDispatchedId = id;
+    lastTicketNumber = ticketNumber;
+    lastRouteFrom = routeFrom;
     if (dispatchResult == null) {
       throw StateError('dispatchResult not stubbed');
     }
@@ -188,8 +208,7 @@ void main() {
   setUpAll(AppConfig.initialize);
 
   // ─── Dispatcher gate ────────────────────────────────────
-  testWidgets('shows gate message for non-dispatcher receiver',
-      (tester) async {
+  testWidgets('shows gate message for non-dispatcher receiver', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: const ApiSuccess<List<Delivery>>([]),
@@ -248,11 +267,10 @@ void main() {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
-        _regional(id: 1, trackingId: 'ODS-BATCH', status: DeliveryStatus.batched),
         _regional(
-            id: 2,
-            trackingId: 'ODS-ASSIGN',
-            status: DeliveryStatus.assigned),
+            id: 1, trackingId: 'ODS-BATCH', status: DeliveryStatus.batched),
+        _regional(
+            id: 2, trackingId: 'ODS-ASSIGN', status: DeliveryStatus.assigned),
       ]),
     );
 
@@ -270,8 +288,7 @@ void main() {
   });
 
   // ─── CTA visibility ─────────────────────────────────────
-  testWidgets('batched shows "Assign to me" CTA, not dispatch',
-      (tester) async {
+  testWidgets('batched shows "Assign to me" CTA, not dispatch', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
@@ -329,8 +346,7 @@ void main() {
   });
 
   // ─── Assign flow ────────────────────────────────────────
-  testWidgets('assign calls API + shows snackbar + refreshes',
-      (tester) async {
+  testWidgets('assign calls API + shows snackbar + refreshes', (tester) async {
     _useLargeViewport(tester);
     final batched = _regional(id: 7, status: DeliveryStatus.batched);
     final assigned = _regional(id: 7, status: DeliveryStatus.assigned);
@@ -379,7 +395,7 @@ void main() {
   });
 
   // ─── Dispatch flow ──────────────────────────────────────
-  testWidgets('dispatch opens form dialog with required fields',
+  testWidgets('dispatch form offers optional ticket and default route origin',
       (tester) async {
     _useLargeViewport(tester);
     final assigned = _regional(
@@ -401,9 +417,10 @@ void main() {
 
     expect(find.text('Dispatch ODS-REG-1'), findsOneWidget);
     expect(find.text('Provider name'), findsOneWidget);
-    expect(find.text('Ticket number'), findsOneWidget);
+    expect(find.text('Ticket number (optional)'), findsOneWidget);
     expect(find.text('Route from'), findsOneWidget);
     expect(find.text('Route to'), findsOneWidget);
+    expect(find.text('Dar es Salaam'), findsOneWidget);
     expect(find.text('Arusha'), findsWidgets);
     expect(find.text('3500'), findsWidgets);
   });
@@ -427,8 +444,7 @@ void main() {
     expect(repo.dispatchCallCount, 0);
   });
 
-  testWidgets('dispatch form validation catches empty required fields',
-      (tester) async {
+  testWidgets('dispatch form still requires provider name', (tester) async {
     _useLargeViewport(tester);
     final assigned = _regional(
       id: 7,
@@ -449,11 +465,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Dispatch'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Required'), findsWidgets);
+    expect(find.text('Required'), findsOneWidget);
     expect(repo.dispatchCallCount, 0);
   });
 
-  testWidgets('dispatch calls API + shows snackbar with ticket number',
+  testWidgets('dispatch omits ticket number and submits selected route',
       (tester) async {
     _useLargeViewport(tester);
     final assigned = _regional(
@@ -464,7 +480,7 @@ void main() {
     final dispatched = _regional(
       id: 7,
       status: DeliveryStatus.dispatched,
-      ticket: _ticket(),
+      ticket: _ticket(ticketNumber: null),
     );
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([assigned]),
@@ -481,14 +497,19 @@ void main() {
       find.widgetWithText(TextFormField, 'Provider name'),
       'Kilimanjaro Express',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Ticket number'),
-      'TKT-1234',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Route from'),
+    expect(find.text('Dar es Salaam'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('route-from-dropdown')));
+    await tester.pumpAndSettle();
+    for (final region in [
       'Dar es Salaam',
-    );
+      'Mbeya',
+      'Mwanza',
+      'Arusha',
+    ]) {
+      expect(find.text(region), findsWidgets);
+    }
+    await tester.tap(find.text('Mbeya').last);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Dispatch'));
     await tester.pump();
@@ -496,11 +517,9 @@ void main() {
 
     expect(repo.dispatchCallCount, 1);
     expect(repo.lastDispatchedId, 7);
-    expect(
-      find.textContaining('Dispatched via Kilimanjaro Express'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Ticket TKT-1234'), findsOneWidget);
+    expect(repo.lastTicketNumber, isNull);
+    expect(repo.lastRouteFrom, 'Mbeya');
+    expect(find.text('Dispatched via Kilimanjaro Express.'), findsOneWidget);
   });
 
   testWidgets('dispatch failure shows error snackbar', (tester) async {
@@ -530,14 +549,6 @@ void main() {
       find.widgetWithText(TextFormField, 'Provider name'),
       'Express',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Ticket number'),
-      'TKT-1',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Route from'),
-      'DSM',
-    );
 
     await tester.tap(find.widgetWithText(FilledButton, 'Dispatch'));
     await tester.pump();
@@ -551,8 +562,7 @@ void main() {
   });
 
   // ─── Confirm arrival flow (9.5) ─────────────────────────
-  testWidgets('tapping Confirm arrival opens confirm dialog',
-      (tester) async {
+  testWidgets('tapping Confirm arrival opens confirm dialog', (tester) async {
     _useLargeViewport(tester);
     final dispatched = _regional(
       id: 7,
@@ -603,8 +613,7 @@ void main() {
     expect(repo.confirmArrivalCallCount, 0);
   });
 
-  testWidgets('confirming arrival calls API + shows snackbar',
-      (tester) async {
+  testWidgets('confirming arrival calls API + shows snackbar', (tester) async {
     _useLargeViewport(tester);
     final dispatched = _regional(
       id: 7,
@@ -639,8 +648,7 @@ void main() {
     );
   });
 
-  testWidgets('confirm-arrival failure shows error snackbar',
-      (tester) async {
+  testWidgets('confirm-arrival failure shows error snackbar', (tester) async {
     _useLargeViewport(tester);
     final dispatched = _regional(
       id: 7,
@@ -672,5 +680,30 @@ void main() {
       find.text('Delivery is not in dispatched state.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('manager can use regional operations without dispatcher flag',
+      (tester) async {
+    _useLargeViewport(tester);
+    final delivery = _regional(status: DeliveryStatus.paid);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWithValue(_managerUser()),
+          managerRegionalProvider.overrideWith((ref) async => [delivery]),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: ManagerRegionalTab()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ODS-REG-1'), findsOneWidget);
+    expect(find.text('Dispatch via provider'), findsOneWidget);
+    expect(find.text('Assign to me'), findsNothing);
+    expect(find.text('Regional dispatch access required.'), findsNothing);
   });
 }

@@ -4,7 +4,6 @@ import '../../../../widgets/role_dashboard_scaffold.dart';
 import 'receiver_history_tab.dart';
 import 'receiver_packages_tab.dart';
 import 'receiver_profile_tab.dart';
-import 'receiver_regional_tab.dart';
 
 class ReceiverDashboardScreen extends StatelessWidget {
   const ReceiverDashboardScreen({super.key});
@@ -19,12 +18,6 @@ class ReceiverDashboardScreen extends StatelessWidget {
           label: 'Packages',
           icon: Icons.inventory_2_rounded,
           body: ReceiverPackagesTab(),
-        ),
-        // Regional (Phase 9.3)
-        RoleDashboardTab(
-          label: 'Regional',
-          icon: Icons.local_shipping_rounded,
-          body: ReceiverRegionalTab(),
         ),
         // History (Phase 9.4)
         RoleDashboardTab(
