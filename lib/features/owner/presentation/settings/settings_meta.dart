@@ -70,6 +70,11 @@ const Map<String, SettingMeta> settingsMeta = {
   ),
 
   // ─── Batching ────────────────────────────────────────────
+  'batching.enabled': SettingMeta(
+    label: 'Batching enabled',
+    type: SettingInputType.bool,
+    hint: 'Allow the system to group eligible deliveries into batches',
+  ),
   'batching.window_minutes': SettingMeta(
     label: 'Batching window',
     type: SettingInputType.integer,

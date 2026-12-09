@@ -7,10 +7,12 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
 import 'package:ods_app/core/theme/app_colors.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/distributor_dashboard_kpis.dart';
 import 'package:ods_app/data/models/reward.dart';
 import 'package:ods_app/features/distributor/presentation/providers/distributor_dashboard_providers.dart';
 import 'package:ods_app/features/distributor/presentation/screens/distributor_home_tab.dart';
+import 'package:ods_app/features/shared/presentation/screens/delivery_detail_screen.dart';
 import 'package:ods_app/widgets/widgets.dart';
 
 void _useLargeViewport(WidgetTester tester) {
@@ -26,6 +28,7 @@ DistributorDashboardKpis _sample({
   int total = 9,
   double spent = 15000,
   bool tier1Available = false,
+  List<Delivery> recentDeliveries = const [],
 }) {
   return DistributorDashboardKpis(
     deliveries: DistributorDeliveryKpis(
@@ -52,7 +55,7 @@ DistributorDashboardKpis _sample({
       tier2Threshold: 50,
       tier1DiscountPercent: 50,
     ),
-    recentDeliveries: const [],
+    recentDeliveries: recentDeliveries,
     generatedAt: DateTime.now(),
   );
 }
@@ -95,7 +98,8 @@ void main() {
   });
 
   testWidgets('shows error state with retry', (tester) async {
-    await tester.pumpWidget(_wrap(error: const Failure(
+    await tester.pumpWidget(_wrap(
+        error: const Failure(
       type: FailureType.network,
       message: 'Offline',
     )));
@@ -177,5 +181,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Recent activity'), findsNothing);
+  });
+
+  testWidgets('opens delivery details when recent activity is tapped',
+      (tester) async {
+    _useLargeViewport(tester);
+    const delivery = Delivery(
+      id: 7,
+      trackingId: 'ODS-RECENT-007',
+      distributorId: 42,
+      serviceType: ServiceType.receive,
+      status: DeliveryStatus.pending_payment,
+      rawStatus: 'pending_payment',
+      discountAmount: 0,
+      currency: 'TZS',
+    );
+
+    await tester.pumpWidget(
+      _wrap(data: _sample(recentDeliveries: const [delivery])),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DeliveryCard));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(DeliveryDetailScreen), findsOneWidget);
   });
 }

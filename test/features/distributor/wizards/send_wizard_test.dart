@@ -6,10 +6,13 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
+import 'package:ods_app/data/models/branch.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/delivery_input.dart';
+import 'package:ods_app/data/repositories/branch_repository.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/features/distributor/presentation/wizards/new_send_delivery_wizard.dart';
+import 'package:ods_app/features/distributor/presentation/wizards/steps/send_review_step.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 
@@ -34,11 +37,29 @@ AuthUser _testUser() => const AuthUser(
       permissions: [],
     );
 
-class _FakeDeliveryRepo extends DeliveryRepository {
-  _FakeDeliveryRepo({this.preview, this.createResult}) : super(dio: Dio());
+Branch _testBranch({Map<String, dynamic>? operatingHours}) => Branch(
+      id: 5,
+      name: 'Kariakoo Branch',
+      code: 'KRK-01',
+      address: '123 Kariakoo',
+      latitude: -6.79,
+      longitude: 39.20,
+      operatingHours: operatingHours,
+      status: BranchStatus.active,
+    );
 
-  final PricePreviewResult? preview;
-  final Delivery? createResult;
+class _FakeBranchRepo extends BranchRepository {
+  _FakeBranchRepo({this.branches = const []}) : super(dio: Dio());
+
+  final List<Branch> branches;
+
+  @override
+  Future<ApiResult<List<Branch>>> listAvailableForPickup() async =>
+      ApiSuccess(branches);
+}
+
+class _FakeDeliveryRepo extends DeliveryRepository {
+  _FakeDeliveryRepo() : super(dio: Dio());
 
   PricePreviewInput? capturedPreviewInput;
   CreateDeliveryInput? capturedCreateInput;
@@ -49,14 +70,14 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     PricePreviewInput input,
   ) async {
     capturedPreviewInput = input;
-    return ApiSuccess(preview ?? _defaultPreview());
+    return ApiSuccess(_defaultPreview());
   }
 
   @override
   Future<ApiResult<Delivery>> create(CreateDeliveryInput input) async {
     createCallCount++;
     capturedCreateInput = input;
-    return ApiSuccess(createResult ?? _defaultDelivery());
+    return ApiSuccess(_defaultDelivery());
   }
 }
 
@@ -73,7 +94,7 @@ PricePreviewResult _defaultPreview() => const PricePreviewResult(
       currency: 'TZS',
     );
 
-Delivery _defaultDelivery() => Delivery(
+Delivery _defaultDelivery() => const Delivery(
       id: 1,
       trackingId: 'ODS-20261104-SEND01',
       distributorId: 42,
@@ -113,10 +134,14 @@ class _AutoPushHostState extends State<_AutoPushHost> {
 
 Widget _wrap({
   DeliveryRepository? deliveryRepo,
+  BranchRepository? branchRepo,
   AuthUser? user,
 }) {
   return ProviderScope(
     overrides: [
+      branchRepositoryProvider.overrideWithValue(
+        branchRepo ?? _FakeBranchRepo(branches: [_testBranch()]),
+      ),
       deliveryRepositoryProvider.overrideWithValue(
         deliveryRepo ?? _FakeDeliveryRepo(),
       ),
@@ -132,9 +157,14 @@ Widget _wrap({
 Future<void> _openWizard(
   WidgetTester tester, {
   DeliveryRepository? deliveryRepo,
+  BranchRepository? branchRepo,
   AuthUser? user,
 }) async {
-  await tester.pumpWidget(_wrap(deliveryRepo: deliveryRepo, user: user));
+  await tester.pumpWidget(_wrap(
+    deliveryRepo: deliveryRepo,
+    branchRepo: branchRepo,
+    user: user,
+  ));
   await tester.pump();
   await tester.pumpAndSettle();
 }
@@ -161,9 +191,53 @@ void main() {
     expect(find.text('Pickup contact phone'), findsNothing);
   });
 
-  // ─── Test 2: EXGO ID advances to step 2 (Pickup) ─────────────
-  testWidgets('order with EXGO ID advances to step 2 (Pickup)',
+  testWidgets('personal pickup blocks submission when nearest office is closed',
       (tester) async {
+    _useLargeViewport(tester);
+    final deliveryRepo = _FakeDeliveryRepo();
+    final branchRepo = _FakeBranchRepo(branches: [
+      _testBranch(operatingHours: const {
+        'monday': {'active': false, 'open': '09:00', 'close': '17:00'},
+      }),
+    ]);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          branchRepositoryProvider.overrideWithValue(branchRepo),
+          deliveryRepositoryProvider.overrideWithValue(deliveryRepo),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SendReviewStep(
+              items: const [],
+              pickupAddress: '123 Kariakoo',
+              pickupLatitude: -6.79,
+              pickupLongitude: 39.20,
+              recipientName: 'Test Recipient',
+              recipientPhone: '0712345678',
+              destinationAddress: '456 Upanga',
+              destinationLatitude: -6.78,
+              destinationLongitude: 39.22,
+              onBack: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Closed now'), findsOneWidget);
+    final submit = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Submit & pay'),
+    );
+    expect(submit.onPressed, isNull);
+    expect(deliveryRepo.createCallCount, 0);
+  });
+
+  // ─── Test 2: EXGO ID advances to step 2 (Pickup) ─────────────
+  testWidgets('order with EXGO ID advances to step 2 (Pickup)', (tester) async {
     _useLargeViewport(tester);
     await _openWizard(tester);
 
@@ -184,8 +258,7 @@ void main() {
   });
 
   // ─── Test 3: Pickup location advances to step 3 (Recipient) ──
-  testWidgets('pickup location advances to step 3 (Recipient)',
-      (tester) async {
+  testWidgets('pickup location advances to step 3 (Recipient)', (tester) async {
     _useLargeViewport(tester);
     await _openWizard(tester);
 

@@ -4,21 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/branch_operating_hours.dart';
 import '../../../../../data/models/branch.dart';
 import '../../../../../data/models/delivery.dart';
 import '../../../../../data/models/delivery_input.dart';
 import '../../../../../shared/providers/repository_providers.dart';
 import '../../../../../widgets/widgets.dart';
 import '../../providers/distributor_dashboard_providers.dart';
+import '../../widgets/branch_office_hours_widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
 
-/// Regional step 5: review + submit.
-///
-/// Shows ODS fee and bus fare as separate line items, then the total.
-/// Matches the ODS document:
-///   "Regional Delivery must show the total payable amount:
-///    ODS delivery fee + bus/cargo transport fare before the
-///    distributor confirms the request."
+/// Review the ODS amount due in-app and transport-payment instructions.
 class RegionalReviewStep extends ConsumerStatefulWidget {
   final Branch branch;
   final List<DeliveryItemInput> items;
@@ -27,7 +23,6 @@ class RegionalReviewStep extends ConsumerStatefulWidget {
   final String destinationRegion;
   final String destinationDistrict;
   final String destinationBusStop;
-  final double busCargoFare;
   final VoidCallback onBack;
 
   const RegionalReviewStep({
@@ -39,13 +34,11 @@ class RegionalReviewStep extends ConsumerStatefulWidget {
     required this.destinationRegion,
     required this.destinationDistrict,
     required this.destinationBusStop,
-    required this.busCargoFare,
     required this.onBack,
   });
 
   @override
-  ConsumerState<RegionalReviewStep> createState() =>
-      _RegionalReviewStepState();
+  ConsumerState<RegionalReviewStep> createState() => _RegionalReviewStepState();
 }
 
 class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
@@ -72,7 +65,6 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
         pickupBranchId: widget.branch.id,
         destinationRegion: widget.destinationRegion,
         destinationDistrict: widget.destinationDistrict,
-        busCargoFare: widget.busCargoFare,
         applyReward: false, // Discounts land in Phase 13
       ),
     );
@@ -91,6 +83,17 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
 
   Future<void> _submit() async {
     if (_preview == null) return;
+    if (!BranchOperatingHours.acceptsRequests(widget.branch)) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(
+          content:
+              Text('This branch is currently closed for delivery requests.'),
+          backgroundColor: AppColors.error,
+        ));
+      setState(() {});
+      return;
+    }
     setState(() => _submitting = true);
 
     final repo = ref.read(deliveryRepositoryProvider);
@@ -104,7 +107,6 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
         destinationRegion: widget.destinationRegion,
         destinationDistrict: widget.destinationDistrict,
         destinationBusStop: widget.destinationBusStop,
-        busCargoFare: widget.busCargoFare,
       ),
     );
 
@@ -129,8 +131,19 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
 
   @override
   Widget build(BuildContext context) {
+    final officeOpen = BranchOperatingHours.acceptsRequests(widget.branch);
     return Column(
       children: [
+        if (!officeOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.xs,
+              AppSpacing.screenH,
+              0,
+            ),
+            child: BranchOfficeHoursStatus(branch: widget.branch),
+          ),
         Expanded(
           child: _loadingPreview
               ? const LoadingView(message: 'Computing charges…')
@@ -153,7 +166,8 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
           nextLabel: 'Submit & pay',
-          onNext: _preview == null || _submitting ? null : _submit,
+          onNext:
+              _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
         ),
       ],
@@ -284,24 +298,10 @@ class _ReviewContent extends StatelessWidget {
               ),
             ],
 
-            // Bus fare
-            if (preview.busCargoFare != null) ...[
-              const SizedBox(height: AppSpacing.xxs),
-              _PriceRow(
-                label: 'Bus / cargo transport fare',
-                value: 'TZS ${preview.busCargoFare!.toStringAsFixed(0)}',
-              ),
-            ],
-
-            const Divider(height: AppSpacing.lg),
-            _PriceRow(
-              label: 'Total payable',
-              value: preview.totalLabel,
-              isBold: true,
-            ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
-              'You will be redirected to payment after submitting.',
+              'Bus/cargo fare varies by provider. Agree the amount and pay '
+              'the transport provider directly outside the app.',
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),

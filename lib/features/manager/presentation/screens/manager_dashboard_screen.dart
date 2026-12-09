@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../widgets/coming_soon_tab.dart';
 import '../../../../widgets/role_dashboard_scaffold.dart';
 import 'manager_home_tab.dart';
-import 'manager_staff_tab.dart';
 import 'manager_deliveries_tab.dart';
 import 'manager_packages_tab.dart';
-import 'manager_profile_tab.dart';
-import 'staff_form_screen.dart';
+import 'manager_settings_tab.dart';
 
 class ManagerDashboardScreen extends StatelessWidget {
   const ManagerDashboardScreen({super.key});
@@ -16,40 +13,26 @@ class ManagerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
       title: 'Manager',
-      tabs: [
+      tabs: const [
         RoleDashboardTab(
           label: 'Home',
           icon: Icons.dashboard_rounded,
           body: ManagerHomeTab(),
         ),
         RoleDashboardTab(
-          label: 'Staff',
-          icon: Icons.badge_rounded,
-          body: const ManagerStaffTab(),
-          floatingActionButton: Builder(
-            builder: (fabContext) => FloatingActionButton(
-              onPressed: () => Navigator.of(fabContext).push(
-                MaterialPageRoute(builder: (_) => const StaffFormScreen()),
-              ),
-              tooltip: 'Add staff',
-              child: const Icon(Icons.add),
-            ),
-          ),
-        ),
-        RoleDashboardTab(
           label: 'Deliveries',
           icon: Icons.local_shipping_rounded,
-          body: const ManagerDeliveriesTab(),
+          body: ManagerDeliveriesTab(),
         ),
         RoleDashboardTab(
           label: 'Packages',
           icon: Icons.inventory_2_rounded,
-          body: const ManagerPackagesTab(),
+          body: ManagerPackagesTab(),
         ),
         RoleDashboardTab(
-          label: 'Profile',
-          icon: Icons.person_rounded,
-          body: const ManagerProfileTab(),
+          label: 'Settings',
+          icon: Icons.settings_rounded,
+          body: ManagerSettingsTab(),
         ),
       ],
     );

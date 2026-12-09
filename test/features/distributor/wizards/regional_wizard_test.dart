@@ -56,13 +56,7 @@ class _FakeBranchRepo extends BranchRepository {
 }
 
 class _FakeDeliveryRepo extends DeliveryRepository {
-  _FakeDeliveryRepo({
-    this.preview,
-    this.createResult,
-  }) : super(dio: Dio());
-
-  final PricePreviewResult? preview;
-  final Delivery? createResult;
+  _FakeDeliveryRepo() : super(dio: Dio());
 
   PricePreviewInput? capturedPreviewInput;
   CreateDeliveryInput? capturedCreateInput;
@@ -73,14 +67,14 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     PricePreviewInput input,
   ) async {
     capturedPreviewInput = input;
-    return ApiSuccess(preview ?? _defaultPreview());
+    return ApiSuccess(_defaultPreview());
   }
 
   @override
   Future<ApiResult<Delivery>> create(CreateDeliveryInput input) async {
     createCallCount++;
     capturedCreateInput = input;
-    return ApiSuccess(createResult ?? _defaultDelivery());
+    return ApiSuccess(_defaultDelivery());
   }
 }
 
@@ -92,13 +86,13 @@ PricePreviewResult _defaultPreview() => const PricePreviewResult(
       roundingIncrement: 500,
       calculatedFee: 2000,
       odsDeliveryFee: 2000,
-      busCargoFare: 3500,
+      busCargoFare: null,
       discountAmount: 0,
-      totalAmount: 5500,
+      totalAmount: 2000,
       currency: 'TZS',
     );
 
-Delivery _defaultDelivery() => Delivery(
+Delivery _defaultDelivery() => const Delivery(
       id: 1,
       trackingId: 'ODS-20261104-REG01',
       distributorId: 42,
@@ -234,12 +228,7 @@ Future<void> _goToStep(WidgetTester tester, int targetStep) async {
 
   if (targetStep == 3) return;
 
-  // ─── Step 3 → 4 (Fare → Review) ─────────────────────────────
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Transport fare (TZS)'),
-    '3500',
-  );
-  await tester.pump();
+  // ─── Step 3 → 4 (Fare instructions → Review) ────────────────
   await tester.tap(find.widgetWithText(ElevatedButton, 'Review'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
@@ -292,33 +281,37 @@ void main() {
     );
   });
 
-  // ─── Test 3: Fare step shows two-charge banner + validates ──
-  testWidgets('fare step shows two-charge banner and validates fare',
+  // ─── Test 3: Fare step shows instructions without collecting fare ──
+  testWidgets('fare step shows ODS fee and transport instructions only',
       (tester) async {
     _useLargeViewport(tester);
-    await _openWizard(tester);
+    final repo = _FakeDeliveryRepo();
+    await _openWizard(tester, deliveryRepo: repo);
     await _goToStep(tester, 3);
 
     expect(find.text('Step 4 of 5'), findsOneWidget);
-    // The banner educates the distributor before they enter a fare.
+    expect(repo.capturedPreviewInput?.pickupBranchId, 5);
+    expect(repo.capturedPreviewInput?.busCargoFare, isNull);
+    // The step shows guidance and never asks the distributor to set a fare.
     expect(find.text('Two separate charges'), findsOneWidget);
     expect(find.textContaining('ODS delivery fee'), findsWidgets);
     expect(find.textContaining('Bus/cargo fare'), findsWidgets);
-
-    // Submit empty → the fare-specific error appears
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Review'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('ODS delivery fee (TZS)'), findsOneWidget);
+    expect(find.text('Transport fare (TZS)'), findsNothing);
     expect(
-      find.text('Transport fare is required (enter 0 if none).'),
+      find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.readOnly,
+      ),
       findsOneWidget,
     );
-    // Still on step 4 — didn't advance
-    expect(find.text('Step 4 of 5'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 5 of 5'), findsOneWidget);
   });
 
-  // ─── Test 4: Review shows the two charges separately ────────
-  testWidgets('review shows ODS fee + bus fare separately + total',
+  // ─── Test 4: Review shows ODS fee and outside-app instructions ────
+  testWidgets('review shows ODS total and transport instructions',
       (tester) async {
     _useLargeViewport(tester);
     await _openWizard(tester);
@@ -329,15 +322,16 @@ void main() {
     // Charges section header
     expect(find.text('Charges'), findsOneWidget);
 
-    // The two charges are shown as distinct rows
     expect(find.text('ODS delivery fee'), findsOneWidget);
-    expect(find.text('Bus / cargo transport fare'), findsOneWidget);
-    expect(find.text('Total payable'), findsOneWidget);
+    expect(find.text('Payable to ODS in app'), findsOneWidget);
+    expect(
+      find.textContaining('Bus/cargo fare varies by provider'),
+      findsOneWidget,
+    );
+    expect(find.text('Bus / cargo transport fare'), findsNothing);
 
-    // And their values:
-    expect(find.text('TZS 2000'), findsWidgets); // ODS fee
-    expect(find.text('TZS 3500'), findsWidgets); // bus fare
-    expect(find.text('TZS 5500'), findsWidgets); // total
+    expect(find.text('TZS 2000'), findsWidgets);
+    expect(find.text('TZS 3500'), findsNothing);
   });
 
   // ─── Test 5: Full flow ──────────────────────────────────────
@@ -355,7 +349,7 @@ void main() {
     expect(previewInput.pickupBranchId, 5);
     expect(previewInput.destinationRegion, 'Arusha');
     expect(previewInput.destinationDistrict, 'Arusha City');
-    expect(previewInput.busCargoFare, 3500);
+    expect(previewInput.busCargoFare, isNull);
 
     // ─── Submit ─────────────────────────────────────────────
     await tester.tap(find.widgetWithText(ElevatedButton, 'Submit & pay'));
@@ -374,7 +368,7 @@ void main() {
     expect(captured.destinationRegion, 'Arusha');
     expect(captured.destinationDistrict, 'Arusha City');
     expect(captured.destinationBusStop, 'Nairobi Road Station');
-    expect(captured.busCargoFare, 3500);
+    expect(captured.busCargoFare, isNull);
 
     // ─── Wizard popped ──────────────────────────────────────
     // Explicit pumps — same pattern as 7.3/7.4 fixups to avoid hangs.

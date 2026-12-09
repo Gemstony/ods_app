@@ -39,7 +39,6 @@ class DeliveryDetailScreen extends StatefulWidget {
 
 class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
   late Delivery _delivery;
-  bool _refreshing = false;
   bool _manualPaymentPending = false;
 
   @override
@@ -48,16 +47,21 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
     _delivery = widget.delivery;
   }
 
-  Future<void> _refresh() async {
-    if (widget.onRefresh == null) return;
-    setState(() => _refreshing = true);
-    try {
-      final updated = await widget.onRefresh!();
-      if (!mounted) return;
-      if (updated != null) setState(() => _delivery = updated);
-    } finally {
-      if (mounted) setState(() => _refreshing = false);
+  Future<Delivery?> _refreshLatestDelivery() async {
+    if (widget.onRefresh == null) return null;
+    final updated = await widget.onRefresh!();
+    if (!mounted) return updated;
+    if (updated != null) {
+      setState(() {
+        _delivery = updated;
+        _manualPaymentPending = updated.manualPaymentPending;
+      });
     }
+    return updated;
+  }
+
+  Future<void> _refresh() async {
+    await _refreshLatestDelivery();
   }
 
   bool _canIssueVerification(Delivery d) {
@@ -106,6 +110,9 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               PaymentActionSection(
                 delivery: d,
                 onRefresh: _refresh,
+                onCheckStatus: _refreshLatestDelivery,
+                manualPaymentPending:
+                    _manualPaymentPending || d.manualPaymentPending,
                 onManualPaymentPending: () {
                   if (mounted) setState(() => _manualPaymentPending = true);
                 },
@@ -232,7 +239,8 @@ class _HeaderCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.warningSurface,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
+                border: Border.all(
+                    color: AppColors.warning.withValues(alpha: 0.35)),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
@@ -269,8 +277,18 @@ class _HeaderCard extends StatelessWidget {
     final created = d.createdAt;
     if (created == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return 'Created ${created.day} ${months[created.month - 1]} ${created.year}';
   }
@@ -431,8 +449,18 @@ class _TimelineRow extends StatelessWidget {
 
   String _formatTimestamp(DateTime dt) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} · '
         '${dt.hour.toString().padLeft(2, '0')}:'

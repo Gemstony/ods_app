@@ -64,9 +64,8 @@ class Branch {
   final double latitude;
   final double longitude;
 
-  /// Raw operating hours — a map of day names to `{"open":"08:00","close":"18:00"}`
-  /// or `null` for closed days. Typed sub-model deferred until a screen
-  /// needs structured access.
+  /// Map of lowercase day names to `{"active":true,"open":"08:00","close":"18:00"}`.
+  /// A missing or null schedule means no office-hour restriction is configured.
   final Map<String, dynamic>? operatingHours;
 
   final BranchStatus status;

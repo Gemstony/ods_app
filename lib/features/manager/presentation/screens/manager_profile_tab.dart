@@ -101,7 +101,7 @@ class _BranchHeaderCard extends StatelessWidget {
           const CircleAvatar(
             radius: 28,
             backgroundColor: AppColors.primary,
-            child: const Icon(
+            child: Icon(
               Icons.store_rounded,
               color: Colors.white,
               size: 28,
@@ -209,7 +209,14 @@ class _BranchInfoCard extends StatelessWidget {
 
   static String _formatHours(Map<String, dynamic>? hours) {
     if (hours == null || hours.isEmpty) return 'Not set';
-    final activeDays = hours.entries.where((e) => e.value != null).length;
+    final activeDays = hours.entries.where((entry) {
+      final value = entry.value;
+      if (value is! Map) return false;
+      return value['active'] == true ||
+          (value['active'] == null &&
+              value['open'] is String &&
+              value['close'] is String);
+    }).length;
     if (activeDays == 0) return 'Not set';
     return '$activeDays day${activeDays == 1 ? '' : 's'} configured';
   }

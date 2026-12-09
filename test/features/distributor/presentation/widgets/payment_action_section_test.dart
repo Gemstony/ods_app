@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,10 +7,12 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/features/distributor/presentation/widgets/payment_action_section.dart';
+import 'package:ods_app/widgets/app_button.dart';
 
 Delivery _delivery({
   DeliveryStatus status = DeliveryStatus.pending_payment,
   double? totalAmount = 5000,
+  bool manualPaymentPending = false,
 }) {
   return Delivery(
     id: 1,
@@ -20,12 +24,14 @@ Delivery _delivery({
     discountAmount: 0,
     currency: 'TZS',
     totalAmount: totalAmount,
+    manualPaymentPending: manualPaymentPending,
   );
 }
 
 Widget _wrap({
   required Delivery delivery,
-  required VoidCallback onRefresh,
+  required Future<void> Function() onRefresh,
+  Future<Delivery?> Function()? onCheckStatus,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -34,6 +40,7 @@ Widget _wrap({
         body: PaymentActionSection(
           delivery: delivery,
           onRefresh: onRefresh,
+          onCheckStatus: onCheckStatus ?? () async => delivery,
         ),
       ),
     ),
@@ -46,7 +53,7 @@ void main() {
   testWidgets('renders CTA when delivery is pending_payment', (tester) async {
     await tester.pumpWidget(_wrap(
       delivery: _delivery(),
-      onRefresh: () {},
+      onRefresh: () async {},
     ));
     await tester.pumpAndSettle();
 
@@ -57,7 +64,7 @@ void main() {
   testWidgets('shows amount in CTA label', (tester) async {
     await tester.pumpWidget(_wrap(
       delivery: _delivery(totalAmount: 7500),
-      onRefresh: () {},
+      onRefresh: () async {},
     ));
     await tester.pumpAndSettle();
 
@@ -67,7 +74,7 @@ void main() {
   testWidgets('renders nothing when delivery is paid', (tester) async {
     await tester.pumpWidget(_wrap(
       delivery: _delivery(status: DeliveryStatus.paid),
-      onRefresh: () {},
+      onRefresh: () async {},
     ));
     await tester.pumpAndSettle();
 
@@ -77,7 +84,7 @@ void main() {
   testWidgets('renders nothing when delivery is delivered', (tester) async {
     await tester.pumpWidget(_wrap(
       delivery: _delivery(status: DeliveryStatus.delivered),
-      onRefresh: () {},
+      onRefresh: () async {},
     ));
     await tester.pumpAndSettle();
 
@@ -87,10 +94,38 @@ void main() {
   testWidgets('renders nothing when delivery is cancelled', (tester) async {
     await tester.pumpWidget(_wrap(
       delivery: _delivery(status: DeliveryStatus.cancelled),
-      onRefresh: () {},
+      onRefresh: () async {},
     ));
     await tester.pumpAndSettle();
 
     expect(find.text('Payment required'), findsNothing);
+  });
+
+  testWidgets('shows only status check for a pending manual payment',
+      (tester) async {
+    final statusResult = Completer<Delivery?>();
+    await tester.pumpWidget(_wrap(
+      delivery: _delivery(manualPaymentPending: true),
+      onRefresh: () async {},
+      onCheckStatus: () => statusResult.future,
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manual payment pending'), findsOneWidget);
+    expect(find.text('Check payment status'), findsOneWidget);
+    expect(find.text('Pay TZS 5000'), findsNothing);
+
+    await tester.tap(find.text('Check payment status'));
+    await tester.pump();
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)).isLoading,
+      isTrue,
+    );
+    expect(find.text('Checking payment status...'), findsOneWidget);
+
+    statusResult.complete(_delivery(manualPaymentPending: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment is still awaiting manager approval.'),
+        findsOneWidget);
   });
 }

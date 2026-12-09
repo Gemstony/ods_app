@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/branch_operating_hours.dart';
 import '../../../../../data/models/branch.dart';
 import '../../../../../shared/providers/repository_providers.dart';
 import '../../../../../widgets/widgets.dart';
+import '../../widgets/branch_office_hours_widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
 
 /// Step 1: pick a pickup branch.
@@ -94,8 +96,7 @@ class _ReceiveBranchStepState extends ConsumerState<ReceiveBranchStep> {
           child: ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             itemCount: _branches.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppSpacing.sm),
+            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (_, i) {
               final branch = _branches[i];
               final isSelected = _selected?.id == branch.id;
@@ -107,13 +108,28 @@ class _ReceiveBranchStepState extends ConsumerState<ReceiveBranchStep> {
             },
           ),
         ),
+        if (_selected != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              0,
+              AppSpacing.screenH,
+              AppSpacing.sm,
+            ),
+            child: BranchOfficeHoursStatus(branch: _selected),
+          ),
         WizardBottomBar(
           backLabel: 'Cancel',
           onBack: widget.onBack,
           nextLabel: 'Next',
-          onNext: _selected == null
+          onNext: _selected == null ||
+                  !BranchOperatingHours.acceptsRequests(_selected)
               ? null
-              : () => widget.onSelected(_selected!),
+              : () {
+                  final branch = _selected!;
+                  if (!BranchOperatingHours.acceptsRequests(branch)) return;
+                  widget.onSelected(branch);
+                },
         ),
       ],
     );

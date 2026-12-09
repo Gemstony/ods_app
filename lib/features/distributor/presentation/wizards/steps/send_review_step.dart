@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/branch_operating_hours.dart';
 import '../../../../../data/models/delivery.dart';
 import '../../../../../data/models/branch.dart';
 import '../../../../../data/models/delivery_input.dart';
 import '../../../../../shared/providers/repository_providers.dart';
 import '../../../../../widgets/widgets.dart';
 import '../../providers/distributor_dashboard_providers.dart';
+import '../../widgets/branch_office_hours_widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
 
 /// Send step 4: review + submit.
@@ -52,13 +54,45 @@ class SendReviewStep extends ConsumerStatefulWidget {
 class _SendReviewStepState extends ConsumerState<SendReviewStep> {
   PricePreviewResult? _preview;
   Failure? _previewError;
+  Failure? _officeHoursError;
+  Branch? _officeBranch;
   bool _loadingPreview = true;
+  bool _loadingOfficeHours = false;
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
+    _officeBranch = widget.pickupBranch;
+    if (widget.pickupBranch == null) {
+      _loadNearestOffice();
+    }
     _loadPreview();
+  }
+
+  Future<void> _loadNearestOffice() async {
+    setState(() {
+      _loadingOfficeHours = true;
+      _officeHoursError = null;
+    });
+    final result =
+        await ref.read(branchRepositoryProvider).listAvailableForPickup();
+    if (!mounted) return;
+
+    result.fold(
+      onSuccess: (branches) => setState(() {
+        _officeBranch = BranchOperatingHours.nearestBranch(
+          branches,
+          latitude: widget.pickupLatitude,
+          longitude: widget.pickupLongitude,
+        );
+        _loadingOfficeHours = false;
+      }),
+      onFailure: (failure) => setState(() {
+        _officeHoursError = failure;
+        _loadingOfficeHours = false;
+      }),
+    );
   }
 
   Future<void> _loadPreview() async {
@@ -71,8 +105,10 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
       PricePreviewInput(
         serviceType: ServiceType.send,
         pickupBranchId: widget.pickupBranch?.id,
-        pickupLatitude: widget.pickupBranch == null ? widget.pickupLatitude : null,
-        pickupLongitude: widget.pickupBranch == null ? widget.pickupLongitude : null,
+        pickupLatitude:
+            widget.pickupBranch == null ? widget.pickupLatitude : null,
+        pickupLongitude:
+            widget.pickupBranch == null ? widget.pickupLongitude : null,
         destinationLatitude: widget.destinationLatitude,
         destinationLongitude: widget.destinationLongitude,
         applyReward: false,
@@ -93,6 +129,17 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
 
   Future<void> _submit() async {
     if (_preview == null) return;
+    if (_loadingOfficeHours || _officeHoursError != null) return;
+    if (!BranchOperatingHours.acceptsRequests(_officeBranch)) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(
+          content: Text('The nearest office is closed for delivery requests.'),
+          backgroundColor: AppColors.error,
+        ));
+      setState(() {});
+      return;
+    }
     setState(() => _submitting = true);
 
     final repo = ref.read(deliveryRepositoryProvider);
@@ -101,9 +148,12 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
         serviceType: ServiceType.send,
         items: widget.items,
         pickupBranchId: widget.pickupBranch?.id,
-        pickupAddress: widget.pickupBranch == null ? widget.pickupAddress : null,
-        pickupLatitude: widget.pickupBranch == null ? widget.pickupLatitude : null,
-        pickupLongitude: widget.pickupBranch == null ? widget.pickupLongitude : null,
+        pickupAddress:
+            widget.pickupBranch == null ? widget.pickupAddress : null,
+        pickupLatitude:
+            widget.pickupBranch == null ? widget.pickupLatitude : null,
+        pickupLongitude:
+            widget.pickupBranch == null ? widget.pickupLongitude : null,
         recipientName: widget.recipientName,
         recipientPhone: widget.recipientPhone,
         destinationAddress: widget.destinationAddress,
@@ -133,8 +183,47 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
 
   @override
   Widget build(BuildContext context) {
+    final officeOpen = !_loadingOfficeHours &&
+        _officeHoursError == null &&
+        BranchOperatingHours.acceptsRequests(_officeBranch);
     return Column(
       children: [
+        if (_loadingOfficeHours)
+          const LinearProgressIndicator()
+        else if (_officeHoursError != null)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Row(
+              children: [
+                const Expanded(
+                  child:
+                      Text('Could not check office hours. Retry to continue.'),
+                ),
+                TextButton(
+                  onPressed: _loadNearestOffice,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          )
+        else if (_officeBranch != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.xs,
+              AppSpacing.screenH,
+              0,
+            ),
+            child: BranchOfficeHoursStatus(
+              branch: _officeBranch,
+              compact: true,
+            ),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.xs),
+            child: Text('No active office found near this pickup location.'),
+          ),
         Expanded(
           child: _loadingPreview
               ? const LoadingView(message: 'Computing delivery fee…')
@@ -160,7 +249,8 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
           nextLabel: 'Submit & pay',
-          onNext: _preview == null || _submitting ? null : _submit,
+          onNext:
+              _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
         ),
       ],
@@ -202,20 +292,25 @@ class _ReviewContent extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
         _Surface(
-          title: pickupBranch == null ? 'Pickup (your location)' : 'Pickup (ODS branch)',
+          title: pickupBranch == null
+              ? 'Pickup (your location)'
+              : 'Pickup (ODS branch)',
           icon: pickupBranch == null ? Icons.my_location : Icons.store_outlined,
           children: [
             Text(
-              pickupBranch == null ? pickupAddress : '${pickupBranch!.name} · ${pickupBranch!.code}\n${pickupBranch!.address}',
+              pickupBranch == null
+                  ? pickupAddress
+                  : '${pickupBranch!.name} · ${pickupBranch!.code}\n${pickupBranch!.address}',
               style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            if (pickupBranch == null) Text(
-              '${pickupLatitude.toStringAsFixed(5)}, '
-              '${pickupLongitude.toStringAsFixed(5)}',
-              style: text.bodySmall?.copyWith(
-                color: AppColors.onSurfaceMuted,
+            if (pickupBranch == null)
+              Text(
+                '${pickupLatitude.toStringAsFixed(5)}, '
+                '${pickupLongitude.toStringAsFixed(5)}',
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceMuted,
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),

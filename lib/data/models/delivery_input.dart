@@ -64,9 +64,9 @@ class CreateDeliveryInput {
   final String? recipientName;
   final String? recipientPhone;
 
-  /// Regional-only: the amount charged by the bus/cargo transport
-  /// provider. Separate from the ODS delivery fee. Required by the
-  /// backend for Regional deliveries; omitted for Receive/Send.
+  /// Optional legacy reference amount for a Regional transport provider.
+  /// The current wizard leaves this unset because transport is agreed and
+  /// paid directly outside the app.
   final double? busCargoFare;
 
   final String? notes;
@@ -109,7 +109,8 @@ class CreateDeliveryInput {
       if (destinationRegion != null) 'destination_region': destinationRegion,
       if (destinationDistrict != null)
         'destination_district': destinationDistrict,
-      if (destinationBusStop != null) 'destination_bus_stop': destinationBusStop,
+      if (destinationBusStop != null)
+        'destination_bus_stop': destinationBusStop,
       if (recipientName != null) 'recipient_name': recipientName,
       if (recipientPhone != null) 'recipient_phone': recipientPhone,
       if (busCargoFare != null) 'bus_cargo_fare': busCargoFare,
@@ -122,8 +123,8 @@ class CreateDeliveryInput {
 ///
 /// Minimal data needed for the backend to compute the fee: service type,
 /// pickup branch (for distance baseline) or pickup coords (for Send),
-/// destination coords/region, bus cargo fare (Regional), and whether a
-/// reward discount should apply.
+/// destination coords/region, optional legacy bus cargo fare, and whether
+/// a reward discount should apply.
 class PricePreviewInput {
   final ServiceType serviceType;
   final int? pickupBranchId;
@@ -134,9 +135,8 @@ class PricePreviewInput {
   final String? destinationRegion;
   final String? destinationDistrict;
 
-  /// Regional-only: the estimated bus/cargo fare to include in the
-  /// preview total. Ignored for Receive/Send. Defaults to null (omitted);
-  /// the backend treats absent as 0.
+  /// Optional legacy bus/cargo fare reference. The current flow omits it;
+  /// it is always excluded from the ODS in-app payment total.
   final double? busCargoFare;
 
   /// Set to true when the distributor has an active tier-1 or tier-2

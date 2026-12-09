@@ -5,6 +5,7 @@ import '../../data/repositories/dashboard_repository.dart';
 import '../../data/repositories/delivery_repository.dart';
 import '../../data/repositories/earnings_repository.dart';
 import '../../data/repositories/finance_repository.dart';
+import '../../data/repositories/manager_settings_repository.dart';
 import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/owner_ledger_repository.dart';
 import '../../data/repositories/payment_repository.dart';
@@ -24,6 +25,10 @@ final financeRepositoryProvider = Provider<FinanceRepository>(
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(),
+);
+
+final managerSettingsRepositoryProvider = Provider<ManagerSettingsRepository>(
+  (ref) => ManagerSettingsRepository(),
 );
 
 final pricingConfigRepositoryProvider = Provider<PricingConfigRepository>(

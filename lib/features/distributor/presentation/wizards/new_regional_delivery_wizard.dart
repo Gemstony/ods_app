@@ -34,8 +34,7 @@ class NewRegionalDeliveryWizard extends StatefulWidget {
       _NewRegionalDeliveryWizardState();
 }
 
-class _NewRegionalDeliveryWizardState
-    extends State<NewRegionalDeliveryWizard> {
+class _NewRegionalDeliveryWizardState extends State<NewRegionalDeliveryWizard> {
   static const _labels = [
     'Branch',
     'Order',
@@ -53,7 +52,6 @@ class _NewRegionalDeliveryWizardState
   String _destinationRegion = '';
   String _destinationDistrict = '';
   String _destinationBusStop = '';
-  double _busCargoFare = 0;
 
   void _onBranchSelected(Branch branch) {
     setState(() {
@@ -91,11 +89,8 @@ class _NewRegionalDeliveryWizardState
     });
   }
 
-  void _onFareSubmitted({required double busCargoFare}) {
-    setState(() {
-      _busCargoFare = busCargoFare;
-      _step = 4;
-    });
+  void _onFareSubmitted() {
+    setState(() => _step = 4);
   }
 
   void _onBack() {
@@ -153,6 +148,7 @@ class _NewRegionalDeliveryWizardState
           onBack: _onBack,
         ),
       3 => RegionalFareStep(
+          pickupBranchId: _branch!.id,
           onSubmitted: _onFareSubmitted,
           onBack: _onBack,
         ),
@@ -164,7 +160,6 @@ class _NewRegionalDeliveryWizardState
           destinationRegion: _destinationRegion,
           destinationDistrict: _destinationDistrict,
           destinationBusStop: _destinationBusStop,
-          busCargoFare: _busCargoFare,
           onBack: _onBack,
         ),
       _ => const SizedBox.shrink(),

@@ -11,7 +11,8 @@ import '../providers/owner_settings_providers.dart';
 
 /// Full-screen editor for the singleton pricing configuration.
 ///
-/// Organised into 4 sections: Local, Regional, Compensation, Rewards.
+/// Organised into Local, Regional, and Compensation sections. Existing
+/// reward values stay in the full-replacement payload for API compatibility.
 /// Save sends `PUT /owner/pricing-config` with all 16 fields (full replace).
 class PricingConfigScreen extends ConsumerStatefulWidget {
   const PricingConfigScreen({super.key});
@@ -21,8 +22,7 @@ class PricingConfigScreen extends ConsumerStatefulWidget {
       _PricingConfigScreenState();
 }
 
-class _PricingConfigScreenState
-    extends ConsumerState<PricingConfigScreen> {
+class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _initialized = false;
   bool _submitting = false;
@@ -44,10 +44,6 @@ class _PricingConfigScreenState
     'dispatcher_flat_fee',
     'dispatcher_shift_allowance',
     'dispatcher_percent',
-    'reward_tier1_threshold',
-    'reward_tier1_discount_percent',
-    'reward_tier2_threshold',
-    'reward_rolling_window_days',
   ];
 
   @override
@@ -71,9 +67,7 @@ class _PricingConfigScreenState
   String _initialText(String field, PricingConfig c) {
     final v = _getFieldValue(field, c);
     if (v is double) {
-      return v == v.truncateToDouble()
-          ? v.toStringAsFixed(0)
-          : v.toString();
+      return v == v.truncateToDouble() ? v.toStringAsFixed(0) : v.toString();
     }
     return v.toString();
   }
@@ -90,20 +84,8 @@ class _PricingConfigScreenState
         'dispatcher_flat_fee' => c.dispatcherFlatFee,
         'dispatcher_shift_allowance' => c.dispatcherShiftAllowance,
         'dispatcher_percent' => c.dispatcherPercent,
-        'reward_tier1_threshold' => c.rewardTier1Threshold,
-        'reward_tier1_discount_percent' => c.rewardTier1DiscountPercent,
-        'reward_tier2_threshold' => c.rewardTier2Threshold,
-        'reward_rolling_window_days' => c.rewardRollingWindowDays,
         _ => 0,
       };
-
-  bool _isIntegerField(String field) => const {
-        'local_rounding_increment',
-        'regional_rounding_increment',
-        'reward_tier1_threshold',
-        'reward_tier2_threshold',
-        'reward_rolling_window_days',
-      }.contains(field);
 
   Future<void> _onSave(PricingConfig original) async {
     if (!(_formKey.currentState?.validate() ?? false)) {
@@ -119,16 +101,14 @@ class _PricingConfigScreenState
           double.tryParse(_controllers['local_rate_per_km']!.text) ?? 0,
       localMinimumFee:
           double.tryParse(_controllers['local_minimum_fee']!.text) ?? 0,
-      localRoundingIncrement: int.tryParse(
-              _controllers['local_rounding_increment']!.text) ??
-          0,
+      localRoundingIncrement:
+          int.tryParse(_controllers['local_rounding_increment']!.text) ?? 0,
       regionalBaseFee:
           double.tryParse(_controllers['regional_base_fee']!.text) ?? 0,
       regionalMinimumFee:
           double.tryParse(_controllers['regional_minimum_fee']!.text) ?? 0,
-      regionalRoundingIncrement: int.tryParse(
-              _controllers['regional_rounding_increment']!.text) ??
-          0,
+      regionalRoundingIncrement:
+          int.tryParse(_controllers['regional_rounding_increment']!.text) ?? 0,
       riderBaselinePercent:
           double.tryParse(_controllers['rider_baseline_percent']!.text) ?? 0,
       riderBonusPercent:
@@ -136,20 +116,15 @@ class _PricingConfigScreenState
       dispatcherCompensationModel: _dispatcherModel,
       dispatcherFlatFee:
           double.tryParse(_controllers['dispatcher_flat_fee']!.text) ?? 0,
-      dispatcherShiftAllowance: double.tryParse(
-              _controllers['dispatcher_shift_allowance']!.text) ??
-          0,
+      dispatcherShiftAllowance:
+          double.tryParse(_controllers['dispatcher_shift_allowance']!.text) ??
+              0,
       dispatcherPercent:
           double.tryParse(_controllers['dispatcher_percent']!.text) ?? 0,
-      rewardTier1Threshold:
-          int.tryParse(_controllers['reward_tier1_threshold']!.text) ?? 0,
-      rewardTier1DiscountPercent: double.tryParse(
-              _controllers['reward_tier1_discount_percent']!.text) ??
-          0,
-      rewardTier2Threshold:
-          int.tryParse(_controllers['reward_tier2_threshold']!.text) ?? 0,
-      rewardRollingWindowDays:
-          int.tryParse(_controllers['reward_rolling_window_days']!.text) ?? 0,
+      rewardTier1Threshold: original.rewardTier1Threshold,
+      rewardTier1DiscountPercent: original.rewardTier1DiscountPercent,
+      rewardTier2Threshold: original.rewardTier2Threshold,
+      rewardRollingWindowDays: original.rewardRollingWindowDays,
       updatedBy: original.updatedBy,
       createdAt: original.createdAt,
       updatedAt: original.updatedAt,
@@ -205,20 +180,24 @@ class _PricingConfigScreenState
                     'Local delivery',
                     'Same-day deliveries within the branch\'s service area.',
                     [
-                      _numField('local_rate_per_km', 'Rate per km', 'TZS', decimal: true),
+                      _numField('local_rate_per_km', 'Rate per km', 'TZS',
+                          decimal: true),
                       _numField('local_minimum_fee', 'Minimum fee', 'TZS'),
-                      _numField('local_rounding_increment', 'Rounding increment', 'TZS',
-                          integer: true, hint: 'Round up to the next increment'),
+                      _numField('local_rounding_increment',
+                          'Rounding increment', 'TZS',
+                          integer: true,
+                          hint: 'Round up to the next increment'),
                     ],
                   ),
                   _section(
                     'Regional delivery',
-                    'ODS fee portion for out-of-area deliveries. Bus/cargo fare is added per delivery.',
+                    'Set the ODS regional fee. Bus/cargo fare is paid separately to the transport provider outside the app.',
                     [
-                      _numField('regional_base_fee', 'Base fee', 'TZS'),
+                      _numField('regional_base_fee', 'ODS fee base', 'TZS'),
                       _numField('regional_minimum_fee', 'Minimum fee', 'TZS'),
-                      _numField('regional_rounding_increment', 'Rounding increment',
-                          'TZS', integer: true),
+                      _numField('regional_rounding_increment',
+                          'Rounding increment', 'TZS',
+                          integer: true),
                     ],
                   ),
                   _section(
@@ -228,34 +207,22 @@ class _PricingConfigScreenState
                       _numField('rider_baseline_percent', 'Rider baseline', '%',
                           decimal: true),
                       _numField('rider_bonus_percent', 'Rider bonus', '%',
-                          decimal: true, hint: 'Additional-order bonus on top of baseline'),
+                          decimal: true,
+                          hint: 'Additional-order bonus on top of baseline'),
                       _dispatcherModelField(),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.flatPerPackage)
-                        _numField('dispatcher_flat_fee', 'Dispatcher fee per package', 'TZS'),
+                        _numField('dispatcher_flat_fee',
+                            'Dispatcher fee per package', 'TZS'),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.shiftAllowance)
-                        _numField('dispatcher_shift_allowance', 'Shift allowance', 'TZS'),
+                        _numField('dispatcher_shift_allowance',
+                            'Shift allowance', 'TZS'),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.percentOfFee)
-                        _numField('dispatcher_percent', 'Dispatcher percent', '%',
+                        _numField(
+                            'dispatcher_percent', 'Dispatcher percent', '%',
                             decimal: true),
-                    ],
-                  ),
-                  _section(
-                    'Rewards',
-                    'Distributor incentive thresholds and discounts.',
-                    [
-                      _numField('reward_tier1_threshold', 'Tier 1 threshold',
-                          'deliveries', integer: true,
-                          hint: 'Successful deliveries to unlock tier 1'),
-                      _numField('reward_tier1_discount_percent',
-                          'Tier 1 discount', '%', decimal: true),
-                      _numField('reward_tier2_threshold', 'Tier 2 threshold',
-                          'deliveries', integer: true,
-                          hint: 'Successful deliveries to unlock tier 2'),
-                      _numField('reward_rolling_window_days',
-                          'Rolling window', 'days', integer: true),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -351,8 +318,9 @@ class _PricingConfigScreenState
   }
 
   Map<String, num?> _validatorsFor(String field) => switch (field) {
-        'rider_baseline_percent' || 'rider_bonus_percent' ||
-        'dispatcher_percent' || 'reward_tier1_discount_percent' =>
+        'rider_baseline_percent' ||
+        'rider_bonus_percent' ||
+        'dispatcher_percent' =>
           {'max': 100},
         _ => {'max': null},
       };
@@ -369,7 +337,7 @@ class _PricingConfigScreenState
         ),
         const SizedBox(height: AppSpacing.xxs),
         DropdownButtonFormField<DispatcherCompensationModel>(
-          value: _dispatcherModel,
+          initialValue: _dispatcherModel,
           decoration: const InputDecoration(),
           items: const [
             DropdownMenuItem(

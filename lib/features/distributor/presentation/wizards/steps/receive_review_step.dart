@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/branch_operating_hours.dart';
 import '../../../../../data/models/branch.dart';
 import '../../../../../data/models/delivery.dart';
 import '../../../../../data/models/delivery_input.dart';
 import '../../../../../shared/providers/repository_providers.dart';
 import '../../../../../widgets/widgets.dart';
 import '../../providers/distributor_dashboard_providers.dart';
+import '../../widgets/branch_office_hours_widgets.dart';
 import '../widgets/wizard_bottom_bar.dart';
 
 /// Step 4: review + submit.
@@ -83,6 +85,17 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
 
   Future<void> _submit() async {
     if (_preview == null) return;
+    if (!BranchOperatingHours.acceptsRequests(widget.branch)) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(
+          content:
+              Text('This branch is currently closed for delivery requests.'),
+          backgroundColor: AppColors.error,
+        ));
+      setState(() {});
+      return;
+    }
     setState(() => _submitting = true);
 
     final repo = ref.read(deliveryRepositoryProvider);
@@ -119,8 +132,19 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
 
   @override
   Widget build(BuildContext context) {
+    final officeOpen = BranchOperatingHours.acceptsRequests(widget.branch);
     return Column(
       children: [
+        if (!officeOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.xs,
+              AppSpacing.screenH,
+              0,
+            ),
+            child: BranchOfficeHoursStatus(branch: widget.branch),
+          ),
         Expanded(
           child: _loadingPreview
               ? const LoadingView(message: 'Computing delivery fee…')
@@ -142,7 +166,8 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
           nextLabel: 'Submit & pay',
-          onNext: _preview == null || _submitting ? null : _submit,
+          onNext:
+              _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
         ),
       ],
@@ -268,8 +293,7 @@ class _ReviewContent extends StatelessWidget {
               const SizedBox(height: AppSpacing.xxs),
               _PriceRow(
                 label: preview.discountReason ?? 'Discount',
-                value:
-                    '-TZS ${preview.discountAmount.toStringAsFixed(0)}',
+                value: '-TZS ${preview.discountAmount.toStringAsFixed(0)}',
                 isDiscount: true,
               ),
             ],

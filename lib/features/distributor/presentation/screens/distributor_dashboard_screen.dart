@@ -8,6 +8,7 @@ import '../wizards/new_send_delivery_wizard.dart';
 import '../wizards/widgets/service_picker_sheet.dart';
 import 'distributor_history_tab.dart';
 import 'distributor_home_tab.dart';
+import 'distributor_office_hours_tab.dart';
 import 'distributor_profile_tab.dart';
 
 class DistributorDashboardScreen extends StatelessWidget {
@@ -35,8 +36,7 @@ class DistributorDashboardScreen extends StatelessWidget {
                 final Widget wizard = switch (choice) {
                   DeliveryServiceChoice.receive =>
                     const NewReceiveDeliveryWizard(),
-                  DeliveryServiceChoice.send =>
-                    const NewSendDeliveryWizard(),
+                  DeliveryServiceChoice.send => const NewSendDeliveryWizard(),
                   DeliveryServiceChoice.regional =>
                     const NewRegionalDeliveryWizard(),
                 };
@@ -59,6 +59,11 @@ class DistributorDashboardScreen extends StatelessWidget {
               label: const Text('New delivery'),
             ),
           ),
+        ),
+        const RoleDashboardTab(
+          label: 'Hours',
+          icon: Icons.schedule_rounded,
+          body: DistributorOfficeHoursTab(),
         ),
         const RoleDashboardTab(
           label: 'History',

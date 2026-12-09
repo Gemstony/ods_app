@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/network/api_interceptors.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
-import 'package:ods_app/data/models/pricing_config.dart';
 import 'package:ods_app/data/repositories/pricing_config_repository.dart';
 import 'package:ods_app/features/owner/presentation/screens/pricing_config_screen.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -107,7 +106,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
 
-  testWidgets('pre-fills all 16 fields with current values', (tester) async {
+  testWidgets('shows delivery and compensation sections without rewards',
+      (tester) async {
     _useLargeViewport(tester);
     final adapter = _Adapter(
       statusCode: 200,
@@ -122,14 +122,12 @@ void main() {
     expect(find.text('Local delivery'), findsOneWidget);
     expect(find.text('Regional delivery'), findsOneWidget);
     expect(find.text('Compensation'), findsOneWidget);
-    expect(find.text('Rewards'), findsOneWidget);
+    expect(find.text('Rewards'), findsNothing);
 
     // Sample values pre-populated
     expect(find.text('500'), findsWidgets);
     expect(find.text('80'), findsWidgets);
     expect(find.text('10'), findsWidgets);
-    expect(find.text('20'), findsWidgets);
-    expect(find.text('50'), findsWidgets);
   });
 
   testWidgets('save submits all 16 fields', (tester) async {
@@ -160,6 +158,8 @@ void main() {
     expect(sent.length, 16);
     expect(sent['local_rate_per_km'], 500);
     expect(sent['dispatcher_compensation_model'], 'flat_per_package');
+    expect(sent['reward_tier1_threshold'], 20);
+    expect(sent['reward_tier2_threshold'], 50);
     // Meta fields must NOT be present in the update payload
     expect(sent.containsKey('id'), isFalse);
     expect(sent.containsKey('created_at'), isFalse);

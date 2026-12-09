@@ -6,7 +6,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/delivery.dart';
 import '../../../../data/models/distributor_dashboard_kpis.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/screens/delivery_detail_screen.dart';
 import '../providers/distributor_dashboard_providers.dart';
+import '../providers/distributor_history_providers.dart';
 
 /// The Distributor's Home tab — command center for the customer.
 ///
@@ -37,12 +39,12 @@ class DistributorHomeTab extends ConsumerWidget {
   }
 }
 
-class _Content extends StatelessWidget {
+class _Content extends ConsumerWidget {
   final DistributorDashboardKpis kpis;
   const _Content({required this.kpis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
 
     return ListView(
@@ -112,7 +114,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
 
         // ─── Spend ──────────────────────────────────────────
-        _SectionHeader(
+        const _SectionHeader(
           title: 'Spent this month',
           icon: Icons.payments_rounded,
         ),
@@ -143,30 +145,33 @@ class _Content extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: AppSpacing.xl),
+        // const SizedBox(height: AppSpacing.xl),
 
         // ─── Rewards ────────────────────────────────────────
-        if (kpis.rewards.hasAnyAvailable) ...[
-          _AvailableRewardBanner(),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        RewardProgressCard(
-          reward: kpis.rewards.progress,
-          tier1Threshold: kpis.rewards.tier1Threshold,
-          tier2Threshold: kpis.rewards.tier2Threshold,
-          tier1DiscountPercent: kpis.rewards.tier1DiscountPercent,
-        ),
+        // if (kpis.rewards.hasAnyAvailable) ...[
+        //   _AvailableRewardBanner(),
+        //   const SizedBox(height: AppSpacing.sm),
+        // ],
+        // RewardProgressCard(
+        //   reward: kpis.rewards.progress,
+        //   tier1Threshold: kpis.rewards.tier1Threshold,
+        //   tier2Threshold: kpis.rewards.tier2Threshold,
+        //   tier1DiscountPercent: kpis.rewards.tier1DiscountPercent,
+        // ),
 
         // ─── Recent activity ────────────────────────────────
         if (kpis.recentDeliveries.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          _SectionHeader(
+          const _SectionHeader(
             title: 'Recent activity',
             icon: Icons.history_rounded,
           ),
           const SizedBox(height: AppSpacing.xs),
           for (final d in kpis.recentDeliveries) ...[
-            DeliveryCard(delivery: d),
+            DeliveryCard(
+              delivery: d,
+              onTap: () => _openDetail(context, ref, d),
+            ),
             const SizedBox(height: AppSpacing.sm),
           ],
         ],
@@ -174,6 +179,35 @@ class _Content extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
       ],
     );
+  }
+}
+
+Future<void> _openDetail(
+  BuildContext context,
+  WidgetRef ref,
+  Delivery delivery,
+) async {
+  await Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => DeliveryDetailScreen(
+      delivery: delivery,
+      showDistributorPayment: true,
+      showDistributorVerification: true,
+      onRefresh: () async {
+        if (!context.mounted) return null;
+        try {
+          ref.invalidate(distributorDashboardProvider);
+          return await ref.read(
+            distributorDeliveryDetailProvider(delivery.id).future,
+          );
+        } catch (_) {
+          return null;
+        }
+      },
+    ),
+  ));
+
+  if (context.mounted) {
+    ref.invalidate(distributorDashboardProvider);
   }
 }
 
@@ -323,12 +357,27 @@ String _formatTsh(double amount) {
 
 String _formatDate(DateTime dt) {
   const weekdays = [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-    'Friday', 'Saturday', 'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
   ];
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
 }

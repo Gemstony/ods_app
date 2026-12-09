@@ -25,13 +25,14 @@ void _useLargeViewport(WidgetTester tester) {
 // Fixtures
 // ─────────────────────────────────────────────────────────────────────
 
-Branch _testBranch() => const Branch(
+Branch _testBranch({Map<String, dynamic>? operatingHours}) => Branch(
       id: 5,
       name: 'Kariakoo Branch',
       code: 'KRK-01',
       address: '123 Kariakoo',
       latitude: -6.79,
       longitude: 39.20,
+      operatingHours: operatingHours,
       status: BranchStatus.active,
     );
 
@@ -57,13 +58,7 @@ class _FakeBranchRepo extends BranchRepository {
 }
 
 class _FakeDeliveryRepo extends DeliveryRepository {
-  _FakeDeliveryRepo({
-    this.preview,
-    this.createResult,
-  }) : super(dio: Dio());
-
-  final PricePreviewResult? preview;
-  final Delivery? createResult;
+  _FakeDeliveryRepo() : super(dio: Dio());
 
   PricePreviewInput? capturedPreviewInput;
   CreateDeliveryInput? capturedCreateInput;
@@ -74,14 +69,14 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     PricePreviewInput input,
   ) async {
     capturedPreviewInput = input;
-    return ApiSuccess(preview ?? _defaultPreview());
+    return ApiSuccess(_defaultPreview());
   }
 
   @override
   Future<ApiResult<Delivery>> create(CreateDeliveryInput input) async {
     createCallCount++;
     capturedCreateInput = input;
-    return ApiSuccess(createResult ?? _defaultDelivery());
+    return ApiSuccess(_defaultDelivery());
   }
 }
 
@@ -98,7 +93,7 @@ PricePreviewResult _defaultPreview() => const PricePreviewResult(
       currency: 'TZS',
     );
 
-Delivery _defaultDelivery() => Delivery(
+Delivery _defaultDelivery() => const Delivery(
       id: 1,
       trackingId: 'ODS-20261104-ABC123',
       distributorId: 42,
@@ -232,6 +227,30 @@ void main() {
     expect(find.text('How did you place this order?'), findsOneWidget);
   });
 
+  testWidgets('closed branch schedule blocks continuing the request',
+      (tester) async {
+    _useLargeViewport(tester);
+    final branch = _testBranch(
+      operatingHours: const {
+        'monday': {'active': false, 'open': '09:00', 'close': '17:00'},
+      },
+    );
+    await _openWizard(
+      tester,
+      branchRepo: _FakeBranchRepo(branches: [branch]),
+    );
+
+    await tester.tap(find.text('Kariakoo Branch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Closed now'), findsOneWidget);
+    expect(find.textContaining('Requests'), findsOneWidget);
+    final nextButton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Next'),
+    );
+    expect(nextButton.onPressed, isNull);
+  });
+
   testWidgets('order details: EXGO mode requires at least one ID',
       (tester) async {
     _useLargeViewport(tester);
@@ -275,8 +294,7 @@ void main() {
     expect(find.text('Where should we deliver?'), findsOneWidget);
   });
 
-  testWidgets('location step validates address + coordinates',
-      (tester) async {
+  testWidgets('location step validates address + coordinates', (tester) async {
     _useLargeViewport(tester);
     await _openWizard(tester);
 
