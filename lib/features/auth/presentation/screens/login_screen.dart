@@ -138,14 +138,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
               // ─── Brand ────────────────────────────────────────
               Center(
-                child: CircleAvatar(
-                  radius: 44,
-                  backgroundColor: AppColors.primary,
-                  child: const Icon(
-                    Icons.local_shipping_rounded,
-                    size: 44,
-                    color: Colors.white,
-                  ),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 112,
+                  height: 121,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'ODS logo',
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

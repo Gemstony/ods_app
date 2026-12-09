@@ -47,20 +47,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.primary,
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.local_shipping_rounded,
-                size: 96,
-                color: Colors.white,
+              Container(
+                width: 184,
+                height: 198,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  fit: BoxFit.contain,
+                  semanticLabel: 'ODS logo',
+                ),
               ),
-              SizedBox(height: 16),
-              Text(
+              const SizedBox(height: 16),
+              const Text(
                 AppConfig.appName,
                 style: TextStyle(
                   color: Colors.white,
@@ -69,8 +78,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   letterSpacing: 4,
                 ),
               ),
-              SizedBox(height: 6),
-              Text(
+              const SizedBox(height: 6),
+              const Text(
                 AppConfig.appTagline,
                 style: TextStyle(color: Colors.white70, fontSize: 14),
               ),
