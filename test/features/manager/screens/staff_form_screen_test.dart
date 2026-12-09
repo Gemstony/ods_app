@@ -65,7 +65,7 @@ StaffRepository _okRepo() => StaffRepository(
             'name': 'X',
             'email': 'x@ods.test',
             'phone': '0712345678',
-            'role': 'receiver',
+            'role': 'rider',
             'status': 'active',
             'dispatcher_enabled': false,
             'permissions': <String>[],
@@ -74,7 +74,7 @@ StaffRepository _okRepo() => StaffRepository(
       )),
     );
 
-final _branch = Branch(
+const _branch = Branch(
   id: 5,
   name: 'Kariakoo',
   code: 'KRK-01',
@@ -87,7 +87,8 @@ final _branch = Branch(
 Widget _wrap({StaffRepository? repo}) => ProviderScope(
       overrides: [
         staffRepositoryProvider.overrideWithValue(repo ?? _okRepo()),
-        managerBranchProvider.overrideWith((ref) async => _branch),      ],
+        managerBranchProvider.overrideWith((ref) async => _branch),
+      ],
       child: MaterialApp(
         theme: AppTheme.light,
         home: const StaffFormScreen(),
@@ -107,24 +108,15 @@ void main() {
     expect(find.textContaining('KRK-01'), findsOneWidget);
   });
 
-  testWidgets('Receiver mode by default, no rider fields', (tester) async {
+  testWidgets('new staff form only creates riders', (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(_wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('Dispatcher enabled'), findsOneWidget);
-    expect(find.text('NIDA number'), findsNothing);
-    expect(find.text('Vehicle type'), findsNothing);
-  });
-
-  testWidgets('switches to Rider mode shows rider fields', (tester) async {
-    _useLargeViewport(tester);
-    await tester.pumpWidget(_wrap());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Rider'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Rider account'), findsOneWidget);
+    expect(
+        find.text('Managers can create Rider accounts only.'), findsOneWidget);
+    expect(find.text('Receiver'), findsNothing);
     expect(find.text('NIDA number'), findsOneWidget);
     expect(find.text('Vehicle type'), findsOneWidget);
     expect(find.text('Plate number'), findsOneWidget);
@@ -136,8 +128,8 @@ void main() {
     await tester.pumpWidget(_wrap());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Create staff member'));
+    await tester
+        .tap(find.widgetWithText(ElevatedButton, 'Create staff member'));
     await tester.pumpAndSettle();
 
     expect(find.text('Full name is required.'), findsOneWidget);

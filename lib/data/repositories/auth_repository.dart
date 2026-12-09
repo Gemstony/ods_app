@@ -25,7 +25,7 @@ class AuthRepository {
   /// Returns the user + tokens on success. On failure:
   ///   - 422 → `Failure.validation` with `fieldErrors`
   ///   - 401 → `Failure.client` with "Invalid email or password."
-  ///   - 403 → `Failure.client` with the server's pending/suspended/deactivated message
+  ///   - 403 → `Failure.client` with the server's account or role message
   ///   - 429 → `Failure.client` with the rate-limit message
   Future<ApiResult<AuthLoginResult>> login({
     required String email,

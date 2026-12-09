@@ -15,7 +15,12 @@ import '../widgets/rider_accept_task_button.dart';
 /// activity. Assigned recent deliveries can be accepted directly here;
 /// pickup and delivery actions remain on the Active tab.
 class RiderHomeTab extends ConsumerWidget {
-  const RiderHomeTab({super.key});
+  final VoidCallback? onActiveTaskTap;
+
+  const RiderHomeTab({
+    super.key,
+    this.onActiveTaskTap,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +37,10 @@ class RiderHomeTab extends ConsumerWidget {
           ref.invalidate(riderHomeProvider);
           await ref.read(riderHomeProvider.future);
         },
-        child: _Content(data: data),
+        child: _Content(
+          data: data,
+          onActiveTaskTap: onActiveTaskTap,
+        ),
       ),
     );
   }
@@ -40,7 +48,12 @@ class RiderHomeTab extends ConsumerWidget {
 
 class _Content extends StatelessWidget {
   final RiderHomeData data;
-  const _Content({required this.data});
+  final VoidCallback? onActiveTaskTap;
+
+  const _Content({
+    required this.data,
+    required this.onActiveTaskTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +147,10 @@ class _Content extends StatelessWidget {
             icon: Icons.timer_rounded,
           ),
           const SizedBox(height: AppSpacing.xs),
-          _ActiveTaskCard(delivery: activeTask),
+          _ActiveTaskCard(
+            delivery: activeTask,
+            onTap: onActiveTaskTap,
+          ),
         ],
 
         // ─── Recent activity ────────────────────────────────
@@ -352,59 +368,93 @@ class _EarningsCard extends StatelessWidget {
 
 class _ActiveTaskCard extends StatelessWidget {
   final Delivery delivery;
-  const _ActiveTaskCard({required this.delivery});
+  final VoidCallback? onTap;
+
+  const _ActiveTaskCard({
+    required this.delivery,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: InkWell(
+        key: const Key('rider-active-task-card'),
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.primary, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            border: Border.all(color: AppColors.primary, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                Icons.delivery_dining_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  delivery.trackingId,
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+              Row(
+                children: [
+                  const Icon(
+                    Icons.delivery_dining_rounded,
+                    color: AppColors.primary,
+                    size: 20,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      delivery.trackingId,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DeliveryStatusChip(status: delivery.status),
+                ],
               ),
-              DeliveryStatusChip(status: delivery.status),
+              if (delivery.recipientName != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _kv(
+                  context,
+                  Icons.person_outline_rounded,
+                  delivery.recipientName!,
+                ),
+              ],
+              if (_destinationLabel(delivery) != null) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                _kv(
+                  context,
+                  Icons.place_outlined,
+                  _destinationLabel(delivery)!,
+                ),
+              ],
+              if (onTap != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      'View active delivery',
+                      style: text.labelMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
-          if (delivery.recipientName != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _kv(
-              context,
-              Icons.person_outline_rounded,
-              delivery.recipientName!,
-            ),
-          ],
-          if (_destinationLabel(delivery) != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            _kv(
-              context,
-              Icons.place_outlined,
-              _destinationLabel(delivery)!,
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

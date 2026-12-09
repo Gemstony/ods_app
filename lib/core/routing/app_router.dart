@@ -108,6 +108,10 @@ class AppRouter {
 
     if (isOnSplash) return null;
 
+    if (role != null && !RoleGuard.isSupportedRole(role)) {
+      return RouteNames.login;
+    }
+
     if (role != null) {
       return isOnAuthRoute ? RoleGuard.homeForRole(role) : null;
     }

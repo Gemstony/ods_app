@@ -148,9 +148,9 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                   address: _destinationAddress(),
                   latitude: delivery.destinationLatitude,
                   longitude: delivery.destinationLongitude,
-                  contactName: delivery.recipientName,
-                  contactPhone: delivery.recipientPhone,
-                  contactRoleLabel: 'Recipient',
+                  contactName: _dropOffContactName(),
+                  contactPhone: _dropOffContactPhone(),
+                  contactRoleLabel: _dropOffContactRole(),
                   navigateLabel: 'Navigate to drop-off',
                   emptyLabel: 'Destination not recorded',
                 ),
@@ -227,6 +227,27 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
       return delivery.distributorPhone;
     }
     return delivery.pickupContactPhone;
+  }
+
+  String? _dropOffContactName() {
+    return _nonEmpty(delivery.recipientName) ??
+        _nonEmpty(delivery.distributorName);
+  }
+
+  String? _dropOffContactPhone() {
+    return _nonEmpty(delivery.recipientPhone) ?? _pickupContactPhone();
+  }
+
+  String _dropOffContactRole() {
+    return _nonEmpty(delivery.recipientName) != null ||
+            _nonEmpty(delivery.recipientPhone) != null
+        ? 'Recipient'
+        : 'Distributor';
+  }
+
+  String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 }
 

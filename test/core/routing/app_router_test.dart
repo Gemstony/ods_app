@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/routing/app_router.dart';
-import 'package:ods_app/core/routing/role_guard.dart';
 import 'package:ods_app/core/routing/route_names.dart';
 
 void main() {
@@ -114,6 +113,19 @@ void main() {
   });
 
   group('resolveRedirect — signed in', () {
+    test('receiver role is redirected to login from protected pages', () {
+      for (final location in [RouteNames.login, RouteNames.receiver]) {
+        expect(
+          AppRouter.resolveRedirect(
+            location: location,
+            isRestoring: false,
+            role: 'receiver',
+          ),
+          RouteNames.login,
+        );
+      }
+    });
+
     test('on login → home for role', () {
       expect(
         AppRouter.resolveRedirect(

@@ -22,6 +22,7 @@ import 'package:ods_app/shared/providers/repository_providers.dart';
 import 'package:ods_app/data/repositories/staff_repository.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
+import 'package:ods_app/features/rider/presentation/providers/rider_dashboard_providers.dart';
 import 'package:ods_app/data/models/branch.dart';
 import 'package:ods_app/data/repositories/branch_repository.dart';
 import 'package:ods_app/data/models/distributor_dashboard_kpis.dart';
@@ -291,6 +292,61 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('active task card navigates to the Active tab', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const activeDelivery = Delivery(
+      id: 77,
+      trackingId: 'ODS-ACTIVE-77',
+      distributorId: 5,
+      serviceType: ServiceType.receive,
+      status: DeliveryStatus.accepted,
+      rawStatus: 'accepted',
+      discountAmount: 0,
+      currency: 'TZS',
+    );
+    final homeData = RiderHomeData(
+      kpis: RiderDashboardKpis(
+        tasks: const RiderTaskKpis(
+          available: 0,
+          active: 1,
+          deliveredToday: 0,
+          deliveredThisMonth: 0,
+          totalDelivered: 0,
+        ),
+        earnings: const RiderEarningKpis.empty(),
+        generatedAt: DateTime.now(),
+      ),
+      deliveries: [activeDelivery],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dashboardRepositoryProvider.overrideWithValue(_FakeDashboardRepo()),
+          deliveryRepositoryProvider.overrideWithValue(_FakeDeliveryRepo()),
+          riderHomeProvider.overrideWith((ref) async => homeData),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const RiderDashboardScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    var navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navBar.selectedIndex, 0);
+
+    await tester.tap(find.byKey(const Key('rider-active-task-card')));
+    await tester.pumpAndSettle();
+
+    navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navBar.selectedIndex, 2);
   });
 
   testWidgets('Receiver dashboard renders without regional operations',

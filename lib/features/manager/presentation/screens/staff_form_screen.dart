@@ -12,12 +12,11 @@ import '../../../../data/models/auth/auth_user.dart';
 import '../../../../data/models/create_user_input.dart';
 import '../providers/manager_branch_providers.dart';
 import '../../../../shared/providers/repository_providers.dart';
-import '../../../../shared/providers/dashboard_providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/manager_staff_providers.dart';
 
-/// Create or edit a staff member (Receiver or Rider) in the manager's
-/// own branch.
+/// Create a Rider or edit an existing Receiver or Rider in the manager's
+/// own branch. Receiver creation is no longer available to managers.
 ///
 /// In edit mode ([initialUser] not null):
 ///   - Password fields hidden
@@ -50,7 +49,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
   final _vehicleColorController = TextEditingController();
   final _plateController = TextEditingController();
 
-  String _role = 'receiver';
+  String _role = 'rider';
   bool _dispatcherEnabled = false;
   String _sex = 'male';
   String _vehicleOwnership = 'owned';
@@ -244,24 +243,47 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.md),
               ],
 
-              // ─── Role selector (create mode only) ──────────
+              // ─── Managers can create Riders only ──────────
               if (!_isEdit) ...[
-                Text(
-                  'Role',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.delivery_dining_rounded,
+                        color: AppColors.primary,
                       ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'receiver', label: Text('Receiver')),
-                    ButtonSegment(value: 'rider', label: Text('Rider')),
-                  ],
-                  selected: {_role},
-                  onSelectionChanged: _submitting
-                      ? null
-                      : (s) => setState(() => _role = s.first),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rider account',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              'Managers can create Rider accounts only.',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: AppColors.onSurfaceMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -327,7 +349,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 ),
               ],
 
-              // ─── Receiver-only ──────────────────────────────
+              // ─── Legacy Receiver edit controls ─────────────
               if (_role == 'receiver') ...[
                 const SizedBox(height: AppSpacing.md),
                 SwitchListTile.adaptive(
@@ -361,7 +383,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
-                  value: _sex,
+                  initialValue: _sex,
                   decoration: const InputDecoration(labelText: 'Sex'),
                   items: const [
                     DropdownMenuItem(value: 'male', child: Text('Male')),
@@ -406,7 +428,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
-                  value: _vehicleOwnership,
+                  initialValue: _vehicleOwnership,
                   decoration:
                       const InputDecoration(labelText: 'Vehicle ownership'),
                   items: const [

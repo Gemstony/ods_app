@@ -292,6 +292,40 @@ void main() {
     expect(find.text('Pickup location not recorded'), findsNothing);
   });
 
+  testWidgets('details sheet falls back to distributor at Drop-off',
+      (tester) async {
+    _useLargeViewport(tester);
+    final delivery = Delivery.fromJson({
+      'id': 23,
+      'tracking_id': 'ODS-RETURN-23',
+      'distributor_id': 42,
+      'distributor': {
+        'id': 42,
+        'name': 'Asha Distributor',
+        'phone': '255712345678',
+      },
+      'service_type': 'receive',
+      'status': 'accepted',
+      'discount_amount': 0,
+      'currency': 'TZS',
+      'destination_address': 'Asha Distributor Office',
+      'recipient_name': null,
+      'recipient_phone': null,
+    });
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([delivery]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ODS-RETURN-23'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asha Distributor'), findsNWidgets(2));
+    expect(find.text('255712345678'), findsNWidgets(2));
+    expect(find.text('DISTRIBUTOR'), findsNWidgets(2));
+  });
+
   // ─── Pickup flow ────────────────────────────────────────
   testWidgets('tapping Pickup shows confirmation dialog', (tester) async {
     _useLargeViewport(tester);

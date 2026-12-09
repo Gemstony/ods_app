@@ -127,6 +127,12 @@ Map<String, dynamic> _pendingUserPayload() => {
       'message':
           'Your account is pending approval. Please wait for the administrator.',
       'errors': null,
+      };
+
+Map<String, dynamic> _unrecognizedRolePayload() => {
+      'success': false,
+      'message': 'Unrecognized role. Contact your administrator.',
+      'errors': null,
     };
 
 Map<String, dynamic> _invalidCredentialsPayload() => {
@@ -310,6 +316,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('pending approval'), findsOneWidget);
+    expect(find.text('Owner dashboard'), findsNothing);
+  });
+
+  testWidgets('403 unrecognized role shows admin message in snackbar',
+      (tester) async {
+    final swap = _AdapterSwap(_MockAdapter(
+      statusCode: 403,
+      body: _unrecognizedRolePayload(),
+    ))..install();
+    addTearDown(swap.restore);
+
+    await tester.pumpWidget(_wrap(child: const LoginScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'receiver@ods.test');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'), 'whatever');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unrecognized role. Contact your administrator.'),
+        findsOneWidget);
     expect(find.text('Owner dashboard'), findsNothing);
   });
 

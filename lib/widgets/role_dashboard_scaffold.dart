@@ -34,12 +34,14 @@ class RoleDashboardScaffold extends StatefulWidget {
   final String title;
   final List<RoleDashboardTab> tabs;
   final int initialIndex;
+  final ValueNotifier<int>? selectedIndexNotifier;
 
   const RoleDashboardScaffold({
     super.key,
     required this.title,
     required this.tabs,
     this.initialIndex = 0,
+    this.selectedIndexNotifier,
   }) : assert(tabs.length >= 2 && tabs.length <= 5,
             'NavigationBar supports 2–5 destinations.');
 
@@ -53,12 +55,44 @@ class _RoleDashboardScaffoldState extends State<RoleDashboardScaffold> {
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex.clamp(0, widget.tabs.length - 1);
+    _index = (widget.selectedIndexNotifier?.value ?? widget.initialIndex)
+        .clamp(0, widget.tabs.length - 1);
+    widget.selectedIndexNotifier?.addListener(_onExternalTabSelected);
+  }
+
+  @override
+  void didUpdateWidget(covariant RoleDashboardScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndexNotifier == widget.selectedIndexNotifier) {
+      return;
+    }
+    oldWidget.selectedIndexNotifier?.removeListener(_onExternalTabSelected);
+    widget.selectedIndexNotifier?.addListener(_onExternalTabSelected);
+    _setIndex(widget.selectedIndexNotifier?.value ?? widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    widget.selectedIndexNotifier?.removeListener(_onExternalTabSelected);
+    super.dispose();
+  }
+
+  void _onExternalTabSelected() {
+    final requestedIndex = widget.selectedIndexNotifier?.value;
+    if (requestedIndex != null) _setIndex(requestedIndex);
+  }
+
+  void _setIndex(int index) {
+    final clampedIndex = index.clamp(0, widget.tabs.length - 1);
+    if (clampedIndex != _index) setState(() => _index = clampedIndex);
   }
 
   void _onTabSelected(int i) {
     if (i == _index) return;
-    setState(() => _index = i);
+    _setIndex(i);
+    if (widget.selectedIndexNotifier?.value != i) {
+      widget.selectedIndexNotifier?.value = i;
+    }
   }
 
   @override

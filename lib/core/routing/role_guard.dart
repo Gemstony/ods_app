@@ -9,6 +9,13 @@ import 'route_names.dart';
 class RoleGuard {
   RoleGuard._();
 
+  static const _supportedRoles = {
+    'owner',
+    'manager',
+    'distributor',
+    'rider',
+  };
+
   /// Returns the current role, or null if signed out / still loading.
   static String? Function()? roleProvider;
 
@@ -20,7 +27,9 @@ class RoleGuard {
 
   static String? currentRole() => roleProvider?.call();
   static bool get isRestoring => isRestoringProvider?.call() ?? false;
-  static bool get isAuthenticated => currentRole() != null;
+  static bool get isAuthenticated => isSupportedRole(currentRole());
+
+  static bool isSupportedRole(String? role) => _supportedRoles.contains(role);
 
   /// Maps a role string to its home route.
   static String homeForRole(String role) => switch (role) {
@@ -28,7 +37,6 @@ class RoleGuard {
         'manager' => RouteNames.manager,
         'distributor' => RouteNames.distributor,
         'rider' => RouteNames.rider,
-        'receiver' => RouteNames.receiver,
         _ => RouteNames.login,
       };
 }

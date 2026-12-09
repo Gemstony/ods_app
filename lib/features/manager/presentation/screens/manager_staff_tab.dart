@@ -100,7 +100,7 @@ class _ManagerStaffTabState extends ConsumerState<ManagerStaffTab> {
                   title: 'No staff found',
                   subtitle: hasFilters
                       ? 'Try clearing the filters.'
-                      : 'Add your first Receiver or Rider to get started.',
+                      : 'Add your first Rider to get started.',
                   icon: Icons.badge_outlined,
                   action: hasFilters
                       ? SizedBox(
@@ -191,12 +191,6 @@ class _FilterChips extends StatelessWidget {
             onRoleChanged(null);
             onStatusChanged(null);
           }),
-          const SizedBox(width: AppSpacing.xs),
-          _chip(
-            'Receivers',
-            currentRole == 'receiver',
-            () => onRoleChanged(currentRole == 'receiver' ? null : 'receiver'),
-          ),
           const SizedBox(width: AppSpacing.xs),
           _chip(
             'Riders',
