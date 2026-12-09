@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../widgets/role_dashboard_scaffold.dart';
 import 'rider_active_tab.dart';
-import 'rider_earnings_tab.dart';
 import 'rider_home_tab.dart';
 import 'rider_profile_tab.dart';
 import 'rider_tasks_tab.dart';
@@ -32,12 +31,6 @@ class RiderDashboardScreen extends StatelessWidget {
           label: 'Active',
           icon: Icons.delivery_dining_rounded,
           body: RiderActiveTab(),
-        ),
-        // Earnings (8.5)
-        RoleDashboardTab(
-          label: 'Earnings',
-          icon: Icons.payments_rounded,
-          body: RiderEarningsTab(),
         ),
         // Profile (8.6)
         RoleDashboardTab(

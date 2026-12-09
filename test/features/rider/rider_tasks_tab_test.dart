@@ -125,8 +125,7 @@ void main() {
   });
 
   // ─── Empty states ───────────────────────────────────────
-  testWidgets('shows no-tasks empty state when list is empty',
-      (tester) async {
+  testWidgets('shows no-tasks empty state when list is empty', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: const ApiSuccess<List<Delivery>>([]),
@@ -138,7 +137,8 @@ void main() {
     expect(find.text('No tasks yet'), findsOneWidget);
   });
 
-  testWidgets('shows filter-empty state + clear button when filter excludes all',
+  testWidgets(
+      'shows filter-empty state + clear button when filter excludes all',
       (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
@@ -162,8 +162,12 @@ void main() {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
-        _delivery(id: 1, trackingId: 'ODS-DELIVERED', status: DeliveryStatus.delivered),
-        _delivery(id: 2, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
+        _delivery(
+            id: 1,
+            trackingId: 'ODS-DELIVERED',
+            status: DeliveryStatus.delivered),
+        _delivery(
+            id: 2, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
       ]),
     );
 
@@ -217,7 +221,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Exactly one Accept button (on the assigned delivery)
-    expect(find.widgetWithText(TextButton, 'Accept'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Accept task'), findsOneWidget);
   });
 
   // ─── Accept flow ────────────────────────────────────────
@@ -236,7 +240,7 @@ void main() {
     await tester.pumpWidget(_wrap(repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Accept'));
+    await tester.tap(find.byKey(const Key('accept-task-7')));
     await tester.pumpAndSettle();
 
     expect(find.text('Accept this task?'), findsOneWidget);
@@ -254,7 +258,7 @@ void main() {
     await tester.pumpWidget(_wrap(repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Accept'));
+    await tester.tap(find.byKey(const Key('accept-task-7')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
@@ -284,7 +288,7 @@ void main() {
     await tester.pumpWidget(_wrap(repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Accept'));
+    await tester.tap(find.byKey(const Key('accept-task-7')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
@@ -309,7 +313,7 @@ void main() {
     await tester.pumpWidget(_wrap(repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Accept'));
+    await tester.tap(find.byKey(const Key('accept-task-7')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
@@ -325,8 +329,12 @@ void main() {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
-        _delivery(id: 1, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
-        _delivery(id: 2, trackingId: 'ODS-DELIVERED', status: DeliveryStatus.delivered),
+        _delivery(
+            id: 1, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
+        _delivery(
+            id: 2,
+            trackingId: 'ODS-DELIVERED',
+            status: DeliveryStatus.delivered),
       ]),
     );
 

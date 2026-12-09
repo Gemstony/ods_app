@@ -37,7 +37,8 @@ class DeliveryItemInput {
 /// `serviceType` are simply null and omitted from JSON:
 ///
 ///   Receive:  pickupBranchId ✓, pickupContactPhone ✓, recipient ✗
-///   Send:     pickupBranchId ✗, pickupAddress + coords ✓, recipient ✓
+///   Send:     pickupBranchId ✓ (branch pickup) OR pickupAddress + coords
+///             (personal pickup), recipient ✓
 ///   Regional: pickupBranchId ✓, destinationRegion/district/busStop ✓,
 ///             recipient ✓, busCargoFare ✓
 ///

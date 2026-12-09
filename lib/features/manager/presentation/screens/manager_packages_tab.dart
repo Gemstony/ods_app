@@ -112,11 +112,11 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
 
   Widget _assignmentPanel(Delivery package) {
     final isAssigned = package.status == DeliveryStatus.assigned;
-    final canAssign = package.serviceType == ServiceType.receive &&
+    final canAssign = _canBeRiderAssigned(package.serviceType) &&
         package.riderId == null &&
         (package.status == DeliveryStatus.paid ||
             package.status == DeliveryStatus.batched);
-    final canReassign = package.serviceType == ServiceType.receive &&
+    final canReassign = _canBeRiderAssigned(package.serviceType) &&
         isAssigned &&
         package.acceptedAt == null &&
         package.riderId != null;
@@ -195,6 +195,9 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
       ),
     );
   }
+
+  bool _canBeRiderAssigned(ServiceType serviceType) =>
+      serviceType == ServiceType.receive || serviceType == ServiceType.send;
 
   Future<void> _assignPackage(Delivery package) async {
     if (_assigningPackageIds.contains(package.id)) return;

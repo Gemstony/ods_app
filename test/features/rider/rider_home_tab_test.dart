@@ -1,16 +1,20 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
+import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_colors.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/rider_dashboard_kpis.dart';
+import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/features/rider/presentation/providers/rider_dashboard_providers.dart';
 import 'package:ods_app/features/rider/presentation/screens/rider_home_tab.dart';
+import 'package:ods_app/shared/providers/repository_providers.dart';
 import 'package:ods_app/widgets/widgets.dart';
 
 void _useLargeViewport(WidgetTester tester) {
@@ -75,13 +79,34 @@ RiderHomeData _sample({
   );
 }
 
-Widget _wrap({RiderHomeData? data, Failure? error}) {
+class _FakeDeliveryRepository extends DeliveryRepository {
+  _FakeDeliveryRepository() : super(dio: Dio());
+
+  int acceptCallCount = 0;
+  int? acceptedDeliveryId;
+
+  @override
+  Future<ApiResult<Delivery>> acceptRiderDelivery(int id) async {
+    acceptCallCount++;
+    acceptedDeliveryId = id;
+    return ApiSuccess(_delivery(id: id, status: DeliveryStatus.accepted));
+  }
+}
+
+Widget _wrap({
+  RiderHomeData? data,
+  Failure? error,
+  DeliveryRepository? deliveryRepository,
+}) {
   return ProviderScope(
     overrides: [
       riderHomeProvider.overrideWith((ref) async {
         if (error != null) throw error;
         return data ?? _sample();
       }),
+      deliveryRepositoryProvider.overrideWithValue(
+        deliveryRepository ?? _FakeDeliveryRepository(),
+      ),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -113,7 +138,8 @@ void main() {
   });
 
   testWidgets('shows error state with retry', (tester) async {
-    await tester.pumpWidget(_wrap(error: const Failure(
+    await tester.pumpWidget(_wrap(
+        error: const Failure(
       type: FailureType.network,
       message: 'Offline',
     )));
@@ -186,7 +212,8 @@ void main() {
       recipientName: 'Jane Customer',
       destinationAddress: '456 Upanga',
     );
-    await tester.pumpWidget(_wrap(data: _sample(
+    await tester.pumpWidget(_wrap(
+        data: _sample(
       deliveries: [active],
     )));
     await tester.pumpAndSettle();
@@ -206,7 +233,8 @@ void main() {
       trackingId: 'ODS-PICKED-9',
       status: DeliveryStatus.picked_up,
     );
-    await tester.pumpWidget(_wrap(data: _sample(
+    await tester.pumpWidget(_wrap(
+        data: _sample(
       deliveries: [pickedUp],
     )));
     await tester.pumpAndSettle();
@@ -233,7 +261,8 @@ void main() {
       trackingId: 'ODS-RECENT-2',
       status: DeliveryStatus.delivered,
     );
-    await tester.pumpWidget(_wrap(data: _sample(
+    await tester.pumpWidget(_wrap(
+        data: _sample(
       deliveries: [active, recent1, recent2],
     )));
     await tester.pumpAndSettle();
@@ -245,12 +274,46 @@ void main() {
     expect(find.text('ODS-RECENT-2'), findsOneWidget);
   });
 
+  testWidgets('assigned recent activity can be accepted from Home',
+      (tester) async {
+    _useLargeViewport(tester);
+    final delivery = _delivery(
+      id: 22,
+      trackingId: 'ODS-HOME-22',
+      status: DeliveryStatus.assigned,
+    );
+    final repo = _FakeDeliveryRepository();
+
+    await tester.pumpWidget(
+      _wrap(
+        data: _sample(deliveries: [delivery]),
+        deliveryRepository: repo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final acceptButton = find.byKey(const Key('home-accept-task-22'));
+    expect(acceptButton, findsOneWidget);
+    await tester.tap(acceptButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repo.acceptCallCount, 1);
+    expect(repo.acceptedDeliveryId, 22);
+    expect(find.textContaining('Task accepted'), findsOneWidget);
+  });
+
   testWidgets('renders recent activity for non-active deliveries',
       (tester) async {
     _useLargeViewport(tester);
-    await tester.pumpWidget(_wrap(data: _sample(deliveries: [
-      _delivery(id: 1, trackingId: 'ODS-RECENT-1', status: DeliveryStatus.delivered),
-      _delivery(id: 2, trackingId: 'ODS-RECENT-2', status: DeliveryStatus.delivered),
+    await tester.pumpWidget(_wrap(
+        data: _sample(deliveries: [
+      _delivery(
+          id: 1, trackingId: 'ODS-RECENT-1', status: DeliveryStatus.delivered),
+      _delivery(
+          id: 2, trackingId: 'ODS-RECENT-2', status: DeliveryStatus.delivered),
     ])));
     await tester.pumpAndSettle();
 

@@ -276,13 +276,21 @@ void main() {
     expect(find.text('New delivery'), findsOneWidget);
   });
 
-  testWidgets('Rider dashboard renders with 5 tabs', (tester) async {
+  testWidgets('Rider dashboard renders without the earnings tab',
+      (tester) async {
     await _pumpDashboard(tester, const RiderDashboardScreen());
     final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(navBar.destinations.length, 5);
-    for (final label in ['Home', 'Tasks', 'Active', 'Earnings', 'Profile']) {
+    expect(navBar.destinations.length, 4);
+    for (final label in ['Home', 'Tasks', 'Active', 'Profile']) {
       expect(find.text(label), findsWidgets);
     }
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Earnings'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('Receiver dashboard renders without regional operations',

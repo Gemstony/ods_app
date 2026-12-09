@@ -6,13 +6,14 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/delivery.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/rider_dashboard_providers.dart';
+import '../widgets/rider_accept_task_button.dart';
 
 /// The Rider's Home tab — command-center overview.
 ///
 /// Shows: KPI grid (available / active / delivered today / total),
 /// earnings mini-card, current active task (if any), and recent
-/// activity. Full accept/pickup/deliver actions live on the Tasks and
-/// Active tabs (8.3 / 8.4) — Home is read-only snapshot for now.
+/// activity. Assigned recent deliveries can be accepted directly here;
+/// pickup and delivery actions remain on the Active tab.
 class RiderHomeTab extends ConsumerWidget {
   const RiderHomeTab({super.key});
 
@@ -146,6 +147,13 @@ class _Content extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           for (final d in recent) ...[
             DeliveryCard(delivery: d),
+            if (d.status == DeliveryStatus.assigned) ...[
+              const SizedBox(height: AppSpacing.xs),
+              RiderAcceptTaskButton(
+                key: Key('home-accept-task-${d.id}'),
+                delivery: d,
+              ),
+            ],
             const SizedBox(height: AppSpacing.sm),
           ],
         ],
@@ -497,12 +505,27 @@ String _formatTsh(double amount) {
 
 String _formatDate(DateTime dt) {
   const weekdays = [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-    'Friday', 'Saturday', 'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
   ];
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
 }

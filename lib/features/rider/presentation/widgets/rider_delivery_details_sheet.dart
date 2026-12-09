@@ -45,7 +45,7 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Material(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusXl),
           ),
@@ -75,36 +75,52 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
 
                 // ─── Header ────────────────────────────────────
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.delivery_dining_rounded,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            delivery.trackingId,
-                            style: text.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '${delivery.serviceType.displayLabel} delivery',
-                            style: text.bodySmall?.copyWith(
-                              color: AppColors.onSurfaceMuted,
-                            ),
-                          ),
-                        ],
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                        child: const Icon(
+                          Icons.delivery_dining_rounded,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    DeliveryStatusChip(status: delivery.status),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              delivery.trackingId,
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '${delivery.serviceType.displayLabel} delivery',
+                              style: text.bodySmall?.copyWith(
+                                color: AppColors.onSurfaceMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      DeliveryStatusChip(status: delivery.status),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -113,11 +129,12 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                   title: 'Pickup',
                   icon: Icons.warehouse_outlined,
                   accent: AppColors.primary,
-                  address: delivery.pickupAddress,
+                  address: _pickupAddress(),
                   latitude: delivery.pickupLatitude,
                   longitude: delivery.pickupLongitude,
-                  contactName: null,
-                  contactPhone: delivery.pickupContactPhone,
+                  contactName: delivery.distributorName,
+                  contactPhone: _pickupContactPhone(),
+                  contactRoleLabel: 'Distributor',
                   navigateLabel: 'Navigate to pickup',
                   emptyLabel: 'Pickup location not recorded',
                 ),
@@ -133,6 +150,7 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                   longitude: delivery.destinationLongitude,
                   contactName: delivery.recipientName,
                   contactPhone: delivery.recipientPhone,
+                  contactRoleLabel: 'Recipient',
                   navigateLabel: 'Navigate to drop-off',
                   emptyLabel: 'Destination not recorded',
                 ),
@@ -189,6 +207,27 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
+
+  String? _pickupAddress() {
+    if (delivery.pickupAddress?.trim().isNotEmpty == true) {
+      return delivery.pickupAddress;
+    }
+
+    final branchDetails = <String>[
+      if (delivery.pickupBranchName?.trim().isNotEmpty == true)
+        delivery.pickupBranchName!,
+      if (delivery.pickupBranchAddress?.trim().isNotEmpty == true)
+        delivery.pickupBranchAddress!,
+    ];
+    return branchDetails.isEmpty ? null : branchDetails.join('\n');
+  }
+
+  String? _pickupContactPhone() {
+    if (delivery.distributorPhone?.trim().isNotEmpty == true) {
+      return delivery.distributorPhone;
+    }
+    return delivery.pickupContactPhone;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -226,6 +265,7 @@ class _EndpointSection extends StatelessWidget {
   final double? longitude;
   final String? contactName;
   final String? contactPhone;
+  final String? contactRoleLabel;
   final String navigateLabel;
   final String emptyLabel;
 
@@ -238,6 +278,7 @@ class _EndpointSection extends StatelessWidget {
     required this.longitude,
     required this.contactName,
     required this.contactPhone,
+    required this.contactRoleLabel,
     required this.navigateLabel,
     required this.emptyLabel,
   });
@@ -253,9 +294,9 @@ class _EndpointSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: accent.withValues(alpha: 0.035),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: accent.withValues(alpha: 0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,6 +323,8 @@ class _EndpointSection extends StatelessWidget {
                 color: AppColors.onSurface,
                 fontWeight: FontWeight.w600,
               ),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
             )
           else
             Text(
@@ -295,6 +338,16 @@ class _EndpointSection extends StatelessWidget {
           // Contact person + phone
           if (contactName != null || contactPhone != null) ...[
             const SizedBox(height: AppSpacing.sm),
+            if (contactRoleLabel != null)
+              Text(
+                contactRoleLabel!.toUpperCase(),
+                style: text.labelSmall?.copyWith(
+                  color: AppColors.onSurfaceMuted,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            const SizedBox(height: AppSpacing.xxs),
             Row(
               children: [
                 const Icon(

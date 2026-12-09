@@ -4,18 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/delivery.dart';
-import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
-import '../providers/rider_dashboard_providers.dart';
 import '../providers/rider_tasks_providers.dart';
+import '../widgets/rider_accept_task_button.dart';
 
 /// The Rider's Tasks tab — full list of assigned + in-progress + delivered
 /// deliveries with the accept flow.
 ///
-/// A delivery in `assigned` state shows an inline Accept button. Tapping
-/// opens a confirm dialog; on confirm, the API is called, a per-tile
-/// spinner shows, and on success the list refreshes with a snackbar
-/// pointing the rider to the Active tab (Phase 8.4) to pick it up.
+/// A delivery in `assigned` state shows a prominent full-width Accept
+/// action. Tapping opens a confirm dialog; on confirm, the API is called,
+/// and on success the list refreshes with a snackbar pointing the rider
+/// to the Active tab (Phase 8.4) to pick it up.
 class RiderTasksTab extends ConsumerStatefulWidget {
   const RiderTasksTab({super.key});
 
@@ -24,10 +23,6 @@ class RiderTasksTab extends ConsumerStatefulWidget {
 }
 
 class _RiderTasksTabState extends ConsumerState<RiderTasksTab> {
-  /// Delivery IDs with an in-flight accept request. Rendering a spinner
-  /// on just those tiles keeps the rest of the list interactive.
-  final Set<int> _acceptingIds = <int>{};
-
   @override
   Widget build(BuildContext context) {
     final tasksAsync = ref.watch(riderTasksProvider);
@@ -45,8 +40,8 @@ class _RiderTasksTabState extends ConsumerState<RiderTasksTab> {
   Widget _buildContent(BuildContext context) {
     final filter = ref.watch(riderTasksFilterProvider);
     final filtered = ref.watch(filteredRiderTasksProvider);
-    final hasTasks = (ref.watch(riderTasksProvider).valueOrNull ?? const [])
-        .isNotEmpty;
+    final hasTasks =
+        (ref.watch(riderTasksProvider).valueOrNull ?? const []).isNotEmpty;
 
     return Column(
       children: [
@@ -84,14 +79,18 @@ class _RiderTasksTabState extends ConsumerState<RiderTasksTab> {
         final delivery = tasks[i];
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: DeliveryCard(
-            delivery: delivery,
-            trailing: delivery.status == DeliveryStatus.assigned
-                ? _AcceptButton(
-                    isAccepting: _acceptingIds.contains(delivery.id),
-                    onPressed: () => _onAcceptTap(delivery),
-                  )
-                : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DeliveryCard(delivery: delivery),
+              if (delivery.status == DeliveryStatus.assigned) ...[
+                const SizedBox(height: AppSpacing.xs),
+                RiderAcceptTaskButton(
+                  key: Key('accept-task-${delivery.id}'),
+                  delivery: delivery,
+                ),
+              ],
+            ],
           ),
         );
       },
@@ -118,59 +117,6 @@ class _RiderTasksTabState extends ConsumerState<RiderTasksTab> {
               )
             : const _NoTasksState(),
       ],
-    );
-  }
-
-  Future<void> _onAcceptTap(Delivery delivery) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Accept this task?'),
-        content: Text(
-          'You are accepting to deliver ${delivery.trackingId}. '
-          'Be ready to pick it up from the branch.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Accept'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-    if (!mounted) return;
-
-    setState(() => _acceptingIds.add(delivery.id));
-
-    final repo = ref.read(deliveryRepositoryProvider);
-    final result = await repo.acceptRiderDelivery(delivery.id);
-
-    if (!mounted) return;
-    setState(() => _acceptingIds.remove(delivery.id));
-
-    result.fold(
-      onSuccess: (_) {
-        ref.invalidate(riderTasksProvider);
-        ref.invalidate(riderHomeProvider);
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(const SnackBar(
-            content: Text(
-              'Task accepted. Open the Active tab to pick it up.',
-            ),
-          ));
-      },
-      onFailure: (failure) {
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(failure.message)));
-      },
     );
   }
 }
@@ -278,38 +224,8 @@ class _FilterBar extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Accept button (with in-tile loading state)
+// Filter bar continues below
 // ─────────────────────────────────────────────────────────────
-
-class _AcceptButton extends StatelessWidget {
-  final bool isAccepting;
-  final VoidCallback onPressed;
-
-  const _AcceptButton({
-    required this.isAccepting,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (isAccepting) {
-      return const SizedBox(
-        width: 20,
-        height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        minimumSize: const Size(0, 32),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: const Text('Accept'),
-    );
-  }
-}
 
 // ─────────────────────────────────────────────────────────────
 // Empty states

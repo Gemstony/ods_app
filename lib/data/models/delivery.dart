@@ -88,7 +88,11 @@ class Delivery {
   final String trackingId;
 
   final int distributorId;
+  final String? distributorName;
+  final String? distributorPhone;
   final int? pickupBranchId;
+  final String? pickupBranchName;
+  final String? pickupBranchAddress;
 
   final ServiceType serviceType;
   final DeliveryStatus status;
@@ -165,7 +169,11 @@ class Delivery {
     required this.rawStatus,
     required this.discountAmount,
     required this.currency,
+    this.distributorName,
+    this.distributorPhone,
     this.pickupBranchId,
+    this.pickupBranchName,
+    this.pickupBranchAddress,
     this.pickupAddress,
     this.pickupLatitude,
     this.pickupLongitude,
@@ -217,14 +225,27 @@ class Delivery {
     final rawStatus = json['status'] as String;
     final rawTicket = json['dispatcher_ticket'];
     final rawRider = json['rider'];
+    final rawDistributor = json['distributor'];
+    final rawPickupBranch = json['pickup_branch'];
 
     return Delivery(
       id: asInt(json['id']),
       trackingId: json['tracking_id'] as String,
       distributorId: asInt(json['distributor_id']),
+      distributorName:
+          rawDistributor is Map ? asStringOrNull(rawDistributor['name']) : null,
+      distributorPhone: rawDistributor is Map
+          ? asStringOrNull(rawDistributor['phone'])
+          : null,
       pickupBranchId: json['pickup_branch_id'] == null
           ? null
           : asInt(json['pickup_branch_id']),
+      pickupBranchName: rawPickupBranch is Map
+          ? asStringOrNull(rawPickupBranch['name'])
+          : null,
+      pickupBranchAddress: rawPickupBranch is Map
+          ? asStringOrNull(rawPickupBranch['address'])
+          : null,
       serviceType: ServiceType.fromString(json['service_type'] as String),
       status: DeliveryStatus.fromString(rawStatus),
       rawStatus: rawStatus,

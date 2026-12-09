@@ -78,32 +78,31 @@ class _FakeDeliveryRepo extends DeliveryRepository {
     );
   }
 
-@override
-Future<ApiResult<Delivery>> pickupRiderDelivery(
-  int id, {
-  String? verificationCode,
-}) async {
-  pickupCallCount++;
-  lastPickupId = id;
-  if (pickupResult == null) {
-    throw StateError('pickupResult not stubbed');
+  @override
+  Future<ApiResult<Delivery>> pickupRiderDelivery(
+    int id, {
+    String? verificationCode,
+  }) async {
+    pickupCallCount++;
+    lastPickupId = id;
+    if (pickupResult == null) {
+      throw StateError('pickupResult not stubbed');
+    }
+    return pickupResult!;
   }
-  return pickupResult!;
-}
 
-
-@override
-Future<ApiResult<Delivery>> deliverRiderDelivery(
-  int id, {
-  String? verificationCode,
-}) async {
-  deliverCallCount++;
-  lastDeliverId = id;
-  if (deliverResult == null) {
-    throw StateError('deliverResult not stubbed');
+  @override
+  Future<ApiResult<Delivery>> deliverRiderDelivery(
+    int id, {
+    String? verificationCode,
+  }) async {
+    deliverCallCount++;
+    lastDeliverId = id;
+    if (deliverResult == null) {
+      throw StateError('deliverResult not stubbed');
+    }
+    return deliverResult!;
   }
-  return deliverResult!;
-}
 }
 
 Widget _wrap({required DeliveryRepository repo}) {
@@ -148,8 +147,7 @@ void main() {
   });
 
   // ─── Empty states ───────────────────────────────────────
-  testWidgets('shows empty state when no active deliveries',
-      (tester) async {
+  testWidgets('shows empty state when no active deliveries', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: const ApiSuccess<List<Delivery>>([]),
@@ -168,9 +166,14 @@ void main() {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
-        _delivery(id: 1, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
-        _delivery(id: 2, trackingId: 'ODS-ACCEPTED', status: DeliveryStatus.accepted),
-        _delivery(id: 3, trackingId: 'ODS-DELIVERED', status: DeliveryStatus.delivered),
+        _delivery(
+            id: 1, trackingId: 'ODS-ASSIGNED', status: DeliveryStatus.assigned),
+        _delivery(
+            id: 2, trackingId: 'ODS-ACCEPTED', status: DeliveryStatus.accepted),
+        _delivery(
+            id: 3,
+            trackingId: 'ODS-DELIVERED',
+            status: DeliveryStatus.delivered),
       ]),
     );
 
@@ -183,8 +186,7 @@ void main() {
   });
 
   // ─── Rendering by status ────────────────────────────────
-  testWidgets('accepted delivery shows "Pickup package" CTA',
-      (tester) async {
+  testWidgets('accepted delivery shows "Pickup package" CTA', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
@@ -249,6 +251,47 @@ void main() {
     expect(find.text('0712345678'), findsOneWidget);
   });
 
+  testWidgets('details sheet shows distributor contacts and branch pickup',
+      (tester) async {
+    _useLargeViewport(tester);
+    final delivery = Delivery.fromJson({
+      'id': 22,
+      'tracking_id': 'ODS-BRANCH-22',
+      'distributor_id': 42,
+      'distributor': {
+        'id': 42,
+        'name': 'Asha Distributor',
+        'phone': '255712345678',
+      },
+      'pickup_branch_id': 5,
+      'pickup_branch': {
+        'id': 5,
+        'name': 'Kariakoo Branch',
+        'address': '123 Kariakoo Road',
+      },
+      'service_type': 'receive',
+      'status': 'accepted',
+      'discount_amount': 0,
+      'currency': 'TZS',
+      'destination_address': '456 Upanga Road',
+      'recipient_name': 'Jane Customer',
+      'recipient_phone': '255700000001',
+    });
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([delivery]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ODS-BRANCH-22'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asha Distributor'), findsOneWidget);
+    expect(find.text('255712345678'), findsOneWidget);
+    expect(find.text('Kariakoo Branch\n123 Kariakoo Road'), findsOneWidget);
+    expect(find.text('Pickup location not recorded'), findsNothing);
+  });
+
   // ─── Pickup flow ────────────────────────────────────────
   testWidgets('tapping Pickup shows confirmation dialog', (tester) async {
     _useLargeViewport(tester);
@@ -292,8 +335,7 @@ void main() {
     expect(repo.pickupCallCount, 0);
   });
 
-  testWidgets('confirming pickup calls API + shows snackbar',
-      (tester) async {
+  testWidgets('confirming pickup calls API + shows snackbar', (tester) async {
     _useLargeViewport(tester);
     final accepted = _delivery(
       id: 7,
@@ -392,8 +434,7 @@ void main() {
     expect(repo.deliverCallCount, 0);
   });
 
-  testWidgets('confirming deliver calls API + shows snackbar',
-      (tester) async {
+  testWidgets('confirming deliver calls API + shows snackbar', (tester) async {
     _useLargeViewport(tester);
     final picked = _delivery(
       id: 9,
@@ -431,7 +472,9 @@ void main() {
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([picked]),
       deliverResult: const ApiFailure(
-        Failure(type: FailureType.validation, message: 'Delivery not in picked_up state'),
+        Failure(
+            type: FailureType.validation,
+            message: 'Delivery not in picked_up state'),
       ),
     );
 
@@ -450,13 +493,14 @@ void main() {
   });
 
   // ─── Mixed statuses ─────────────────────────────────────
-  testWidgets('renders mixed accepted + picked_up deliveries',
-      (tester) async {
+  testWidgets('renders mixed accepted + picked_up deliveries', (tester) async {
     _useLargeViewport(tester);
     final repo = _FakeDeliveryRepo(
       listResult: ApiSuccess<List<Delivery>>([
-        _delivery(id: 1, trackingId: 'ODS-ACC-1', status: DeliveryStatus.accepted),
-        _delivery(id: 2, trackingId: 'ODS-PICK-2', status: DeliveryStatus.picked_up),
+        _delivery(
+            id: 1, trackingId: 'ODS-ACC-1', status: DeliveryStatus.accepted),
+        _delivery(
+            id: 2, trackingId: 'ODS-PICK-2', status: DeliveryStatus.picked_up),
       ]),
     );
 

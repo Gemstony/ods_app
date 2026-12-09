@@ -236,6 +236,52 @@ void main() {
     expect(deliveryRepo.createCallCount, 0);
   });
 
+  testWidgets('branch pickup sends its branch ID with the Send request',
+      (tester) async {
+    _useLargeViewport(tester);
+    final deliveryRepo = _FakeDeliveryRepo();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          branchRepositoryProvider.overrideWithValue(_FakeBranchRepo()),
+          deliveryRepositoryProvider.overrideWithValue(deliveryRepo),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SendReviewStep(
+              items: const [],
+              pickupBranch: _testBranch(),
+              pickupAddress: _testBranch().address,
+              pickupLatitude: _testBranch().latitude,
+              pickupLongitude: _testBranch().longitude,
+              recipientName: 'Test Recipient',
+              recipientPhone: '0712345678',
+              destinationAddress: '456 Upanga',
+              destinationLatitude: -6.78,
+              destinationLongitude: 39.22,
+              onBack: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(deliveryRepo.capturedPreviewInput?.pickupBranchId, 5);
+    expect(deliveryRepo.capturedPreviewInput?.pickupLatitude, isNull);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Submit & pay'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(deliveryRepo.createCallCount, 1);
+    expect(deliveryRepo.capturedCreateInput?.pickupBranchId, 5);
+    expect(deliveryRepo.capturedCreateInput?.pickupAddress, isNull);
+    expect(deliveryRepo.capturedCreateInput?.pickupLatitude, isNull);
+    expect(deliveryRepo.capturedCreateInput?.pickupLongitude, isNull);
+  });
+
   // ─── Test 2: EXGO ID advances to step 2 (Pickup) ─────────────
   testWidgets('order with EXGO ID advances to step 2 (Pickup)', (tester) async {
     _useLargeViewport(tester);
