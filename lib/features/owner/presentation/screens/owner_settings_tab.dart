@@ -7,16 +7,17 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/logger.dart';
 import '../../../../data/models/pricing_config.dart';
 import '../../../../data/models/setting.dart';
-import '../../../../shared/providers/dashboard_providers.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/owner_settings_providers.dart';
 import '../settings/settings_meta.dart';
+import 'owner_profile_screen.dart';
 import 'pricing_config_screen.dart';
 
 /// Owner-facing settings configuration.
 ///
 /// Layout:
+///   - Owner profile shortcut (tap → personal profile and account actions)
 ///   - Pricing-config preview card (tap → full-screen editor)
 ///   - One section per settings category (Location, Batching, …)
 ///   - Sticky save bar at bottom when any value has changed
@@ -159,18 +160,29 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
     final settingsAsync = ref.watch(ownerSettingsProvider);
     final pricingAsync = ref.watch(ownerPricingConfigProvider);
 
-    return settingsAsync.when(
-      loading: () => const LoadingView(message: 'Loading settings…'),
-      error: (_, __) => ErrorView(
-        message: 'Could not load settings.',
-        onRetry: () => ref.invalidate(ownerSettingsProvider),
-      ),
-      data: (grouped) {
-        _ensureInitialized(grouped);
-        return Column(
-          children: [
-            Expanded(
-              child: RefreshIndicator(
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            AppSpacing.screenH,
+            AppSpacing.screenH,
+            0,
+          ),
+          child: _MyProfileCard(
+            onTap: () => _openOwnerProfile(context),
+          ),
+        ),
+        Expanded(
+          child: settingsAsync.when(
+            loading: () => const LoadingView(message: 'Loading settings…'),
+            error: (_, __) => ErrorView(
+              message: 'Could not load settings.',
+              onRetry: () => ref.invalidate(ownerSettingsProvider),
+            ),
+            data: (grouped) {
+              _ensureInitialized(grouped);
+              return RefreshIndicator(
                 onRefresh: () async {
                   ref.invalidate(ownerSettingsProvider);
                   ref.invalidate(ownerPricingConfigProvider);
@@ -188,12 +200,12 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
                     ..._buildCategorySections(grouped),
                   ],
                 ),
-              ),
-            ),
-            if (_pendingChanges.isNotEmpty) _buildSaveBar(),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+        if (_pendingChanges.isNotEmpty) _buildSaveBar(),
+      ],
     );
   }
 
@@ -310,6 +322,81 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => const PricingConfigScreen(),
     ));
+  }
+
+  void _openOwnerProfile(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => const OwnerProfileScreen(),
+    ));
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Owner profile link
+// ─────────────────────────────────────────────────────────────
+
+class _MyProfileCard extends StatelessWidget {
+  const _MyProfileCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: AppColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        side: BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                child: const Icon(
+                  Icons.person_outline_rounded,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'My profile',
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      'View your account, edit details or change password',
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.onSurfaceSubtle,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
