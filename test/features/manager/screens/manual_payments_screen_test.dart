@@ -6,10 +6,14 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
 import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/manager_manual_payment.dart';
+import 'package:ods_app/data/models/verification_issue_result.dart';
+import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/data/repositories/manual_payment_repository.dart';
 import 'package:ods_app/features/manager/presentation/providers/manual_payments_provider.dart';
 import 'package:ods_app/features/manager/presentation/screens/manual_payments_screen.dart';
+import 'package:ods_app/shared/providers/repository_providers.dart';
 
 ManagerManualPayment _payment({
   int id = 1,
@@ -38,13 +42,9 @@ ManagerManualPayment _payment({
 class _FakeRepo extends ManualPaymentRepository {
   _FakeRepo({
     this.listResult,
-    this.approveResult,
-    this.rejectResult,
   }) : super(dio: Dio());
 
   final ApiResult<List<ManagerManualPayment>>? listResult;
-  final ApiResult<void>? approveResult;
-  final ApiResult<void>? rejectResult;
 
   int approveCalls = 0;
   int rejectCalls = 0;
@@ -63,7 +63,7 @@ class _FakeRepo extends ManualPaymentRepository {
     bool forOwner = false,
   }) async {
     approveCalls++;
-    return approveResult ?? const ApiSuccess<void>(null);
+    return const ApiSuccess<void>(null);
   }
 
   @override
@@ -73,14 +73,54 @@ class _FakeRepo extends ManualPaymentRepository {
     bool forOwner = false,
   }) async {
     rejectCalls++;
-    return rejectResult ?? const ApiSuccess<void>(null);
+    return const ApiSuccess<void>(null);
   }
 }
 
-Widget _wrap({required ManualPaymentRepository repo, bool forOwner = false}) {
+Delivery _detailDelivery({int id = 100}) => Delivery(
+      id: id,
+      trackingId: 'ODS-DETAIL-$id',
+      distributorId: 42,
+      serviceType: ServiceType.receive,
+      status: DeliveryStatus.pending_payment,
+      rawStatus: DeliveryStatus.pending_payment.name,
+      discountAmount: 0,
+      currency: 'TZS',
+      totalAmount: 5000,
+    );
+
+class _FakeDeliveryRepo extends DeliveryRepository {
+  _FakeDeliveryRepo(this.delivery) : super(dio: Dio());
+
+  final Delivery delivery;
+  int detailCalls = 0;
+
+  @override
+  Future<ApiResult<Delivery>> getForBranch(int id) async {
+    detailCalls++;
+    return ApiSuccess(delivery);
+  }
+
+  @override
+  Future<ApiResult<ManagerVerificationCodeSnapshot>> getManagerVerificationCode(
+          int id) async =>
+      const ApiSuccess(ManagerVerificationCodeSnapshot(
+        hasCode: false,
+        requiresReplacement: false,
+        managerCode: null,
+      ));
+}
+
+Widget _wrap({
+  required ManualPaymentRepository repo,
+  DeliveryRepository? deliveryRepo,
+  bool forOwner = false,
+}) {
   return ProviderScope(
     overrides: [
       manualPaymentRepositoryProvider.overrideWithValue(repo),
+      if (deliveryRepo != null)
+        deliveryRepositoryProvider.overrideWithValue(deliveryRepo),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -127,6 +167,29 @@ void main() {
     expect(find.text('Jane Distributor'), findsOneWidget);
     expect(find.text('Approve'), findsOneWidget);
     expect(find.text('Reject'), findsOneWidget);
+  });
+
+  testWidgets('tapping a manager payment card opens delivery details',
+      (tester) async {
+    final deliveryRepo = _FakeDeliveryRepo(_detailDelivery());
+    await tester.pumpWidget(
+      _wrap(repo: _FakeRepo(), deliveryRepo: deliveryRepo),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('PAY-CASH-1'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    expect(deliveryRepo.detailCalls, 1);
+    expect(find.text('ODS-DETAIL-100'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Manager verification'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Manager verification'), findsOneWidget);
   });
 
   testWidgets('tap Approve opens confirm dialog', (tester) async {

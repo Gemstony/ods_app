@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../data/models/delivery.dart';
 import '../../../../data/models/manager_manual_payment.dart';
 import '../../../../data/repositories/manual_payment_repository.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/screens/delivery_detail_screen.dart';
+import '../providers/manager_delivery_providers.dart';
 import '../providers/manual_payments_provider.dart';
 
 /// Shared approval screen used by Manager (branch-scoped) and Owner
@@ -88,141 +91,207 @@ class _PendingPaymentCard extends ConsumerStatefulWidget {
 
 class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
   bool _busy = false;
+  bool _openingDetails = false;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = widget.payment;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    final canOpenDetails = !widget.forOwner && p.delivery != null;
+    final cardShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      side: const BorderSide(color: AppColors.border),
+    );
+
+    return Material(
+      color: Colors.white,
+      shape: cardShape,
+      child: InkWell(
+        onTap: canOpenDetails && !_busy && !_openingDetails
+            ? _openDeliveryDetails
+            : null,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                Icons.receipt_long_rounded,
-                size: 18,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  p.reference,
-                  style: text.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'monospace',
+              Row(
+                children: [
+                  const Icon(
+                    Icons.receipt_long_rounded,
+                    size: 18,
+                    color: AppColors.primary,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      p.reference,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'monospace',
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    p.amountLabel,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                p.amountLabel,
-                style: text.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
+              const SizedBox(height: AppSpacing.xxs),
+              Row(
+                children: [
+                  _Chip(label: p.methodLabel, color: AppColors.info),
+                  const SizedBox(width: 6),
+                  _Chip(label: p.stageLabel, color: AppColors.onSurfaceMuted),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Row(
-            children: [
-              _Chip(label: p.methodLabel, color: AppColors.info),
-              const SizedBox(width: 6),
-              _Chip(label: p.stageLabel, color: AppColors.onSurfaceMuted),
-            ],
-          ),
-          if (p.delivery != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                const Icon(
-                  Icons.local_shipping_outlined,
-                  size: 14,
-                  color: AppColors.onSurfaceMuted,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    p.delivery!.trackingId,
-                    style: text.bodySmall?.copyWith(
+              if (p.delivery != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.local_shipping_outlined,
+                      size: 14,
                       color: AppColors.onSurfaceMuted,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        p.delivery!.trackingId,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (canOpenDetails)
+                      _openingDetails
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: AppColors.onSurfaceMuted,
+                            ),
+                  ],
                 ),
               ],
-            ),
-          ],
-          if (p.initiatedBy != null) ...[
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                const Icon(
-                  Icons.person_outline_rounded,
-                  size: 14,
-                  color: AppColors.onSurfaceMuted,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    p.initiatedBy!.name,
-                    style: text.bodySmall?.copyWith(
+              if (p.initiatedBy != null) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.person_outline_rounded,
+                      size: 14,
                       color: AppColors.onSurfaceMuted,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        p.initiatedBy!.name,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _busy ? null : _onRejectTap,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    side: BorderSide(
-                      color: AppColors.error.withValues(alpha: 0.4),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _busy || _openingDetails ? null : _onRejectTap,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        side: BorderSide(
+                          color: AppColors.error.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: const Text('Reject'),
                     ),
                   ),
-                  child: const Text('Reject'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _busy ? null : _onApproveTap,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed:
+                          _busy || _openingDetails ? null : _onApproveTap,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: _busy
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Approve'),
+                    ),
                   ),
-                  child: _busy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Approve'),
-                ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  Future<void> _openDeliveryDetails() async {
+    final deliveryId = widget.payment.delivery?.id;
+    if (widget.forOwner || deliveryId == null || _openingDetails) return;
+
+    setState(() => _openingDetails = true);
+    ref.invalidate(managerDeliveryDetailProvider(deliveryId));
+
+    try {
+      final delivery = await ref.read(
+        managerDeliveryDetailProvider(deliveryId).future,
+      );
+      if (!mounted) return;
+
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => DeliveryDetailScreen(
+          delivery: delivery,
+          showManagerVerification: true,
+          onRefresh: () => _refreshDeliveryDetails(deliveryId),
+        ),
+      ));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not load order details.')),
+        );
+    } finally {
+      if (mounted) setState(() => _openingDetails = false);
+    }
+  }
+
+  Future<Delivery?> _refreshDeliveryDetails(int deliveryId) async {
+    ref.invalidate(managerDeliveryDetailProvider(deliveryId));
+    try {
+      return await ref.read(managerDeliveryDetailProvider(deliveryId).future);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _onApproveTap() async {
