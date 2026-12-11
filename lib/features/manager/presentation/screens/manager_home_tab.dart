@@ -216,14 +216,7 @@ class _DashboardContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Row(label: context.l10n.receivers, value: '${kpis.staff.receivers}'),
               _Row(label: context.l10n.riders, value: '${kpis.staff.riders}'),
-              const Divider(height: AppSpacing.lg),
-              _Row(
-                label: context.l10n.totalActive,
-                value: '${kpis.staff.totalActive}',
-                isBold: true,
-              ),
             ],
           ),
         ),

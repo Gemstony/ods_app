@@ -6741,6 +6741,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dec'**
   String get decemberShort;
+
+  /// No description provided for @selectDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectDeliveries;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get deselectAll;
+
+  /// No description provided for @selectedDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedDeliveries(Object count);
+
+  /// No description provided for @selectAtLeastOneDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one delivery to export.'**
+  String get selectAtLeastOneDelivery;
+
+  /// No description provided for @exportSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export & share PDF'**
+  String get exportSharePdf;
+
+  /// No description provided for @preparingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing PDF…'**
+  String get preparingPdf;
+
+  /// No description provided for @couldNotExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the PDF. Please try again.'**
+  String get couldNotExportPdf;
+
+  /// No description provided for @dispatchManifest.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional dispatch manifest'**
+  String get dispatchManifest;
+
+  /// No description provided for @generatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated {date}'**
+  String generatedOn(Object date);
+
+  /// No description provided for @deliveriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} deliveries'**
+  String deliveriesCount(Object count);
+
+  /// No description provided for @manifestSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get manifestSummary;
+
+  /// No description provided for @itemsColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsColumn;
 }
 
 class _AppLocalizationsDelegate

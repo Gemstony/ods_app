@@ -3725,4 +3725,51 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get decemberShort => 'Des';
+
+  @override
+  String get selectDeliveries => 'Chagua';
+
+  @override
+  String get selectAll => 'Chagua zote';
+
+  @override
+  String get deselectAll => 'Ondoa uchaguzi wote';
+
+  @override
+  String selectedDeliveries(Object count) {
+    return '$count zimechaguliwa';
+  }
+
+  @override
+  String get selectAtLeastOneDelivery =>
+      'Chagua angalau usafirishaji mmoja wa kuagiza.';
+
+  @override
+  String get exportSharePdf => 'Toa na shiriki PDF';
+
+  @override
+  String get preparingPdf => 'Inaandaa PDF…';
+
+  @override
+  String get couldNotExportPdf =>
+      'Imeshindwa kutengeneza PDF. Tafadhali jaribu tena.';
+
+  @override
+  String get dispatchManifest => 'Orodha ya usafirishaji mikoani';
+
+  @override
+  String generatedOn(Object date) {
+    return 'Imetengenezwa $date';
+  }
+
+  @override
+  String deliveriesCount(Object count) {
+    return 'Usafirishaji $count';
+  }
+
+  @override
+  String get manifestSummary => 'Muhtasari';
+
+  @override
+  String get itemsColumn => 'Bidhaa';
 }

@@ -1,6 +1,7 @@
 import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -9,6 +10,7 @@ import '../../../../data/models/dispatcher_ticket.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
+import '../pdf/regional_manifest_pdf.dart';
 import '../providers/receiver_history_providers.dart';
 import '../providers/receiver_regional_providers.dart';
 import '../widgets/regional_delivery_details_sheet.dart';
@@ -38,6 +40,9 @@ class ReceiverRegionalTab extends ConsumerStatefulWidget {
 
 class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
   final Set<int> _busyIds = <int>{};
+  bool _selectionMode = false;
+  bool _exporting = false;
+  final Set<int> _selectedIds = <int>{};
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +84,23 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
           filter: filter,
           onChanged: (s) =>
               ref.read(receiverRegionalFilterProvider.notifier).setStatus(s),
+          trailing: _selectionMode
+              ? null
+              : IconButton(
+                  key: const Key('regional-select-mode-button'),
+                  tooltip: context.l10n.selectDeliveries,
+                  onPressed: filtered.isEmpty
+                      ? null
+                      : () => _enterSelectionMode(),
+                  icon: const Icon(
+                    Icons.checklist_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
         ),
+        if (_selectionMode) _buildSelectionBar(context, filtered),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () async {
@@ -90,6 +111,7 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
                 : _buildList(filtered),
           ),
         ),
+        if (_selectionMode) _buildExportBar(context),
       ],
     );
   }
@@ -125,12 +147,22 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
             delivery: delivery,
             managerMode: widget.managerMode,
             isBusy: _busyIds.contains(delivery.id),
+            selectionMode: _selectionMode,
+            selected: _selectedIds.contains(delivery.id),
+            onToggleSelected: () => _toggleSelected(delivery.id),
             onOpenDetails: () {
+              if (_selectionMode) {
+                _toggleSelected(delivery.id);
+                return;
+              }
               RegionalDeliveryDetailsSheet.show(
                 context,
                 delivery: delivery,
               );
             },
+            onLongPress: _selectionMode
+                ? null
+                : () => _enterSelectionMode(delivery.id),
             onAssign: () => _onAssignTap(delivery),
             onDispatch: () => _onDispatchTap(delivery),
             onConfirmArrival: () => _onConfirmArrivalTap(delivery),
@@ -154,6 +186,176 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
             : const _NoRegionalState(),
       ],
     );
+  }
+
+  // ─── Selection & PDF export ───────────────────────────────
+  void _enterSelectionMode([int? initialId]) {
+    setState(() {
+      _selectionMode = true;
+      if (initialId != null) _selectedIds.add(initialId);
+    });
+  }
+
+  void _exitSelectionMode() {
+    setState(() {
+      _selectionMode = false;
+      _selectedIds.clear();
+    });
+  }
+
+  void _toggleSelected(int id) {
+    setState(() {
+      if (!_selectedIds.remove(id)) _selectedIds.add(id);
+    });
+  }
+
+  void _toggleSelectAll(List<Delivery> filtered) {
+    setState(() {
+      final allSelected =
+          filtered.isNotEmpty && _selectedIds.length == filtered.length;
+      _selectedIds.clear();
+      if (!allSelected) {
+        _selectedIds.addAll(filtered.map((d) => d.id));
+      }
+    });
+  }
+
+  Widget _buildSelectionBar(BuildContext context, List<Delivery> filtered) {
+    final l10n = context.l10n;
+    final allSelected =
+        filtered.isNotEmpty && _selectedIds.length == filtered.length;
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xs,
+        0,
+        AppSpacing.xs,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.cancel,
+            onPressed: _exitSelectionMode,
+            icon: const Icon(Icons.close_rounded, size: 20),
+            visualDensity: VisualDensity.compact,
+          ),
+          Text(
+            l10n.selectedDeliveries(_selectedIds.length),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onSurface,
+                ),
+          ),
+          const Spacer(),
+          TextButton.icon(
+            onPressed:
+                filtered.isEmpty ? null : () => _toggleSelectAll(filtered),
+            icon: Icon(
+              allSelected
+                  ? Icons.deselect_rounded
+                  : Icons.select_all_rounded,
+              size: 18,
+            ),
+            label: Text(allSelected ? l10n.deselectAll : l10n.selectAll),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExportBar(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          top: BorderSide(color: AppColors.borderSubtle),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenH,
+        AppSpacing.sm,
+        AppSpacing.screenH,
+        AppSpacing.sm,
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 44,
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('regional-export-share-pdf'),
+            onPressed:
+                _selectedIds.isEmpty || _exporting ? null : _exportSelectedPdf,
+            icon: _exporting
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.picture_as_pdf_rounded, size: 18),
+            label: Text(
+              _exporting ? l10n.preparingPdf : l10n.exportSharePdf,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportSelectedPdf() async {
+    final source = widget.managerMode
+        ? ref.read(managerRegionalProvider).valueOrNull
+        : ref.read(receiverRegionalProvider).valueOrNull;
+    final selected = (source ?? const <Delivery>[])
+        .where((d) => _selectedIds.contains(d.id))
+        .toList(growable: false);
+
+    if (selected.isEmpty) {
+      _showSnackbar(context.l10n.selectAtLeastOneDelivery);
+      return;
+    }
+
+    setState(() => _exporting = true);
+    try {
+      final bytes = await RegionalManifestPdf.build(
+        deliveries: selected,
+        l10n: context.l10n,
+        branchName: ref.read(currentUserProvider)?.branch?.name,
+        generatedBy: ref.read(currentUserProvider)?.name,
+      );
+      if (!mounted) return;
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: _manifestFileName(),
+      );
+      if (!mounted) return;
+      _exitSelectionMode();
+    } catch (_) {
+      if (mounted) _showSnackbar(context.l10n.couldNotExportPdf);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  String _manifestFileName() {
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return 'ods-regional-manifest-'
+        '${now.year}${two(now.month)}${two(now.day)}-'
+        '${two(now.hour)}${two(now.minute)}.pdf';
   }
 
   // ─── Assign flow ──────────────────────────────────────────
@@ -286,8 +488,13 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
 class _FilterBar extends StatelessWidget {
   final ReceiverRegionalFilter filter;
   final ValueChanged<DeliveryStatus?> onChanged;
+  final Widget? trailing;
 
-  const _FilterBar({required this.filter, required this.onChanged});
+  const _FilterBar({
+    required this.filter,
+    required this.onChanged,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -299,21 +506,28 @@ class _FilterBar extends StatelessWidget {
         AppSpacing.screenH,
         AppSpacing.sm,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            _chip(context.l10n.all, null),
-            const SizedBox(width: 6),
-            _chip(context.l10n.paid, DeliveryStatus.paid),
-            const SizedBox(width: 6),
-            _chip(context.l10n.batched, DeliveryStatus.batched),
-            const SizedBox(width: 6),
-            _chip(context.l10n.assigned, DeliveryStatus.assigned),
-            const SizedBox(width: 6),
-            _chip(context.l10n.dispatched, DeliveryStatus.dispatched),
-          ],
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _chip(context.l10n.all, null),
+                  const SizedBox(width: 6),
+                  _chip(context.l10n.paid, DeliveryStatus.paid),
+                  const SizedBox(width: 6),
+                  _chip(context.l10n.batched, DeliveryStatus.batched),
+                  const SizedBox(width: 6),
+                  _chip(context.l10n.assigned, DeliveryStatus.assigned),
+                  const SizedBox(width: 6),
+                  _chip(context.l10n.dispatched, DeliveryStatus.dispatched),
+                ],
+              ),
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
       ),
     );
   }
@@ -337,7 +551,11 @@ class _RegionalDeliveryCard extends StatelessWidget {
   final Delivery delivery;
   final bool managerMode;
   final bool isBusy;
+  final bool selectionMode;
+  final bool selected;
+  final VoidCallback onToggleSelected;
   final VoidCallback onOpenDetails;
+  final VoidCallback? onLongPress;
   final VoidCallback onAssign;
   final VoidCallback onDispatch;
   final VoidCallback onConfirmArrival;
@@ -346,7 +564,11 @@ class _RegionalDeliveryCard extends StatelessWidget {
     required this.delivery,
     required this.managerMode,
     required this.isBusy,
+    required this.selectionMode,
+    required this.selected,
+    required this.onToggleSelected,
     required this.onOpenDetails,
+    this.onLongPress,
     required this.onAssign,
     required this.onDispatch,
     required this.onConfirmArrival,
@@ -383,15 +605,21 @@ class _RegionalDeliveryCard extends StatelessWidget {
       actionCallback = onConfirmArrival;
     }
 
+    final borderColor = selected
+        ? AppColors.primary
+        : delivery.status == DeliveryStatus.dispatched
+            ? AppColors.success
+            : AppColors.border;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(
-          color: delivery.status == DeliveryStatus.dispatched
-              ? AppColors.success
-              : AppColors.border,
-          width: delivery.status == DeliveryStatus.dispatched ? 1.5 : 1,
+          color: borderColor,
+          width: selected || delivery.status == DeliveryStatus.dispatched
+              ? 1.5
+              : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -402,7 +630,8 @@ class _RegionalDeliveryCard extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               key: Key('regional-card-details-${delivery.id}'),
-              onTap: onOpenDetails,
+              onTap: selectionMode ? onToggleSelected : onOpenDetails,
+              onLongPress: onLongPress,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
@@ -410,11 +639,27 @@ class _RegionalDeliveryCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
-                          Icons.local_shipping_rounded,
-                          size: 18,
-                          color: AppColors.primary,
-                        ),
+                        if (selectionMode)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.xs,
+                            ),
+                            child: Icon(
+                              selected
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
+                              size: 20,
+                              color: selected
+                                  ? AppColors.primary
+                                  : AppColors.onSurfaceMuted,
+                            ),
+                          )
+                        else
+                          const Icon(
+                            Icons.local_shipping_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: Text(
@@ -449,31 +694,35 @@ class _RegionalDeliveryCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       _TicketBlock(ticket: ticket),
                     ],
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          context.l10n.viewFullDetails,
-                          style: text.labelMedium?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
+                    if (!selectionMode) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            context.l10n.viewFullDetails,
+                            style: text.labelMedium?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xxs),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: AppSpacing.xxs),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
-          if (actionLabel != null && actionIcon != null) ...[
+          if (!selectionMode &&
+              actionLabel != null &&
+              actionIcon != null) ...[
             Divider(height: 1, color: AppColors.borderSubtle),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),

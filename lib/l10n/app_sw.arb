@@ -1116,5 +1116,39 @@
   "septemberShort": "Sep",
   "octoberShort": "Okt",
   "novemberShort": "Nov",
-  "decemberShort": "Des"
+  "decemberShort": "Des",
+  "selectDeliveries": "Chagua",
+  "selectAll": "Chagua zote",
+  "deselectAll": "Ondoa uchaguzi wote",
+  "selectedDeliveries": "{count} zimechaguliwa",
+  "@selectedDeliveries": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "selectAtLeastOneDelivery": "Chagua angalau usafirishaji mmoja wa kuagiza.",
+  "exportSharePdf": "Toa na shiriki PDF",
+  "preparingPdf": "Inaandaa PDF…",
+  "couldNotExportPdf": "Imeshindwa kutengeneza PDF. Tafadhali jaribu tena.",
+  "dispatchManifest": "Orodha ya usafirishaji mikoani",
+  "generatedOn": "Imetengenezwa {date}",
+  "@generatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "deliveriesCount": "Usafirishaji {count}",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "manifestSummary": "Muhtasari",
+  "itemsColumn": "Bidhaa"
 }

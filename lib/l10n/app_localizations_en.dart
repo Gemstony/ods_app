@@ -3755,4 +3755,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decemberShort => 'Dec';
+
+  @override
+  String get selectDeliveries => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get deselectAll => 'Deselect all';
+
+  @override
+  String selectedDeliveries(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectAtLeastOneDelivery =>
+      'Select at least one delivery to export.';
+
+  @override
+  String get exportSharePdf => 'Export & share PDF';
+
+  @override
+  String get preparingPdf => 'Preparing PDF…';
+
+  @override
+  String get couldNotExportPdf => 'Could not create the PDF. Please try again.';
+
+  @override
+  String get dispatchManifest => 'Regional dispatch manifest';
+
+  @override
+  String generatedOn(Object date) {
+    return 'Generated $date';
+  }
+
+  @override
+  String deliveriesCount(Object count) {
+    return '$count deliveries';
+  }
+
+  @override
+  String get manifestSummary => 'Summary';
+
+  @override
+  String get itemsColumn => 'Items';
 }

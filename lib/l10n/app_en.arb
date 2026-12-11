@@ -1868,5 +1868,39 @@
   "septemberShort": "Sep",
   "octoberShort": "Oct",
   "novemberShort": "Nov",
-  "decemberShort": "Dec"
+  "decemberShort": "Dec",
+  "selectDeliveries": "Select",
+  "selectAll": "Select all",
+  "deselectAll": "Deselect all",
+  "selectedDeliveries": "{count} selected",
+  "@selectedDeliveries": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "selectAtLeastOneDelivery": "Select at least one delivery to export.",
+  "exportSharePdf": "Export & share PDF",
+  "preparingPdf": "Preparing PDF…",
+  "couldNotExportPdf": "Could not create the PDF. Please try again.",
+  "dispatchManifest": "Regional dispatch manifest",
+  "generatedOn": "Generated {date}",
+  "@generatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "deliveriesCount": "{count} deliveries",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "manifestSummary": "Summary",
+  "itemsColumn": "Items"
 }

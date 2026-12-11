@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
@@ -794,5 +795,125 @@ void main() {
         findsOneWidget);
     expect(find.text('Asha Distributor'), findsOneWidget);
     expect(find.text('Neema Recipient'), findsWidgets);
+  });
+
+  // ─── Multi-select & PDF export ──────────────────────────
+  testWidgets('select mode shows count, select-all and export bar',
+      (tester) async {
+    _useLargeViewport(tester);
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([
+        _regional(id: 1, trackingId: 'ODS-REG-1', recipientName: 'Amina'),
+        _regional(id: 2, trackingId: 'ODS-REG-2', recipientName: 'Baraka'),
+      ]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('regional-select-mode-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 selected'), findsOneWidget);
+    expect(find.text('Select all'), findsOneWidget);
+    expect(find.text('Export & share PDF'), findsOneWidget);
+
+    // Export is disabled until something is selected.
+    final exportButton = tester.widget<FilledButton>(
+      find.byKey(const Key('regional-export-share-pdf')),
+    );
+    expect(exportButton.onPressed, isNull);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+
+    // Tapping a card in selection mode toggles it instead of opening details.
+    await tester.tap(find.byKey(const Key('regional-card-details-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.byKey(const Key('regional-delivery-details-sheet')),
+        findsNothing);
+  });
+
+  testWidgets('long-press enters selection mode with that card selected',
+      (tester) async {
+    _useLargeViewport(tester);
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([
+        _regional(id: 1, trackingId: 'ODS-REG-1', recipientName: 'Amina'),
+        _regional(id: 2, trackingId: 'ODS-REG-2', recipientName: 'Baraka'),
+      ]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const Key('regional-card-details-2')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.byKey(const Key('regional-export-share-pdf')), findsOneWidget);
+  });
+
+  testWidgets('closing selection mode restores normal card behaviour',
+      (tester) async {
+    _useLargeViewport(tester);
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([
+        _regional(id: 1, trackingId: 'ODS-REG-1', recipientName: 'Amina'),
+      ]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('regional-select-mode-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('regional-export-share-pdf')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('regional-export-share-pdf')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('regional-card-details-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('regional-delivery-details-sheet')),
+        findsOneWidget);
+  });
+
+  testWidgets('export shows error snackbar when share fails', (tester) async {
+    _useLargeViewport(tester);
+    // Simulate the platform share channel failing.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('net.nfet.printing'),
+      (call) async => throw PlatformException(code: 'share_failed'),
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('net.nfet.printing'),
+        null,
+      );
+    });
+
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([
+        _regional(id: 1, trackingId: 'ODS-REG-1', recipientName: 'Amina'),
+      ]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('regional-select-mode-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('regional-export-share-pdf')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not create the PDF. Please try again.'),
+        findsOneWidget);
   });
 }
