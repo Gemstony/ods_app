@@ -10,6 +10,7 @@ import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
+import 'package:ods_app/data/models/verification_issue_result.dart';
 import 'package:ods_app/features/manager/presentation/screens/manager_deliveries_tab.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 import 'package:ods_app/widgets/widgets.dart';
@@ -57,6 +58,15 @@ class _FakeRepo extends DeliveryRepository {
   @override
   Future<ApiResult<Delivery>> getForBranch(int id) async =>
       ApiSuccess(_delivery(id: id));
+
+  @override
+  Future<ApiResult<ManagerVerificationCodeSnapshot>> getManagerVerificationCode(
+          int id) async =>
+      const ApiSuccess(ManagerVerificationCodeSnapshot(
+        hasCode: false,
+        requiresReplacement: false,
+        managerCode: null,
+      ));
 }
 
 class _PendingRepo extends DeliveryRepository {
@@ -75,6 +85,15 @@ class _PendingRepo extends DeliveryRepository {
   @override
   Future<ApiResult<Delivery>> getForBranch(int id) async =>
       ApiSuccess(_delivery(id: id));
+
+  @override
+  Future<ApiResult<ManagerVerificationCodeSnapshot>> getManagerVerificationCode(
+          int id) async =>
+      const ApiSuccess(ManagerVerificationCodeSnapshot(
+        hasCode: false,
+        requiresReplacement: false,
+        managerCode: null,
+      ));
 }
 
 Widget _wrap(DeliveryRepository repo) => ProviderScope(
@@ -97,7 +116,9 @@ void main() {
 
   testWidgets('shows empty state', (tester) async {
     _useLargeViewport(tester);
-    await tester.pumpWidget(_wrap(_FakeRepo(ApiSuccess(const []))));
+    await tester.pumpWidget(
+      _wrap(_FakeRepo(const ApiSuccess<List<Delivery>>([]))),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('No deliveries'), findsOneWidget);
@@ -116,9 +137,11 @@ void main() {
   });
 
   testWidgets('shows error state', (tester) async {
-    await tester.pumpWidget(_wrap(_FakeRepo(ApiFailure(
-      const Failure(type: FailureType.network, message: 'Offline'),
-    ))));
+    await tester.pumpWidget(
+      _wrap(_FakeRepo(const ApiFailure<List<Delivery>>(
+        Failure(type: FailureType.network, message: 'Offline'),
+      ))),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(ErrorView), findsOneWidget);

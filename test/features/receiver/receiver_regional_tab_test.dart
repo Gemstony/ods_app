@@ -10,6 +10,7 @@ import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/models/delivery.dart';
+import 'package:ods_app/data/models/delivery_item.dart';
 import 'package:ods_app/data/models/dispatcher_ticket.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/features/manager/presentation/screens/manager_regional_tab.dart';
@@ -61,6 +62,8 @@ DispatcherTicket _ticket({
   String routeFrom = 'Dar es Salaam',
   String routeTo = 'Arusha',
   double transportFare = 3500,
+  String? notes,
+  String? dispatcherName,
 }) {
   return DispatcherTicket(
     id: id,
@@ -74,6 +77,8 @@ DispatcherTicket _ticket({
     transportFare: transportFare,
     currency: 'TZS',
     issuedAt: DateTime.now(),
+    notes: notes,
+    dispatcherName: dispatcherName,
   );
 }
 
@@ -82,11 +87,16 @@ Delivery _regional({
   String trackingId = 'ODS-REG-1',
   DeliveryStatus status = DeliveryStatus.batched,
   String? recipientName,
+  String? recipientPhone,
+  String? distributorName,
+  String? distributorPhone,
   String? region,
   String? district,
   String? busStop,
   double? busFare,
   DispatcherTicket? ticket,
+  List<DeliveryItem>? items,
+  String? notes,
 }) {
   return Delivery(
     id: id,
@@ -98,12 +108,17 @@ Delivery _regional({
     discountAmount: 0,
     currency: 'TZS',
     totalAmount: 5000,
+    distributorName: distributorName,
+    distributorPhone: distributorPhone,
     recipientName: recipientName,
+    recipientPhone: recipientPhone,
     destinationRegion: region,
     destinationDistrict: district,
     destinationBusStop: busStop,
     busCargoFare: busFare,
     dispatcherTicket: ticket,
+    items: items,
+    notes: notes,
     createdAt: DateTime.now().subtract(const Duration(minutes: 5)),
   );
 }
@@ -343,6 +358,67 @@ void main() {
     expect(find.text('Assign to me'), findsNothing);
     expect(find.text('Dispatch via provider'), findsNothing);
     expect(find.text('Confirm arrival'), findsOneWidget);
+  });
+
+  testWidgets('tapping a regional card opens its complete delivery details',
+      (tester) async {
+    _useLargeViewport(tester);
+    final delivery = _regional(
+      id: 7,
+      status: DeliveryStatus.dispatched,
+      distributorName: 'Asha Distributor',
+      distributorPhone: '0711111111',
+      recipientName: 'Neema Recipient',
+      recipientPhone: '0722222222',
+      region: 'Mwanza',
+      district: 'Nyamagana',
+      busStop: 'Buzuruga',
+      busFare: 4200,
+      notes: 'Handle with care',
+      items: const [
+        DeliveryItem(
+          id: 15,
+          deliveryId: 7,
+          exgoOrderId: 'EXGO-REG-123',
+          sortOrder: 0,
+        ),
+      ],
+      ticket: _ticket(
+        deliveryId: 7,
+        providerName: 'Kilimanjaro Express',
+        ticketNumber: 'TKT-REG-123',
+        routeTo: 'Mwanza',
+        transportFare: 4200,
+        notes: 'Platform 4',
+        dispatcherName: 'Test Manager',
+      ),
+    );
+    final repo = _FakeDeliveryRepo(
+      listResult: ApiSuccess<List<Delivery>>([delivery]),
+    );
+
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('View full details'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('regional-delivery-details-sheet')),
+        findsOneWidget);
+    expect(find.text('Asha Distributor'), findsOneWidget);
+    expect(find.text('0711111111'), findsOneWidget);
+    expect(find.text('Neema Recipient'), findsWidgets);
+    expect(find.text('0722222222'), findsOneWidget);
+    expect(find.text('Mwanza'), findsWidgets);
+    expect(find.text('Nyamagana'), findsOneWidget);
+    expect(find.text('Buzuruga'), findsOneWidget);
+    expect(find.text('EXGO-REG-123'), findsOneWidget);
+    expect(find.text('Kilimanjaro Express'), findsOneWidget);
+    expect(find.text('TKT-REG-123'), findsOneWidget);
+    expect(find.text('Dar es Salaam'), findsOneWidget);
+    expect(find.text('Platform 4'), findsOneWidget);
+    expect(find.text('Test Manager'), findsOneWidget);
+    expect(find.text('Handle with care'), findsOneWidget);
   });
 
   // ─── Assign flow ────────────────────────────────────────
@@ -685,7 +761,12 @@ void main() {
   testWidgets('manager can use regional operations without dispatcher flag',
       (tester) async {
     _useLargeViewport(tester);
-    final delivery = _regional(status: DeliveryStatus.paid);
+    final delivery = _regional(
+      status: DeliveryStatus.paid,
+      distributorName: 'Asha Distributor',
+      recipientName: 'Neema Recipient',
+      region: 'Mwanza',
+    );
 
     await tester.pumpWidget(
       ProviderScope(
@@ -705,5 +786,13 @@ void main() {
     expect(find.text('Dispatch via provider'), findsOneWidget);
     expect(find.text('Assign to me'), findsNothing);
     expect(find.text('Regional dispatch access required.'), findsNothing);
+
+    await tester.tap(find.text('View full details'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('regional-delivery-details-sheet')),
+        findsOneWidget);
+    expect(find.text('Asha Distributor'), findsOneWidget);
+    expect(find.text('Neema Recipient'), findsWidgets);
   });
 }

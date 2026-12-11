@@ -40,6 +40,7 @@ class DeliveryCard extends StatelessWidget {
   /// used in the destination line. Set to false in Manager views where
   /// recipient PII should be hidden until the detail screen opens.
   final bool showRecipient;
+  final bool showDistributorName;
 
   const DeliveryCard({
     super.key,
@@ -47,6 +48,7 @@ class DeliveryCard extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.showRecipient = true,
+    this.showDistributorName = false,
   });
 
   @override
@@ -113,6 +115,31 @@ class DeliveryCard extends StatelessWidget {
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
+              if (showDistributorName &&
+                  delivery.distributorName?.trim().isNotEmpty == true) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.person_outline_rounded,
+                      size: 16,
+                      color: AppColors.onSurfaceMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Expanded(
+                      child: Text(
+                        delivery.distributorName!.trim(),
+                        style: text.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurface,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.xxs),
 
               // ─── Destination line ────────────────────────────
@@ -213,8 +240,7 @@ class _ServiceBadge extends StatelessWidget {
     final (icon, color) = switch (serviceType) {
       ServiceType.receive => (Icons.call_received_rounded, AppColors.primary),
       ServiceType.send => (Icons.call_made_rounded, AppColors.accent),
-      ServiceType.regional =>
-        (Icons.local_shipping_rounded, AppColors.info),
+      ServiceType.regional => (Icons.local_shipping_rounded, AppColors.info),
     };
 
     return Row(

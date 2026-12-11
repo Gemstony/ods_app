@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:ods_app/data/models/delivery_item.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../data/models/delivery.dart';
+import '../../../../data/models/dispatcher_ticket.dart';
+import '../../../../data/models/verification_issue_result.dart';
+import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../distributor/presentation/widgets/payment_action_section.dart';
 import '../../../distributor/presentation/widgets/verification_codes_sheet.dart';
@@ -11,18 +17,20 @@ import '../../../distributor/presentation/widgets/verification_codes_sheet.dart'
 /// Shared delivery-detail screen.
 ///
 /// Optional role-specific sections render at the bottom when the
-/// corresponding flag is set and the delivery is in a compatible state:
+/// corresponding flag is set:
 ///   - `showDistributorPayment`      → payment CTA for `pending_payment`
-///   - `showDistributorVerification` → code-issue CTA for `paid…accepted`
+///   - `showDistributorVerification` → saved codes or an eligible issue CTA
+///   - `showManagerVerification`     → read-only pickup code for managers
 ///
-/// Everything else (header, timeline, route, recipient, items, payment
-/// summary, notes, extra sections) is common to all roles.
+/// Everything else (contacts, route, records, timeline, pricing, items,
+/// dispatch ticket, notes, and extra sections) is common to all roles.
 class DeliveryDetailScreen extends StatefulWidget {
   final Delivery delivery;
   final Future<Delivery?> Function()? onRefresh;
   final List<Widget> extraSections;
   final bool showDistributorPayment;
   final bool showDistributorVerification;
+  final bool showManagerVerification;
 
   const DeliveryDetailScreen({
     super.key,
@@ -31,6 +39,7 @@ class DeliveryDetailScreen extends StatefulWidget {
     this.extraSections = const [],
     this.showDistributorPayment = false,
     this.showDistributorVerification = false,
+    this.showManagerVerification = false,
   });
 
   @override
@@ -45,6 +54,14 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
   void initState() {
     super.initState();
     _delivery = widget.delivery;
+  }
+
+  @override
+  void didUpdateWidget(covariant DeliveryDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.delivery.id != widget.delivery.id) {
+      _delivery = widget.delivery;
+    }
   }
 
   Future<Delivery?> _refreshLatestDelivery() async {
@@ -70,8 +87,36 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       DeliveryStatus.batched,
       DeliveryStatus.assigned,
       DeliveryStatus.accepted,
+      DeliveryStatus.picked_up,
+      DeliveryStatus.dispatched,
     }.contains(d.status);
   }
+
+  bool _hasPricingDetails(Delivery d) =>
+      d.distanceKm != null ||
+      d.ratePerKm != null ||
+      d.minimumFee != null ||
+      d.roundingIncrement != null ||
+      d.calculatedFee != null;
+
+  bool _hasOperationalDetails(Delivery d) =>
+      d.riderId != null ||
+      d.riderName != null ||
+      d.assignedAt != null ||
+      d.assignmentExpiresAt != null ||
+      d.acceptedAt != null ||
+      d.pickedUpAt != null ||
+      d.deliveredAt != null ||
+      d.dispatcherId != null ||
+      d.dispatchedAt != null ||
+      d.batchId != null ||
+      d.batchWindowStart != null ||
+      d.batchWindowEnd != null ||
+      d.assignmentGroupId != null ||
+      d.hoursAtBranch != null ||
+      d.cancelledAt != null ||
+      d.cancelledBy != null ||
+      d.cancellationReason != null;
 
   @override
   Widget build(BuildContext context) {
@@ -91,16 +136,35 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   _manualPaymentPending || d.manualPaymentPending,
             ),
             const SizedBox(height: AppSpacing.lg),
-            _TimelineSection(delivery: d),
-            const SizedBox(height: AppSpacing.lg),
-            _RouteSection(delivery: d),
-            if (d.recipientName != null || d.recipientPhone != null) ...[
+            _DistributorSection(delivery: d),
+            if (_hasText(d.recipientName) || _hasText(d.recipientPhone)) ...[
               const SizedBox(height: AppSpacing.lg),
               _RecipientSection(delivery: d),
             ],
+            const SizedBox(height: AppSpacing.lg),
+            _RouteSection(delivery: d),
+            const SizedBox(height: AppSpacing.lg),
+            _RecordSection(delivery: d),
+            if (_hasPricingDetails(d)) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _PricingDetailsSection(delivery: d),
+            ],
+            if (_hasOperationalDetails(d)) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _OperationsSection(delivery: d),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            _TimelineSection(delivery: d),
             if (d.items != null && d.items!.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               _ItemsSection(delivery: d),
+            ],
+            if (d.dispatcherTicket != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _DispatcherTicketSection(
+                ticket: d.dispatcherTicket!,
+                dispatchedAt: d.dispatchedAt,
+              ),
             ],
             const SizedBox(height: AppSpacing.lg),
             PaymentSummary(delivery: d),
@@ -118,14 +182,20 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 },
               ),
             ],
-            if (widget.showDistributorVerification &&
-                _canIssueVerification(d)) ...[
+            if (widget.showDistributorVerification) ...[
               const SizedBox(height: AppSpacing.lg),
-              _VerificationCodesSection(delivery: d),
+              _VerificationCodesSection(
+                delivery: d,
+                canIssueCodes: _canIssueVerification(d),
+              ),
             ],
-            if (d.notes != null && d.notes!.isNotEmpty) ...[
+            if (widget.showManagerVerification) ...[
               const SizedBox(height: AppSpacing.lg),
-              _NotesSection(notes: d.notes!),
+              _ManagerVerificationCodeSection(delivery: d),
+            ],
+            if (_hasText(d.notes)) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _NotesSection(notes: d.notes!.trim()),
             ],
             if (widget.extraSections.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -143,12 +213,123 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
 // Verification codes section (Phase 12.3)
 // ─────────────────────────────────────────────────────────────
 
-class _VerificationCodesSection extends StatelessWidget {
+class _VerificationCodesSection extends ConsumerStatefulWidget {
   final Delivery delivery;
-  const _VerificationCodesSection({required this.delivery});
+  final bool canIssueCodes;
+
+  const _VerificationCodesSection({
+    required this.delivery,
+    required this.canIssueCodes,
+  });
+
+  @override
+  ConsumerState<_VerificationCodesSection> createState() =>
+      _VerificationCodesSectionState();
+}
+
+class _VerificationCodesSectionState
+    extends ConsumerState<_VerificationCodesSection> {
+  VerificationIssueResult? _generatedCodes;
+  bool _requiresReplacement = false;
+  bool _loadingCodes = true;
+  String? _lookupError;
+  bool _isOpening = false;
+  int _lookupRequest = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStoredCodes(showLoading: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant _VerificationCodesSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.delivery.id != widget.delivery.id) {
+      _generatedCodes = null;
+      _requiresReplacement = false;
+      _lookupError = null;
+      _loadingCodes = true;
+      _loadStoredCodes(showLoading: false);
+    } else if (!identical(oldWidget.delivery, widget.delivery)) {
+      if (_generatedCodes == null) {
+        _loadingCodes = true;
+      }
+      _loadStoredCodes(showLoading: false);
+    }
+  }
+
+  Future<void> _loadStoredCodes({bool showLoading = true}) async {
+    final request = ++_lookupRequest;
+    if (showLoading && mounted) {
+      setState(() {
+        _loadingCodes = true;
+        _lookupError = null;
+      });
+    }
+
+    final result = await ref
+        .read(deliveryRepositoryProvider)
+        .getVerificationCodes(widget.delivery.id);
+    if (!mounted || request != _lookupRequest) return;
+
+    result.fold(
+      onSuccess: (snapshot) => setState(() {
+        _generatedCodes = snapshot.result;
+        _requiresReplacement = snapshot.requiresReplacement;
+        _lookupError = null;
+        _loadingCodes = false;
+      }),
+      onFailure: (failure) => setState(() {
+        _lookupError = failure.message;
+        _loadingCodes = false;
+      }),
+    );
+  }
+
+  void _cacheCodes(VerificationIssueResult codes) {
+    if (!mounted) return;
+    setState(() {
+      _generatedCodes = codes;
+      _requiresReplacement = false;
+      _lookupError = null;
+      _loadingCodes = false;
+    });
+  }
+
+  Future<void> _showCodes() async {
+    if (_isOpening ||
+        (_loadingCodes && _generatedCodes == null) ||
+        (_lookupError != null && _generatedCodes == null)) {
+      return;
+    }
+    setState(() => _isOpening = true);
+
+    try {
+      final result = await VerificationCodesSheet.show(
+        context,
+        widget.delivery,
+        initialResult: _generatedCodes,
+        onGenerated: _cacheCodes,
+      );
+      if (mounted && result != null) {
+        _cacheCodes(result);
+      }
+    } finally {
+      if (mounted) setState(() => _isOpening = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_generatedCodes == null &&
+        !_loadingCodes &&
+        _lookupError == null &&
+        !_requiresReplacement &&
+        !widget.canIssueCodes) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -177,22 +358,258 @@ class _VerificationCodesSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Issue a pair of codes to verify the package handover. '
-            'The Rider/Receiver will ask for the distributor code at '
-            'pickup, and the recipient will share their code at delivery.',
+            'Codes are stored securely so they remain available after you '
+            'refresh this delivery. Share the distributor code at pickup and '
+            'the recipient code before delivery.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: 'Generate verification codes',
-            icon: Icons.vpn_key_rounded,
-            onPressed: () => VerificationCodesSheet.show(context, delivery),
-            variant: AppButtonVariant.secondary,
-          ),
+          if (_generatedCodes != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            VerificationCodesDisplay(result: _generatedCodes!),
+          ],
+          if (_requiresReplacement && _generatedCodes == null) ...[
+            const SizedBox(height: AppSpacing.md),
+            const Text(
+              'Previous codes are no longer recoverable. Generate a new pair '
+              'to make them available here.',
+            ),
+          ],
+          if (_lookupError != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              _lookupError!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.error,
+                  ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Retry saved-code check',
+              onPressed: _loadStoredCodes,
+              variant: AppButtonVariant.secondary,
+            ),
+          ],
+          if (_loadingCodes && _generatedCodes == null) ...[
+            const SizedBox(height: AppSpacing.md),
+            const AppButton(
+              label: 'Checking saved codes',
+              onPressed: null,
+              isLoading: true,
+              variant: AppButtonVariant.secondary,
+            ),
+          ] else if (_generatedCodes != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: 'View generated codes',
+              icon: Icons.visibility_rounded,
+              onPressed: _showCodes,
+              variant: AppButtonVariant.secondary,
+            ),
+          ] else if (_lookupError == null && widget.canIssueCodes) ...[
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: _requiresReplacement
+                  ? 'Generate replacement codes'
+                  : 'Generate verification codes',
+              icon: Icons.vpn_key_rounded,
+              onPressed: _showCodes,
+              variant: AppButtonVariant.secondary,
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _ManagerVerificationCodeSection extends ConsumerStatefulWidget {
+  final Delivery delivery;
+
+  const _ManagerVerificationCodeSection({required this.delivery});
+
+  @override
+  ConsumerState<_ManagerVerificationCodeSection> createState() =>
+      _ManagerVerificationCodeSectionState();
+}
+
+class _ManagerVerificationCodeSectionState
+    extends ConsumerState<_ManagerVerificationCodeSection> {
+  ManagerVerificationCodeSnapshot? _snapshot;
+  bool _loading = true;
+  String? _error;
+  int _requestId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load(showLoading: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ManagerVerificationCodeSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.delivery, widget.delivery)) {
+      _load(showLoading: false);
+    }
+  }
+
+  Future<void> _load({bool showLoading = true}) async {
+    final requestId = ++_requestId;
+    if (showLoading && mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+
+    final result = await ref
+        .read(deliveryRepositoryProvider)
+        .getManagerVerificationCode(widget.delivery.id);
+    if (!mounted || requestId != _requestId) return;
+
+    result.fold(
+      onSuccess: (snapshot) => setState(() {
+        _snapshot = snapshot;
+        _error = null;
+        _loading = false;
+      }),
+      onFailure: (failure) => setState(() {
+        _error = failure.message;
+        _loading = false;
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final code = _snapshot?.managerCode;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.info, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.verified_user_outlined,
+                size: 18,
+                color: AppColors.info,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                'Manager verification',
+                style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (_loading)
+            const Center(child: CircularProgressIndicator())
+          else if (_error != null) ...[
+            Text(
+              _error!,
+              style: text.bodySmall?.copyWith(color: AppColors.error),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Retry manager-code check',
+              onPressed: _load,
+              variant: AppButtonVariant.secondary,
+            ),
+          ] else if (code != null)
+            _ManagerCodeDisplay(code: code)
+          else
+            Text(
+              _snapshot?.requiresReplacement == true
+                  ? 'The saved Manager code cannot be retrieved. Ask the '
+                      'distributor for a replacement Manager code.'
+                  : 'No Manager code has been generated for this delivery.',
+              style: text.bodySmall?.copyWith(
+                color: AppColors.onSurfaceMuted,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ManagerCodeDisplay extends StatelessWidget {
+  final IssuedCode code;
+
+  const _ManagerCodeDisplay({required this.code});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Manager code',
+                style: text.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.info,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                code.expiryLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceMuted,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                code.code,
+                style: text.headlineMedium?.copyWith(
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 6,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Copy manager code',
+              icon: const Icon(Icons.copy_rounded),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: code.code));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      const SnackBar(content: Text('Manager code copied.')),
+                    );
+                }
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -492,7 +909,7 @@ class _RouteSection extends StatelessWidget {
         label: 'Destination',
         value: _destinationLine(),
       ),
-      if (delivery.isRegional && delivery.destinationBusStop != null) ...[
+      if (delivery.isRegional && _hasText(delivery.destinationBusStop)) ...[
         const SizedBox(height: AppSpacing.xs),
         _RouteRow(
           icon: Icons.directions_bus_rounded,
@@ -500,29 +917,55 @@ class _RouteSection extends StatelessWidget {
           value: delivery.destinationBusStop!,
         ),
       ],
+      if (delivery.pickupLatitude != null &&
+          delivery.pickupLongitude != null) ...[
+        const SizedBox(height: AppSpacing.xs),
+        _RouteRow(
+          icon: Icons.my_location_rounded,
+          label: 'Pickup coordinates',
+          value: '${delivery.pickupLatitude}, ${delivery.pickupLongitude}',
+        ),
+      ],
+      if (delivery.destinationLatitude != null &&
+          delivery.destinationLongitude != null) ...[
+        const SizedBox(height: AppSpacing.xs),
+        _RouteRow(
+          icon: Icons.my_location_rounded,
+          label: 'Destination coordinates',
+          value:
+              '${delivery.destinationLatitude}, ${delivery.destinationLongitude}',
+        ),
+      ],
     ]);
   }
 
   String _pickupLine() {
     final d = delivery;
-    if (d.pickupAddress != null && d.pickupAddress!.isNotEmpty) {
-      return d.pickupAddress!;
+    final parts = <String>[
+      if (d.pickupBranchName?.trim().isNotEmpty == true)
+        d.pickupBranchName!.trim(),
+      if (d.pickupAddress?.trim().isNotEmpty == true) d.pickupAddress!.trim(),
+      if (d.pickupBranchAddress?.trim().isNotEmpty == true &&
+          d.pickupBranchAddress!.trim() != d.pickupAddress?.trim())
+        d.pickupBranchAddress!.trim(),
+    ];
+    if (parts.isNotEmpty) {
+      return parts.join(' · ');
     }
-    if (d.pickupBranchId != null) {
-      return 'Branch #${d.pickupBranchId}';
-    }
-    return '—';
+    return d.pickupBranchId == null ? '—' : 'Branch #${d.pickupBranchId}';
   }
 
   String _destinationLine() {
     final d = delivery;
-    if (d.isRegional) {
-      final parts = <String>[];
-      if (d.destinationRegion != null) parts.add(d.destinationRegion!);
-      if (d.destinationDistrict != null) parts.add(d.destinationDistrict!);
-      return parts.isNotEmpty ? parts.join(' · ') : '—';
-    }
-    return d.destinationAddress ?? '—';
+    final parts = <String>[
+      if (d.destinationAddress?.trim().isNotEmpty == true)
+        d.destinationAddress!.trim(),
+      if (d.destinationRegion?.trim().isNotEmpty == true)
+        d.destinationRegion!.trim(),
+      if (d.destinationDistrict?.trim().isNotEmpty == true)
+        d.destinationDistrict!.trim(),
+    ];
+    return parts.isEmpty ? '—' : parts.join(' · ');
   }
 }
 
@@ -567,8 +1010,55 @@ class _RouteRow extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Recipient
+// Contacts
 // ─────────────────────────────────────────────────────────────
+
+class _DistributorSection extends StatelessWidget {
+  final Delivery delivery;
+  const _DistributorSection({required this.delivery});
+
+  @override
+  Widget build(BuildContext context) {
+    final distributorPhone = delivery.distributorPhone?.trim();
+    final pickupPhone = delivery.pickupContactPhone?.trim();
+    final showPickupPhone = pickupPhone != null &&
+        pickupPhone.isNotEmpty &&
+        pickupPhone != distributorPhone;
+
+    return _SurfaceCard(children: [
+      const _SectionTitle(
+        icon: Icons.storefront_rounded,
+        title: 'Distributor',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _KeyValueRow(
+        label: 'Distributor ID',
+        value: '#${delivery.distributorId}',
+      ),
+      if (_hasText(delivery.distributorName))
+        _KeyValueRow(
+          label: 'Name',
+          value: delivery.distributorName!.trim(),
+        ),
+      if (distributorPhone != null && distributorPhone.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.xs),
+        _PhoneCallButton(
+          keyName: 'distributor',
+          label: 'Call distributor',
+          phone: distributorPhone,
+        ),
+      ],
+      if (showPickupPhone) ...[
+        const SizedBox(height: AppSpacing.xs),
+        _PhoneCallButton(
+          keyName: 'pickup-contact',
+          label: 'Call pickup contact',
+          phone: pickupPhone,
+        ),
+      ],
+    ]);
+  }
+}
 
 class _RecipientSection extends StatelessWidget {
   final Delivery delivery;
@@ -579,21 +1069,102 @@ class _RecipientSection extends StatelessWidget {
     return _SurfaceCard(children: [
       const _SectionTitle(icon: Icons.person_rounded, title: 'Recipient'),
       const SizedBox(height: AppSpacing.sm),
-      if (delivery.recipientName != null)
-        _kv(context, 'Name', delivery.recipientName!),
-      if (delivery.recipientPhone != null)
-        _kv(context, 'Phone', delivery.recipientPhone!),
+      if (_hasText(delivery.recipientName))
+        _KeyValueRow(label: 'Name', value: delivery.recipientName!),
+      if (delivery.recipientPhone?.trim().isNotEmpty == true) ...[
+        if (_hasText(delivery.recipientName))
+          const SizedBox(height: AppSpacing.xs),
+        _PhoneCallButton(
+          keyName: 'recipient',
+          label: 'Call recipient',
+          phone: delivery.recipientPhone!.trim(),
+        ),
+      ],
     ]);
   }
+}
 
-  Widget _kv(BuildContext context, String label, String value) {
+class _PhoneCallButton extends StatelessWidget {
+  final String keyName;
+  final String label;
+  final String phone;
+
+  const _PhoneCallButton({
+    required this.keyName,
+    required this.label,
+    required this.phone,
+  });
+
+  Future<void> _call(BuildContext context) async {
+    try {
+      final opened = await launchPhoneCall(phone);
+      if (!opened && context.mounted) {
+        _showCallFailure(context);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        _showCallFailure(context);
+      }
+    }
+  }
+
+  void _showCallFailure(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(content: Text('Could not open the phone dialer.')),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: OutlinedButton.icon(
+        key: Key('call-phone-$keyName'),
+        onPressed: () => _call(context),
+        icon: const Icon(Icons.call_rounded, size: 18),
+        label: Text(
+          phone,
+          overflow: TextOverflow.ellipsis,
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.border),
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KeyValueRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _KeyValueRow({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 90,
+            width: 96,
             child: Text(
               label,
               style: text.bodySmall?.copyWith(
@@ -613,6 +1184,306 @@ class _RecipientSection extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Delivery records and operational details
+// ─────────────────────────────────────────────────────────────
+
+class _RecordSection extends StatelessWidget {
+  final Delivery delivery;
+
+  const _RecordSection({required this.delivery});
+
+  @override
+  Widget build(BuildContext context) {
+    final branch = delivery.pickupBranchName?.trim();
+    final branchValue = branch?.isNotEmpty == true
+        ? '$branch${delivery.pickupBranchId == null ? '' : ' (#${delivery.pickupBranchId})'}'
+        : delivery.pickupBranchId == null
+            ? 'Personal pickup'
+            : '#${delivery.pickupBranchId}';
+
+    return _SurfaceCard(children: [
+      const _SectionTitle(
+        icon: Icons.receipt_long_rounded,
+        title: 'Delivery record',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _KeyValueRow(label: 'Record ID', value: '#${delivery.id}'),
+      _KeyValueRow(label: 'Order ID', value: delivery.trackingId),
+      _KeyValueRow(label: 'Service', value: delivery.serviceType.displayLabel),
+      _KeyValueRow(
+          label: 'Current status', value: delivery.status.displayLabel),
+      _KeyValueRow(
+        label: 'Distributor ID',
+        value: '#${delivery.distributorId}',
+      ),
+      _KeyValueRow(label: 'Pickup branch', value: branchValue),
+      _KeyValueRow(
+        label: 'Created',
+        value: _formatDateTime(context, delivery.createdAt),
+      ),
+      if (delivery.updatedAt != null)
+        _KeyValueRow(
+          label: 'Last updated',
+          value: _formatDateTime(context, delivery.updatedAt),
+        ),
+      if (delivery.deletedAt != null)
+        _KeyValueRow(
+          label: 'Archived',
+          value: _formatDateTime(context, delivery.deletedAt),
+        ),
+      if (delivery.manualPaymentPending)
+        const _KeyValueRow(
+          label: 'Payment review',
+          value: 'Manual payment pending approval',
+        ),
+    ]);
+  }
+}
+
+class _PricingDetailsSection extends StatelessWidget {
+  final Delivery delivery;
+
+  const _PricingDetailsSection({required this.delivery});
+
+  @override
+  Widget build(BuildContext context) {
+    return _SurfaceCard(children: [
+      const _SectionTitle(
+        icon: Icons.calculate_outlined,
+        title: 'Pricing calculation',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      if (delivery.distanceKm != null)
+        _KeyValueRow(
+          label: 'Distance',
+          value: '${delivery.distanceKm!.toStringAsFixed(1)} km',
+        ),
+      if (delivery.ratePerKm != null)
+        _KeyValueRow(
+          label: 'Rate per kilometre',
+          value: _formatMoney(delivery.ratePerKm, delivery.currency),
+        ),
+      if (delivery.minimumFee != null)
+        _KeyValueRow(
+          label: 'Minimum fee',
+          value: _formatMoney(delivery.minimumFee, delivery.currency),
+        ),
+      if (delivery.roundingIncrement != null)
+        _KeyValueRow(
+          label: 'Rounding increment',
+          value: _formatMoney(
+            delivery.roundingIncrement!.toDouble(),
+            delivery.currency,
+          ),
+        ),
+      if (delivery.calculatedFee != null)
+        _KeyValueRow(
+          label: 'Calculated fee',
+          value: _formatMoney(delivery.calculatedFee, delivery.currency),
+        ),
+    ]);
+  }
+}
+
+class _OperationsSection extends StatelessWidget {
+  final Delivery delivery;
+
+  const _OperationsSection({required this.delivery});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(String, String)>[];
+    final riderName = delivery.riderName?.trim();
+    if (riderName?.isNotEmpty == true || delivery.riderId != null) {
+      final riderValue = riderName?.isNotEmpty == true
+          ? '$riderName${delivery.riderId == null ? '' : ' (#${delivery.riderId})'}'
+          : '#${delivery.riderId}';
+      rows.add((
+        'Assigned rider',
+        riderValue,
+      ));
+    }
+    if (delivery.assignedAt != null) {
+      rows.add((
+        'Assigned at',
+        _formatDateTime(context, delivery.assignedAt),
+      ));
+    }
+    if (delivery.assignmentExpiresAt != null) {
+      rows.add((
+        'Assignment expires',
+        _formatDateTime(context, delivery.assignmentExpiresAt),
+      ));
+    }
+    if (delivery.acceptedAt != null) {
+      rows.add((
+        'Accepted at',
+        _formatDateTime(context, delivery.acceptedAt),
+      ));
+    }
+    if (delivery.pickedUpAt != null) {
+      rows.add((
+        'Picked up at',
+        _formatDateTime(context, delivery.pickedUpAt),
+      ));
+    }
+    if (delivery.deliveredAt != null) {
+      rows.add((
+        'Delivered at',
+        _formatDateTime(context, delivery.deliveredAt),
+      ));
+    }
+    if (delivery.dispatcherId != null) {
+      rows.add(('Dispatcher ID', '#${delivery.dispatcherId}'));
+    }
+    if (delivery.dispatchedAt != null) {
+      rows.add((
+        'Dispatched at',
+        _formatDateTime(context, delivery.dispatchedAt),
+      ));
+    }
+    if (_hasText(delivery.batchId)) {
+      rows.add(('Batch ID', delivery.batchId!.trim()));
+    }
+    if (delivery.batchWindowStart != null) {
+      rows.add((
+        'Batch window starts',
+        _formatDateTime(context, delivery.batchWindowStart),
+      ));
+    }
+    if (delivery.batchWindowEnd != null) {
+      rows.add((
+        'Batch window ends',
+        _formatDateTime(context, delivery.batchWindowEnd),
+      ));
+    }
+    if (_hasText(delivery.assignmentGroupId)) {
+      rows.add(('Assignment group', delivery.assignmentGroupId!.trim()));
+    }
+    if (delivery.hoursAtBranch != null) {
+      rows.add(('Time at branch', '${delivery.hoursAtBranch} hours'));
+    }
+    if (delivery.cancelledAt != null) {
+      rows.add((
+        'Cancelled at',
+        _formatDateTime(context, delivery.cancelledAt),
+      ));
+    }
+    if (delivery.cancelledBy != null) {
+      rows.add(('Cancelled by user ID', '#${delivery.cancelledBy}'));
+    }
+    if (_hasText(delivery.cancellationReason)) {
+      rows.add(('Cancellation reason', delivery.cancellationReason!.trim()));
+    }
+
+    return _SurfaceCard(children: [
+      const _SectionTitle(
+        icon: Icons.manage_history_rounded,
+        title: 'Assignment & activity',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      for (final (label, value) in rows)
+        _KeyValueRow(label: label, value: value),
+    ]);
+  }
+}
+
+class _DispatcherTicketSection extends StatelessWidget {
+  final DispatcherTicket ticket;
+  final DateTime? dispatchedAt;
+
+  const _DispatcherTicketSection({
+    required this.ticket,
+    required this.dispatchedAt,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dispatcher = ticket.dispatcherName?.trim();
+    final issuedAt = ticket.issuedAt ?? dispatchedAt ?? ticket.createdAt;
+
+    return _SurfaceCard(children: [
+      const _SectionTitle(
+        icon: Icons.confirmation_number_rounded,
+        title: 'Provider dispatch',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _KeyValueRow(label: 'Ticket record ID', value: '#${ticket.id}'),
+      _KeyValueRow(label: 'Provider', value: ticket.providerName),
+      _KeyValueRow(
+        label: 'Provider type',
+        value: ticket.providerTypeLabel,
+      ),
+      _KeyValueRow(
+        label: 'Ticket number',
+        value: _hasText(ticket.ticketNumber)
+            ? ticket.ticketNumber!.trim()
+            : 'Not entered',
+      ),
+      _KeyValueRow(label: 'Route from', value: ticket.routeFrom),
+      _KeyValueRow(label: 'Route to', value: ticket.routeTo),
+      _KeyValueRow(
+        label: 'Transport fare',
+        value: _formatMoney(ticket.transportFare, ticket.currency),
+      ),
+      _KeyValueRow(
+        label: 'Recorded by',
+        value: dispatcher?.isNotEmpty == true
+            ? '$dispatcher (#${ticket.dispatcherId})'
+            : 'Manager #${ticket.dispatcherId}',
+      ),
+      _KeyValueRow(
+        label: 'Dispatch time',
+        value: _formatDateTime(context, issuedAt),
+      ),
+      _KeyValueRow(
+        label: 'Provider confirmation',
+        value: ticket.providerConfirmedAt == null
+            ? 'Not confirmed'
+            : _formatDateTime(context, ticket.providerConfirmedAt),
+      ),
+      if (ticket.providerConfirmedBy != null)
+        _KeyValueRow(
+          label: 'Confirmed by user ID',
+          value: '#${ticket.providerConfirmedBy}',
+        ),
+      if (_hasText(ticket.ticketImagePath))
+        const _KeyValueRow(
+          label: 'Ticket image',
+          value: 'Attachment recorded',
+        ),
+      if (_hasText(ticket.notes))
+        _KeyValueRow(
+          label: 'Dispatch notes',
+          value: ticket.notes!.trim(),
+        ),
+      if (ticket.updatedAt != null)
+        _KeyValueRow(
+          label: 'Ticket record updated',
+          value: _formatDateTime(context, ticket.updatedAt),
+        ),
+    ]);
+  }
+}
+
+bool _hasText(String? value) => value?.trim().isNotEmpty == true;
+
+String _formatMoney(double? amount, String currency) {
+  if (amount == null) return 'Not recorded';
+  return '$currency ${amount.toStringAsFixed(0)}';
+}
+
+String _formatDateTime(BuildContext context, DateTime? value) {
+  if (value == null) return 'Not recorded';
+  final localValue = value.toLocal();
+  final date = MaterialLocalizations.of(context).formatMediumDate(localValue);
+  final time = MaterialLocalizations.of(context).formatTimeOfDay(
+    TimeOfDay.fromDateTime(localValue),
+  );
+  return '$date at $time';
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -643,28 +1514,50 @@ class _ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final itemLabel = item.isExgoReference
+        ? 'Order ID: ${item.exgoOrderId}'
+        : item.displayLabel;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.check_box_outlined,
-            size: 14,
-            color: AppColors.onSurfaceMuted,
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              item.displayLabel,
-              style: text.bodyMedium,
-            ),
-          ),
-          if (item.productCode != null)
-            Text(
-              item.productCode!,
-              style: text.bodySmall?.copyWith(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.check_box_outlined,
+                size: 14,
                 color: AppColors.onSurfaceMuted,
-                fontFamily: 'monospace',
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  itemLabel,
+                  style: text.bodyMedium,
+                ),
+              ),
+              if (_hasText(item.productCode))
+                Text(
+                  item.productCode!,
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceMuted,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+            ],
+          ),
+          if (_hasText(item.notes))
+            Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.lg,
+                top: AppSpacing.xxs,
+              ),
+              child: Text(
+                item.notes!,
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceMuted,
+                ),
               ),
             ),
         ],

@@ -94,6 +94,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                       children: [
                         DeliveryCard(
                           delivery: pkg,
+                          showDistributorName: true,
                           trailing: _AgingChip(hours: pkg.hoursAtBranch),
                           onTap: () => _openDetail(context, ref, pkg),
                         ),
@@ -460,6 +461,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => DeliveryDetailScreen(
         delivery: delivery,
+        showManagerVerification: true,
         onRefresh: () async {
           try {
             return await ref.read(

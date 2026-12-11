@@ -12,20 +12,35 @@ import '../../../../widgets/widgets.dart';
 /// Distributor-only sheet to issue (or re-issue) verification codes for
 /// a delivery (Phase 12.3).
 ///
-/// Both raw codes are displayed **once**. The Distributor is expected to
-/// copy them to SMS or voice before closing. After the sheet closes, the
-/// codes cannot be recovered.
+/// Codes are issued once and then loaded from the server's encrypted storage
+/// so the Distributor can view or copy them after refreshing the delivery.
 class VerificationCodesSheet extends ConsumerStatefulWidget {
   final Delivery delivery;
+  final VerificationIssueResult? initialResult;
+  final ValueChanged<VerificationIssueResult>? onGenerated;
 
-  const VerificationCodesSheet({super.key, required this.delivery});
+  const VerificationCodesSheet({
+    super.key,
+    required this.delivery,
+    this.initialResult,
+    this.onGenerated,
+  });
 
-  static Future<void> show(BuildContext context, Delivery delivery) {
-    return showModalBottomSheet<void>(
+  static Future<VerificationIssueResult?> show(
+    BuildContext context,
+    Delivery delivery, {
+    VerificationIssueResult? initialResult,
+    ValueChanged<VerificationIssueResult>? onGenerated,
+  }) {
+    return showModalBottomSheet<VerificationIssueResult>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => VerificationCodesSheet(delivery: delivery),
+      builder: (_) => VerificationCodesSheet(
+        delivery: delivery,
+        initialResult: initialResult,
+        onGenerated: onGenerated,
+      ),
     );
   }
 
@@ -43,7 +58,13 @@ class _VerificationCodesSheetState
   @override
   void initState() {
     super.initState();
-    _load();
+    final existingResult = widget.initialResult;
+    if (existingResult != null) {
+      _result = existingResult;
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -51,10 +72,13 @@ class _VerificationCodesSheetState
     final result = await repo.issueVerificationCodes(widget.delivery.id);
     if (!mounted) return;
     result.fold(
-      onSuccess: (r) => setState(() {
-        _result = r;
-        _loading = false;
-      }),
+      onSuccess: (r) {
+        setState(() {
+          _result = r;
+          _loading = false;
+        });
+        widget.onGenerated?.call(r);
+      },
       onFailure: (f) => setState(() {
         _error = f.message;
         _loading = false;
@@ -70,59 +94,66 @@ class _VerificationCodesSheetState
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.black12,
-                      borderRadius: BorderRadius.circular(2),
+        child: LayoutBuilder(
+          builder: (context, constraints) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+            child: Material(
+              color: Colors.white,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.black12,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Verification codes',
+                      style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.delivery.trackingId,
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    if (_loading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_error != null)
+                      _ErrorBlock(
+                        message: _error!,
+                        onClose: () => Navigator.of(context).pop(),
+                      )
+                    else if (_result != null)
+                      VerificationCodesDisplay(result: _result!),
+                    const SizedBox(height: AppSpacing.md),
+                    if (!_loading && _error == null)
+                      AppButton(
+                        label: 'Done — I have saved the codes',
+                        onPressed: () => Navigator.of(context).pop(_result),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Verification codes',
-                  style: text.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.delivery.trackingId,
-                  style: text.bodySmall?.copyWith(
-                    color: AppColors.onSurfaceMuted,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_error != null)
-                  _ErrorBlock(
-                    message: _error!,
-                    onClose: () => Navigator.of(context).pop(),
-                  )
-                else if (_result != null)
-                  _CodesBlock(result: _result!),
-                const SizedBox(height: AppSpacing.md),
-                if (!_loading && _error == null)
-                  AppButton(
-                    label: 'Done — I have saved the codes',
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
@@ -131,9 +162,12 @@ class _VerificationCodesSheetState
   }
 }
 
-class _CodesBlock extends StatelessWidget {
+class VerificationCodesDisplay extends StatelessWidget {
   final VerificationIssueResult result;
-  const _CodesBlock({required this.result});
+  const VerificationCodesDisplay({
+    super.key,
+    required this.result,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +207,8 @@ class _CodesBlock extends StatelessWidget {
               Expanded(
                 child: Text(
                   result.warning ??
-                      'These codes will not be shown again after you close this sheet.',
+                      'Codes are encrypted on the server and remain available '
+                          'until they expire. Copy them before sharing.',
                   style: text.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.onSurface,
@@ -215,18 +250,27 @@ class _CodeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                label,
-                style: text.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: color,
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                code.expiryLabel,
-                style: text.bodySmall?.copyWith(
-                  color: AppColors.onSurfaceMuted,
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  code.expiryLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceMuted,
+                  ),
                 ),
               ),
             ],

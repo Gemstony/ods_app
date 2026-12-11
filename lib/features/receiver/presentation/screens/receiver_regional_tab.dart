@@ -10,6 +10,7 @@ import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/receiver_history_providers.dart';
 import '../providers/receiver_regional_providers.dart';
+import '../widgets/regional_delivery_details_sheet.dart';
 
 /// Regional dispatch operations at the origin branch.
 ///
@@ -123,6 +124,12 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
             delivery: delivery,
             managerMode: widget.managerMode,
             isBusy: _busyIds.contains(delivery.id),
+            onOpenDetails: () {
+              RegionalDeliveryDetailsSheet.show(
+                context,
+                delivery: delivery,
+              );
+            },
             onAssign: () => _onAssignTap(delivery),
             onDispatch: () => _onDispatchTap(delivery),
             onConfirmArrival: () => _onConfirmArrivalTap(delivery),
@@ -330,6 +337,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
   final Delivery delivery;
   final bool managerMode;
   final bool isBusy;
+  final VoidCallback onOpenDetails;
   final VoidCallback onAssign;
   final VoidCallback onDispatch;
   final VoidCallback onConfirmArrival;
@@ -338,6 +346,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
     required this.delivery,
     required this.managerMode,
     required this.isBusy,
+    required this.onOpenDetails,
     required this.onAssign,
     required this.onDispatch,
     required this.onConfirmArrival,
@@ -347,11 +356,36 @@ class _RegionalDeliveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ticket = delivery.dispatcherTicket;
+    String? actionLabel;
+    IconData? actionIcon;
+    VoidCallback? actionCallback;
+
+    if (managerMode &&
+        const {
+          DeliveryStatus.paid,
+          DeliveryStatus.batched,
+          DeliveryStatus.assigned,
+        }.contains(delivery.status)) {
+      actionLabel = 'Dispatch via provider';
+      actionIcon = Icons.local_shipping_rounded;
+      actionCallback = onDispatch;
+    } else if (!managerMode && delivery.status == DeliveryStatus.batched) {
+      actionLabel = 'Assign to me';
+      actionIcon = Icons.how_to_reg_rounded;
+      actionCallback = onAssign;
+    } else if (delivery.status == DeliveryStatus.assigned) {
+      actionLabel = 'Dispatch via provider';
+      actionIcon = Icons.local_shipping_rounded;
+      actionCallback = onDispatch;
+    } else if (delivery.status == DeliveryStatus.dispatched) {
+      actionLabel = 'Confirm arrival';
+      actionIcon = Icons.check_circle_rounded;
+      actionCallback = onConfirmArrival;
+    }
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(
           color: delivery.status == DeliveryStatus.dispatched
@@ -360,95 +394,96 @@ class _RegionalDeliveryCard extends StatelessWidget {
           width: delivery.status == DeliveryStatus.dispatched ? 1.5 : 1,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.local_shipping_rounded,
-                size: 18,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  delivery.trackingId,
-                  style: text.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: Key('regional-card-details-${delivery.id}'),
+              onTap: onOpenDetails,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.local_shipping_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            delivery.trackingId,
+                            style: text.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DeliveryStatusChip(status: delivery.status),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _destinationLine(context),
+                    if (delivery.recipientName != null) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      _InfoRow(
+                        icon: Icons.person_outline_rounded,
+                        value: delivery.recipientName!,
+                      ),
+                    ],
+                    if (delivery.busCargoFare != null &&
+                        delivery.status != DeliveryStatus.dispatched) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      _InfoRow(
+                        icon: Icons.payments_outlined,
+                        value: 'Est. transport fare: ${delivery.currency} '
+                            '${delivery.busCargoFare!.toStringAsFixed(0)}',
+                      ),
+                    ],
+                    if (ticket != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _TicketBlock(ticket: ticket),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          'View full details',
+                          style: text.labelMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xxs),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              DeliveryStatusChip(status: delivery.status),
-            ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-
-          _destinationLine(context),
-
-          if (delivery.recipientName != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            _InfoRow(
-              icon: Icons.person_outline_rounded,
-              value: delivery.recipientName!,
-            ),
-          ],
-
-          if (delivery.busCargoFare != null &&
-              delivery.status != DeliveryStatus.dispatched) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            _InfoRow(
-              icon: Icons.payments_outlined,
-              value:
-                  'Est. transport fare: ${delivery.currency} ${delivery.busCargoFare!.toStringAsFixed(0)}',
-            ),
-          ],
-
-          if (ticket != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _TicketBlock(ticket: ticket),
-          ],
-
-          // Managers dispatch paid deliveries directly. Batched/assigned are
-          // kept dispatchable for regional deliveries already in the old flow.
-          if (managerMode &&
-              const {
-                DeliveryStatus.paid,
-                DeliveryStatus.batched,
-                DeliveryStatus.assigned,
-              }.contains(delivery.status)) ...[
-            const SizedBox(height: AppSpacing.md),
-            _ActionButton(
-              label: 'Dispatch via provider',
-              icon: Icons.local_shipping_rounded,
-              isBusy: isBusy,
-              onPressed: onDispatch,
-            ),
-          ] else if (!managerMode &&
-              delivery.status == DeliveryStatus.batched) ...[
-            const SizedBox(height: AppSpacing.md),
-            _ActionButton(
-              label: 'Assign to me',
-              icon: Icons.how_to_reg_rounded,
-              isBusy: isBusy,
-              onPressed: onAssign,
-            ),
-          ] else if (delivery.status == DeliveryStatus.assigned) ...[
-            const SizedBox(height: AppSpacing.md),
-            _ActionButton(
-              label: 'Dispatch via provider',
-              icon: Icons.local_shipping_rounded,
-              isBusy: isBusy,
-              onPressed: onDispatch,
-            ),
-          ] else if (delivery.status == DeliveryStatus.dispatched) ...[
-            const SizedBox(height: AppSpacing.md),
-            _ActionButton(
-              label: 'Confirm arrival',
-              icon: Icons.check_circle_rounded,
-              isBusy: isBusy,
-              onPressed: onConfirmArrival,
+          if (actionLabel != null && actionIcon != null) ...[
+            const Divider(height: 1, color: AppColors.borderSubtle),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: _ActionButton(
+                label: actionLabel,
+                icon: actionIcon,
+                isBusy: isBusy,
+                onPressed: actionCallback!,
+              ),
             ),
           ],
         ],
@@ -471,8 +506,11 @@ class _RegionalDeliveryCard extends StatelessWidget {
     final value = parts.isEmpty ? 'Regional destination' : parts.join(' · ');
     return Row(
       children: [
-        const Icon(Icons.place_outlined,
-            size: 14, color: AppColors.onSurfaceMuted),
+        const Icon(
+          Icons.place_outlined,
+          size: 14,
+          color: AppColors.onSurfaceMuted,
+        ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(

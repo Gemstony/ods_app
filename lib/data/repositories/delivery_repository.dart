@@ -72,9 +72,8 @@ class DeliveryRepository {
 
   /// POST /distributor/deliveries/{id}/verification/issue
   ///
-  /// Phase 12.3 — Distributor generates the DISTRIBUTOR_CODE and
-  /// RECIPIENT_CODE for a delivery. Both raw values are returned here
-  /// **once** and never again.
+  /// Generates both verification codes. The server stores them encrypted so
+  /// the distributor can retrieve them again through [getVerificationCodes].
   Future<ApiResult<VerificationIssueResult>> issueVerificationCodes(
     int deliveryId,
   ) {
@@ -83,6 +82,18 @@ class DeliveryRepository {
         '${ApiEndpoints.distributorDeliveries}/$deliveryId/verification/issue',
       );
       return VerificationIssueResult.fromJson(_extractData(response));
+    });
+  }
+
+  /// GET /distributor/deliveries/{id}/verification
+  Future<ApiResult<VerificationCodesSnapshot>> getVerificationCodes(
+    int deliveryId,
+  ) {
+    return ApiResult.guard(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '${ApiEndpoints.distributorDeliveries}/$deliveryId/verification',
+      );
+      return VerificationCodesSnapshot.fromJson(_extractData(response));
     });
   }
 
@@ -119,6 +130,19 @@ class DeliveryRepository {
         '${ApiEndpoints.managerDeliveries}/$id',
       );
       return Delivery.fromJson(_extractData(response));
+    });
+  }
+
+  /// GET /manager/deliveries/{id}/verification-code
+  ///
+  /// Managers can view only the pickup code for deliveries in their branch.
+  Future<ApiResult<ManagerVerificationCodeSnapshot>> getManagerVerificationCode(
+      int id) {
+    return ApiResult.guard(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '${ApiEndpoints.managerDeliveries}/$id/verification-code',
+      );
+      return ManagerVerificationCodeSnapshot.fromJson(_extractData(response));
     });
   }
 

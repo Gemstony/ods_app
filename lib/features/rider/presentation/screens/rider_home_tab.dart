@@ -126,32 +126,32 @@ class _Content extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: AppSpacing.xl),
+        // const SizedBox(height: AppSpacing.xl),
 
         // ─── Earnings ───────────────────────────────────────
-        const _SectionHeader(
-          title: 'Earnings',
-          icon: Icons.payments_rounded,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        _EarningsCard(
-          thisMonthTsh: kpis.earnings.thisMonthTsh,
-          pendingTsh: kpis.earnings.pendingTsh,
-        ),
+        // const _SectionHeader(
+        //   title: 'Earnings',
+        //   icon: Icons.payments_rounded,
+        // ),
+        // const SizedBox(height: AppSpacing.xs),
+        // _EarningsCard(
+        //   thisMonthTsh: kpis.earnings.thisMonthTsh,
+        //   pendingTsh: kpis.earnings.pendingTsh,
+        // ),
 
-        // ─── Active task ────────────────────────────────────
-        if (activeTask != null) ...[
-          const SizedBox(height: AppSpacing.xl),
-          const _SectionHeader(
-            title: 'Active task',
-            icon: Icons.timer_rounded,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _ActiveTaskCard(
-            delivery: activeTask,
-            onTap: onActiveTaskTap,
-          ),
-        ],
+        // // ─── Active task ────────────────────────────────────
+        // if (activeTask != null) ...[
+        //   const SizedBox(height: AppSpacing.xl),
+        //   const _SectionHeader(
+        //     title: 'Active task',
+        //     icon: Icons.timer_rounded,
+        //   ),
+        //   const SizedBox(height: AppSpacing.xs),
+        //   _ActiveTaskCard(
+        //     delivery: activeTask,
+        //     onTap: onActiveTaskTap,
+        //   ),
+        // ],
 
         // ─── Recent activity ────────────────────────────────
         if (recent.isNotEmpty) ...[

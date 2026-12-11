@@ -12,7 +12,7 @@ import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/features/distributor/presentation/widgets/verification_codes_sheet.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 
-Delivery _delivery() => Delivery(
+Delivery _delivery() => const Delivery(
       id: 100,
       trackingId: 'ODS-TEST-1',
       distributorId: 42,
@@ -42,11 +42,13 @@ class _FakeRepo extends DeliveryRepository {
   _FakeRepo({this.result, this.fail = false}) : super(dio: Dio());
   final VerificationIssueResult? result;
   final bool fail;
+  int issueCallCount = 0;
 
   @override
   Future<ApiResult<VerificationIssueResult>> issueVerificationCodes(
     int deliveryId,
   ) async {
+    issueCallCount++;
     if (fail) {
       return const ApiFailure(
         Failure(type: FailureType.network, message: 'Offline'),
@@ -58,6 +60,7 @@ class _FakeRepo extends DeliveryRepository {
 
 Widget _host({
   required DeliveryRepository repo,
+  VerificationIssueResult? initialResult,
 }) {
   return ProviderScope(
     overrides: [deliveryRepositoryProvider.overrideWithValue(repo)],
@@ -67,8 +70,11 @@ Widget _host({
         body: Builder(
           builder: (context) => Center(
             child: ElevatedButton(
-              onPressed: () =>
-                  VerificationCodesSheet.show(context, _delivery()),
+              onPressed: () => VerificationCodesSheet.show(
+                context,
+                _delivery(),
+                initialResult: initialResult,
+              ),
               child: const Text('Open'),
             ),
           ),
@@ -76,6 +82,12 @@ Widget _host({
       ),
     ),
   );
+}
+
+void _useShortViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(360, 560);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }
 
 Future<void> _open(WidgetTester tester) async {
@@ -89,7 +101,7 @@ void main() {
   setUpAll(AppConfig.initialize);
 
   testWidgets('shows both codes with labels', (tester) async {
-    await tester.pumpWidget(_host(repo: _FakeRepo()));
+    await tester.pumpWidget(_host(repo: _FakeRepo(result: _result())));
     await _open(tester);
     await tester.pumpAndSettle();
 
@@ -98,6 +110,20 @@ void main() {
     expect(find.text('Recipient code'), findsOneWidget);
     expect(find.text('123456'), findsOneWidget);
     expect(find.text('789012'), findsOneWidget);
+  });
+
+  testWidgets('uses cached codes without requesting replacements',
+      (tester) async {
+    final repo = _FakeRepo();
+    await tester.pumpWidget(
+      _host(repo: repo, initialResult: _result()),
+    );
+    await _open(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('123456'), findsOneWidget);
+    expect(find.text('789012'), findsOneWidget);
+    expect(repo.issueCallCount, 0);
   });
 
   testWidgets('shows the warning message', (tester) async {
@@ -127,6 +153,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // Sheet closed — "Open" button visible again
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('short screens can scroll to the Done button without overflow',
+      (tester) async {
+    _useShortViewport(tester);
+    await tester.pumpWidget(_host(repo: _FakeRepo()));
+    await _open(tester);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final doneButton = find.text('Done — I have saved the codes');
+    await tester.ensureVisible(doneButton);
+    await tester.pumpAndSettle();
+
+    expect(doneButton, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(doneButton);
+    await tester.pumpAndSettle();
     expect(find.text('Open'), findsOneWidget);
   });
 }

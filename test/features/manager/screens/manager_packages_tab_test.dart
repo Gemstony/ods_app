@@ -12,6 +12,7 @@ import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/rider_assignment_option.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/data/repositories/staff_repository.dart';
+import 'package:ods_app/data/models/verification_issue_result.dart';
 import 'package:ods_app/features/manager/presentation/screens/manager_packages_tab.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 import 'package:ods_app/widgets/widgets.dart';
@@ -27,6 +28,7 @@ Delivery _pkg({
   String trackingId = 'ODS-1',
   int? hours = 2,
   DeliveryStatus status = DeliveryStatus.paid,
+  String? distributorName,
   int? riderId,
   String? riderName,
   DateTime? acceptedAt,
@@ -41,6 +43,7 @@ Delivery _pkg({
       discountAmount: 0,
       currency: 'TZS',
       totalAmount: 2000,
+      distributorName: distributorName,
       destinationAddress: 'Upanga',
       riderId: riderId,
       riderName: riderName,
@@ -71,6 +74,15 @@ class _FakeRepo extends DeliveryRepository {
   @override
   Future<ApiResult<Delivery>> getForBranch(int id) async =>
       ApiSuccess(_pkg(id: id));
+
+  @override
+  Future<ApiResult<ManagerVerificationCodeSnapshot>> getManagerVerificationCode(
+          int id) async =>
+      const ApiSuccess(ManagerVerificationCodeSnapshot(
+        hasCode: false,
+        requiresReplacement: false,
+        managerCode: null,
+      ));
 
   @override
   Future<ApiResult<Delivery>> assignManagerPackageToRider(
@@ -178,6 +190,21 @@ void main() {
     expect(find.text('ODS-S'), findsOneWidget);
     expect(find.text('2h at branch'), findsOneWidget);
     expect(find.text('1d at branch'), findsOneWidget);
+  });
+
+  testWidgets('shows the distributor name on each manager package card',
+      (tester) async {
+    _useLargeViewport(tester);
+    await tester.pumpWidget(_wrap(_FakeRepo(ApiSuccess([
+      _pkg(
+        id: 1,
+        trackingId: 'ODS-FROM-ASHA',
+        distributorName: 'Asha Distributor',
+      ),
+    ]))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asha Distributor'), findsOneWidget);
   });
 
   testWidgets('stale chip shows warning icon', (tester) async {

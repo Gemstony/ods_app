@@ -98,7 +98,8 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
                             onPressed: () {
                               _searchController.clear();
                               ref
-                                  .read(managerDeliveriesFilterProvider.notifier)
+                                  .read(
+                                      managerDeliveriesFilterProvider.notifier)
                                   .state = const ManagerDeliveriesFilter();
                             },
                             variant: AppButtonVariant.secondary,
@@ -135,6 +136,7 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => DeliveryDetailScreen(
         delivery: delivery,
+        showManagerVerification: true,
         onRefresh: () => _refreshDelivery(delivery.id),
       ),
     ));
