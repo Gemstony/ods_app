@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/local/secure_storage.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/features/distributor/presentation/screens/distributor_profile_tab.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
@@ -44,6 +45,7 @@ Widget _wrap({AuthUser? user}) {
       // Overriding it avoids constructing sessionProvider / SecureStorage
       // (which would otherwise touch platform channels in tests).
       currentUserProvider.overrideWithValue(user ?? _user()),
+      secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -66,6 +68,7 @@ void main() {
     expect(find.text('Distributor'), findsOneWidget);
     // Role badge text "Distributor" also appears in the badge
     expect(find.text('Active'), findsWidgets); // StatusChip
+    expect(find.text('Appearance'), findsOneWidget);
   });
 
   testWidgets('renders contact card with email, phone, verified icon',
@@ -97,7 +100,8 @@ void main() {
       (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(_wrap(
-      user: _user(branch: const UserBranchRef(
+      user: _user(
+          branch: const UserBranchRef(
         id: 5,
         name: 'Kariakoo Branch',
         code: 'KRK-01',
@@ -126,8 +130,7 @@ void main() {
     expect(find.text('Not assigned yet'), findsOneWidget);
   });
 
-  testWidgets('shows warning icon when email is not verified',
-      (tester) async {
+  testWidgets('shows warning icon when email is not verified', (tester) async {
     _useLargeViewport(tester);
     // override emailVerifiedAt to null by building custom user
     final unverified = AuthUser(

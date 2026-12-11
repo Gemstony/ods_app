@@ -70,7 +70,8 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
       return value is int ? value.toString() : value.toString();
     }
     if (meta.type == SettingInputType.number) {
-      final d = value is num ? value.toDouble() : double.tryParse(value.toString());
+      final d =
+          value is num ? value.toDouble() : double.tryParse(value.toString());
       if (d == null) return value.toString();
       return d == d.truncateToDouble() ? d.toStringAsFixed(0) : d.toString();
     }
@@ -328,10 +329,10 @@ class _PricingConfigCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -372,7 +373,7 @@ class _PricingConfigCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
                 color: AppColors.onSurfaceSubtle,
               ),
@@ -417,7 +418,7 @@ class _CategorySection extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: AppColors.border),
           ),

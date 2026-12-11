@@ -475,7 +475,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && actionIcon != null) ...[
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(height: 1, color: AppColors.borderSubtle),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: _ActionButton(
@@ -506,7 +506,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
     final value = parts.isEmpty ? 'Regional destination' : parts.join(' · ');
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.place_outlined,
           size: 14,
           color: AppColors.onSurfaceMuted,
@@ -878,7 +878,7 @@ class _DispatcherGateMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 40,
               backgroundColor: AppColors.surface,
               child: Icon(
@@ -920,7 +920,7 @@ class _NoRegionalState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(
@@ -956,7 +956,7 @@ class _FilterEmptyState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(

@@ -31,7 +31,7 @@ class ServicePickerSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Material(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -70,8 +70,8 @@ class ServicePickerSheet extends StatelessWidget {
                   title: 'Receive',
                   description:
                       'Receive parcels or products sent to you at a branch.',
-                  onTap: () => Navigator.of(context)
-                      .pop(DeliveryServiceChoice.receive),
+                  onTap: () =>
+                      Navigator.of(context).pop(DeliveryServiceChoice.receive),
                 ),
                 const SizedBox(height: 12),
                 _ServiceCard(
@@ -121,7 +121,7 @@ class _ServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,

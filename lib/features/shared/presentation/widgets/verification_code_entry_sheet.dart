@@ -77,7 +77,7 @@ class _VerificationCodeEntrySheetState
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Material(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -182,20 +182,16 @@ class _VerificationCodeEntrySheetState
                 if (!_terminal) ...[
                   AppButton(
                     label: _submitting ? 'Verifying…' : 'Verify',
-                    icon: _submitting
-                        ? null
-                        : Icons.verified_user_rounded,
-                    onPressed: _submitting ||
-                            _controller.text.length != 6
+                    icon: _submitting ? null : Icons.verified_user_rounded,
+                    onPressed: _submitting || _controller.text.length != 6
                         ? null
                         : _submit,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                 ],
                 TextButton(
-                  onPressed: _submitting
-                      ? null
-                      : () => Navigator.of(context).pop(),
+                  onPressed:
+                      _submitting ? null : () => Navigator.of(context).pop(),
                   child: Text(_terminal ? 'Close' : 'Cancel'),
                 ),
               ],

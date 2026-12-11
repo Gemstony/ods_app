@@ -5,8 +5,10 @@ import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/role_guard.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'shared/providers/auth_provider.dart';
+import 'shared/providers/theme_provider.dart';
 
 class OdsApp extends StatelessWidget {
   /// Optional Riverpod overrides. Tests inject `secureStorageProvider` /
@@ -32,13 +34,15 @@ class _OdsAppRoot extends ConsumerStatefulWidget {
   ConsumerState<_OdsAppRoot> createState() => _OdsAppRootState();
 }
 
-class _OdsAppRootState extends ConsumerState<_OdsAppRoot> {
+class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
+    with WidgetsBindingObserver {
   late final _SessionRefreshNotifier _refreshNotifier;
   late final RouterConfig<Object> _router;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     final container = ProviderScope.containerOf(context, listen: false);
 
@@ -61,16 +65,35 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _refreshNotifier.dispose();
     super.dispose();
   }
 
   @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
+    final lightTheme = AppTheme.light;
+    final darkTheme = AppTheme.dark;
+    final effectiveBrightness = switch (themeMode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    };
+    AppColors.setBrightness(effectiveBrightness);
+
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: themeMode,
       routerConfig: _router,
     );
   }

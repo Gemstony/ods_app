@@ -368,8 +368,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
           TextField(
             controller: _confirm,
             obscureText: true,
-            decoration:
-                const InputDecoration(labelText: 'Confirm password'),
+            decoration: const InputDecoration(labelText: 'Confirm password'),
           ),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -415,7 +414,7 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

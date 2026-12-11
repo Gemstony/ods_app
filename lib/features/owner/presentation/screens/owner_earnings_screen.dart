@@ -176,7 +176,7 @@ class _EarningRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -206,7 +206,7 @@ class _EarningRow extends StatelessWidget {
           Row(
             children: [
               if (entry.user != null) ...[
-                const Icon(Icons.person_outline_rounded,
+                Icon(Icons.person_outline_rounded,
                     size: 14, color: AppColors.onSurfaceMuted),
                 const SizedBox(width: 4),
                 Expanded(
@@ -239,7 +239,7 @@ class _EarningRow extends StatelessWidget {
             const SizedBox(height: 2),
             Row(
               children: [
-                const Icon(Icons.local_shipping_outlined,
+                Icon(Icons.local_shipping_outlined,
                     size: 14, color: AppColors.onSurfaceMuted),
                 const SizedBox(width: 4),
                 Expanded(

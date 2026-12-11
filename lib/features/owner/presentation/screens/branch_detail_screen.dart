@@ -109,9 +109,7 @@ class _InfoCard extends StatelessWidget {
             ),
             StatusChip(
               label: branch.isActive ? 'Active' : 'Inactive',
-              type: branch.isActive
-                  ? StatusType.success
-                  : StatusType.neutral,
+              type: branch.isActive ? StatusType.success : StatusType.neutral,
               isCompact: true,
             ),
           ],
@@ -159,8 +157,10 @@ class _ManagerSection extends ConsumerWidget {
     final historyAsync =
         ref.watch(ownerBranchManagerHistoryProvider(branch.id));
     final current = historyAsync.maybeWhen(
-      data: (h) =>
-          h.where((a) => a.isActive).cast<BranchManagerAssignment?>().firstOrNull,
+      data: (h) => h
+          .where((a) => a.isActive)
+          .cast<BranchManagerAssignment?>()
+          .firstOrNull,
       orElse: () => null,
     );
 
@@ -262,8 +262,7 @@ class _HistorySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final historyAsync =
-        ref.watch(ownerBranchManagerHistoryProvider(branchId));
+    final historyAsync = ref.watch(ownerBranchManagerHistoryProvider(branchId));
 
     return historyAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -348,8 +347,18 @@ class _HistoryRow extends StatelessWidget {
   String _fmt(DateTime? d) {
     if (d == null) return '—';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
@@ -459,7 +468,7 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

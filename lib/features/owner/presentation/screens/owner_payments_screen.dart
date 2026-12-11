@@ -22,9 +22,8 @@ class OwnerPaymentsScreen extends ConsumerWidget {
         children: [
           _FilterBar(
             filter: filter,
-            onStatusesChanged: (s) => ref
-                .read(paymentsFilterProvider.notifier)
-                .setStatuses(s),
+            onStatusesChanged: (s) =>
+                ref.read(paymentsFilterProvider.notifier).setStatuses(s),
             onClear: () => ref.read(paymentsFilterProvider.notifier).clear(),
           ),
           const Divider(height: 1),
@@ -151,7 +150,7 @@ class _PaymentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: AppColors.border),
         ),
@@ -200,7 +199,7 @@ class _PaymentRow extends StatelessWidget {
               const SizedBox(height: AppSpacing.xxs),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.local_shipping_outlined,
                     size: 14,
                     color: AppColors.onSurfaceMuted,
@@ -226,7 +225,10 @@ class _PaymentRow extends StatelessWidget {
 
   static (Color, Color) _statusColors(String s) => switch (s) {
         'completed' => (AppColors.success, AppColors.successSurface),
-        'pending' || 'processing' => (AppColors.warning, AppColors.warningSurface),
+        'pending' || 'processing' => (
+            AppColors.warning,
+            AppColors.warningSurface
+          ),
         'failed' || 'cancelled' => (AppColors.error, AppColors.errorSurface),
         'refunded' => (AppColors.info, AppColors.infoSurface),
         _ => (AppColors.onSurfaceMuted, AppColors.surface),

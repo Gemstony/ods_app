@@ -170,7 +170,7 @@ class _FilterBar extends StatelessWidget {
           // Service type dropdown
           Row(
             children: [
-              const Text(
+              Text(
                 'Service:',
                 style: TextStyle(
                   fontSize: 12,
@@ -240,7 +240,7 @@ class _NoTasksState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(
@@ -278,7 +278,7 @@ class _FilterEmptyState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(

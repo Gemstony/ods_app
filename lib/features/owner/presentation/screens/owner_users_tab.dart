@@ -189,17 +189,26 @@ class _FilterChips extends StatelessWidget {
         children: [
           _chip('All', null, currentRole == null, () => onRoleChanged(null)),
           const SizedBox(width: AppSpacing.xs),
-          _chip('Pending', null, currentStatus == 'pending',
+          _chip(
+              'Pending',
+              null,
+              currentStatus == 'pending',
               () => onStatusChanged(
                     currentStatus == 'pending' ? null : 'pending',
                   )),
           const SizedBox(width: AppSpacing.xs),
-          _chip('Managers', 'manager', currentRole == 'manager',
+          _chip(
+              'Managers',
+              'manager',
+              currentRole == 'manager',
               () => onRoleChanged(
                     currentRole == 'manager' ? null : 'manager',
                   )),
           const SizedBox(width: AppSpacing.xs),
-          _chip('Distributors', 'distributor', currentRole == 'distributor',
+          _chip(
+              'Distributors',
+              'distributor',
+              currentRole == 'distributor',
               () => onRoleChanged(
                     currentRole == 'distributor' ? null : 'distributor',
                   )),
@@ -207,7 +216,10 @@ class _FilterChips extends StatelessWidget {
           _chip('Riders', 'rider', currentRole == 'rider',
               () => onRoleChanged(currentRole == 'rider' ? null : 'rider')),
           const SizedBox(width: AppSpacing.xs),
-          _chip('Receivers', 'receiver', currentRole == 'receiver',
+          _chip(
+              'Receivers',
+              'receiver',
+              currentRole == 'receiver',
               () => onRoleChanged(
                     currentRole == 'receiver' ? null : 'receiver',
                   )),
@@ -242,10 +254,10 @@ class _UserCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -260,9 +272,7 @@ class _UserCard extends StatelessWidget {
                   CircleAvatar(
                     backgroundColor: AppColors.surface,
                     child: Text(
-                      user.name.isNotEmpty
-                          ? user.name[0].toUpperCase()
-                          : '?',
+                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -316,7 +326,7 @@ class _UserCard extends StatelessWidget {
                     Flexible(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.store_outlined,
                             size: 12,
                             color: AppColors.onSurfaceMuted,

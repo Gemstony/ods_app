@@ -7,6 +7,7 @@ import '../../../../data/models/branch.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../shared/presentation/widgets/profile_actions_card.dart';
+import '../../../shared/presentation/widgets/theme_preference_card.dart';
 import '../providers/manager_branch_providers.dart';
 import 'manager_branch_form_screen.dart';
 
@@ -73,6 +74,8 @@ class _Content extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         const ProfileActionsCard(),
         const SizedBox(height: AppSpacing.xl),
+        const ThemePreferenceCard(),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
@@ -92,7 +95,7 @@ class _BranchHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -390,7 +393,7 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

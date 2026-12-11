@@ -7,7 +7,6 @@ import '../../../../data/models/auth/auth_user.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
 
-
 /// Modal sheet: pick a Manager to assign to a branch.
 ///
 /// Excludes the currently-assigned manager (caller passes their ID).
@@ -20,7 +19,7 @@ Future<bool?> showAssignManagerSheet(
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(AppSpacing.radiusXl),
@@ -194,8 +193,7 @@ class _ManagerTile extends StatelessWidget {
         vertical: 0,
       ),
       leading: CircleAvatar(
-        backgroundColor:
-            selected ? AppColors.primary : AppColors.surface,
+        backgroundColor: selected ? AppColors.primary : AppColors.surface,
         child: Icon(
           Icons.person,
           color: selected ? Colors.white : AppColors.primary,

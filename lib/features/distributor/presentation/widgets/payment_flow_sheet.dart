@@ -102,7 +102,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Material(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),

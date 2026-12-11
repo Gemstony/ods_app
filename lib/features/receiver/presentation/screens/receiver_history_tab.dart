@@ -38,8 +38,7 @@ class ReceiverHistoryTab extends ConsumerWidget {
     final filter = ref.watch(receiverHistoryFilterProvider);
     final filtered = ref.watch(filteredReceiverHistoryProvider);
     final hasAny =
-        (ref.watch(receiverHistoryProvider).valueOrNull ?? const [])
-            .isNotEmpty;
+        (ref.watch(receiverHistoryProvider).valueOrNull ?? const []).isNotEmpty;
 
     return Column(
       children: [
@@ -191,12 +190,10 @@ class _ActionTimestampTrailing extends StatelessWidget {
       };
 
   static DateTime? _actionTime(Delivery d) => switch (d.status) {
-        DeliveryStatus.picked_up =>
-          d.pickedUpAt ?? d.updatedAt ?? d.createdAt,
+        DeliveryStatus.picked_up => d.pickedUpAt ?? d.updatedAt ?? d.createdAt,
         DeliveryStatus.dispatched =>
           d.dispatchedAt ?? d.updatedAt ?? d.createdAt,
-        DeliveryStatus.delivered =>
-          d.deliveredAt ?? d.updatedAt ?? d.createdAt,
+        DeliveryStatus.delivered => d.deliveredAt ?? d.updatedAt ?? d.createdAt,
         _ => d.updatedAt ?? d.createdAt,
       };
 
@@ -224,7 +221,7 @@ class _NoHistoryState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(
@@ -261,7 +258,7 @@ class _FilterEmptyState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(

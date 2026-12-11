@@ -11,6 +11,16 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  // AppTheme updates this before rebuilding the routed widget tree so legacy
+  // semantic color tokens respond alongside Theme.of(context).
+  static Brightness _brightness = Brightness.light;
+
+  static Brightness get brightness => _brightness;
+
+  static void setBrightness(Brightness brightness) {
+    _brightness = brightness;
+  }
+
   // ─── Brand ─────────────────────────────────────────────────────────
   /// Primary brand green — buttons, app bar, key accents.
   static const Color primary = Color(0xFF0F9D58);
@@ -25,49 +35,70 @@ class AppColors {
   static const Color accent = Color(0xFF22C55E);
 
   // ─── Surfaces ──────────────────────────────────────────────────────
-  /// Mint-tinted scaffold background — the app's default "paper" tone.
-  static const Color surface = Color(0xFFECFDF5);
+  /// Theme-aware semantic surfaces used by existing screens and widgets.
+  static Color get surface => _brightness == Brightness.dark
+      ? const Color(0xFF101A14)
+      : const Color(0xFFECFDF5);
 
-  /// Slightly lighter than [surface], used for subtle layered panels.
-  static const Color surfaceVariant = Color(0xFFF7FBF9);
+  static Color get surfaceVariant => _brightness == Brightness.dark
+      ? const Color(0xFF17241C)
+      : const Color(0xFFF7FBF9);
 
-  /// Cards, sheets, and elevated containers.
-  static const Color card = Color(0xFFFFFFFF);
+  static Color get card => _brightness == Brightness.dark
+      ? const Color(0xFF1D2B22)
+      : const Color(0xFFFFFFFF);
 
   // ─── Text & icons ──────────────────────────────────────────────────
-  /// High-emphasis text — headlines, primary content.
-  static const Color onSurface = Color(0xFF0F1F17);
+  /// High-, medium-, and low-emphasis text.
+  static Color get onSurface => _brightness == Brightness.dark
+      ? const Color(0xFFE6F2E9)
+      : const Color(0xFF0F1F17);
 
-  /// Medium-emphasis text — body copy, form labels.
-  static const Color onSurfaceMuted = Color(0xFF4B5F55);
+  static Color get onSurfaceMuted => _brightness == Brightness.dark
+      ? const Color(0xFFB4C6B9)
+      : const Color(0xFF4B5F55);
 
-  /// Low-emphasis text — helper text, timestamps, disabled labels.
-  static const Color onSurfaceSubtle = Color(0xFF7A8C82);
+  static Color get onSurfaceSubtle => _brightness == Brightness.dark
+      ? const Color(0xFF91A598)
+      : const Color(0xFF7A8C82);
 
   /// Text/icons rendered on top of [primary] or [primaryDark].
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   // ─── Borders & dividers ────────────────────────────────────────────
-  /// Default border for inputs, cards, and outlined buttons.
-  static const Color border = Color(0xFFD6E7DE);
+  /// Theme-aware borders for inputs, cards, and dividers.
+  static Color get border => _brightness == Brightness.dark
+      ? const Color(0xFF34483B)
+      : const Color(0xFFD6E7DE);
 
-  /// Fainter border for internal dividers.
-  static const Color borderSubtle = Color(0xFFE5EEEA);
+  static Color get borderSubtle => _brightness == Brightness.dark
+      ? const Color(0xFF293A30)
+      : const Color(0xFFE5EEEA);
 
   // ─── Status ────────────────────────────────────────────────────────
   static const Color error = Color(0xFFDC2626);
-  static const Color errorSurface = Color(0xFFFEE2E2);
+  static Color get errorSurface => _brightness == Brightness.dark
+      ? const Color(0xFF482427)
+      : const Color(0xFFFEE2E2);
 
   static const Color warning = Color(0xFFF59E0B);
-  static const Color warningSurface = Color(0xFFFEF3C7);
+  static Color get warningSurface => _brightness == Brightness.dark
+      ? const Color(0xFF483919)
+      : const Color(0xFFFEF3C7);
 
   static const Color success = Color(0xFF16A34A);
-  static const Color successSurface = Color(0xFFDCFCE7);
+  static Color get successSurface => _brightness == Brightness.dark
+      ? const Color(0xFF1D432B)
+      : const Color(0xFFDCFCE7);
 
   static const Color info = Color(0xFF0EA5E9);
-  static const Color infoSurface = Color(0xFFE0F2FE);
+  static Color get infoSurface => _brightness == Brightness.dark
+      ? const Color(0xFF163D4F)
+      : const Color(0xFFE0F2FE);
 
   // ─── Feedback states ───────────────────────────────────────────────
   static const Color disabled = Color(0xFFB8C7BF);
-  static const Color disabledSurface = Color(0xFFEDF3EF);
+  static Color get disabledSurface => _brightness == Brightness.dark
+      ? const Color(0xFF26352B)
+      : const Color(0xFFEDF3EF);
 }

@@ -8,11 +8,13 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
 import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/local/secure_storage.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/models/branch.dart';
 import 'package:ods_app/data/repositories/branch_repository.dart';
 import 'package:ods_app/features/manager/presentation/providers/manager_branch_providers.dart';
 import 'package:ods_app/features/manager/presentation/screens/manager_profile_tab.dart';
+import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 import 'package:ods_app/widgets/widgets.dart';
 
@@ -74,8 +76,9 @@ Widget _wrap({
 }) {
   return ProviderScope(
     overrides: [
-      branchRepositoryProvider.overrideWithValue(repo ??
-          _FakeRepo(ApiSuccess(_branch()))),
+      branchRepositoryProvider
+          .overrideWithValue(repo ?? _FakeRepo(ApiSuccess(_branch()))),
+      secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
       // Override sessionProvider to simulate a signed-in manager
       // for tests that need the "Your profile" card to render.
       // (Override at the provider level is easier than mocking auth.)
@@ -98,7 +101,8 @@ void main() {
   });
 
   testWidgets('shows error state with retry', (tester) async {
-    await tester.pumpWidget(_wrap(repo: _FakeRepo(ApiFailure(
+    await tester.pumpWidget(_wrap(
+        repo: _FakeRepo(ApiFailure(
       const Failure(type: FailureType.network, message: 'Offline'),
     ))));
     await tester.pumpAndSettle();
@@ -115,6 +119,7 @@ void main() {
     expect(find.text('Kariakoo Branch'), findsOneWidget);
     expect(find.text('KRK-01'), findsOneWidget);
     expect(find.text('Active'), findsWidgets);
+    expect(find.text('Appearance'), findsOneWidget);
   });
 
   testWidgets('renders branch details card', (tester) async {
@@ -130,8 +135,7 @@ void main() {
     expect(find.text('Manager'), findsOneWidget);
   });
 
-  testWidgets('shows inactive banner when branch is inactive',
-      (tester) async {
+  testWidgets('shows inactive banner when branch is inactive', (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(
       _wrap(repo: _FakeRepo(ApiSuccess(_branch(isActive: false)))),
@@ -182,7 +186,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Edit branch'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Save changes'),
-        findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Save changes'), findsOneWidget);
   });
 }

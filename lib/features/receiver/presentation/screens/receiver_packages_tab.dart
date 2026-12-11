@@ -40,9 +40,8 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
   Widget _buildContent(BuildContext context) {
     final filter = ref.watch(receiverPackagesFilterProvider);
     final filtered = ref.watch(filteredReceiverPackagesProvider);
-    final hasAny =
-        (ref.watch(receiverPackagesProvider).valueOrNull ?? const [])
-            .isNotEmpty;
+    final hasAny = (ref.watch(receiverPackagesProvider).valueOrNull ?? const [])
+        .isNotEmpty;
 
     return Column(
       children: [
@@ -161,7 +160,7 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
     _showSnackbar('Package released.');
   }
 
-   bool _handleIfVerificationRequired({
+  bool _handleIfVerificationRequired({
     required ApiResult<Delivery> result,
     required Delivery delivery,
     required DeliveryRepository repo,
@@ -311,7 +310,7 @@ class _ReceiverPackageCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(
           color: canRelease ? AppColors.primary : AppColors.border,
@@ -342,13 +341,11 @@ class _ReceiverPackageCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-
           if (delivery.destinationAddress != null)
             _InfoRow(
               icon: Icons.place_outlined,
               value: delivery.destinationAddress!,
             ),
-
           if (delivery.recipientName != null) ...[
             const SizedBox(height: AppSpacing.xxs),
             _InfoRow(
@@ -356,7 +353,6 @@ class _ReceiverPackageCard extends StatelessWidget {
               value: delivery.recipientName!,
             ),
           ],
-
           if (helperText != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Container(
@@ -385,7 +381,6 @@ class _ReceiverPackageCard extends StatelessWidget {
               ),
             ),
           ],
-
           if (canRelease) ...[
             const SizedBox(height: AppSpacing.md),
             _ReleaseButton(isBusy: isBusy, onPressed: onRelease),
@@ -489,7 +484,7 @@ class _NoPackagesState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(
@@ -525,7 +520,7 @@ class _FilterEmptyState extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.surface,
           child: Icon(

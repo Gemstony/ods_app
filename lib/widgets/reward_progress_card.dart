@@ -39,7 +39,7 @@ class RewardProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -64,7 +64,6 @@ class RewardProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-
           _TierRow(
             title: 'Tier 1 · ${tier1DiscountPercent.toStringAsFixed(0)}% off',
             current: reward.monthlyCount,
@@ -74,7 +73,6 @@ class RewardProgressCard extends StatelessWidget {
             helperLabel: 'this month',
           ),
           const SizedBox(height: AppSpacing.md),
-
           _TierRow(
             title: 'Tier 2 · Free delivery',
             current: reward.rollingCount,
@@ -135,8 +133,7 @@ class _TierRow extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.success,
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.radiusPill),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: const Text(
                   'AVAILABLE',
@@ -195,8 +192,18 @@ class _TierRow extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]}';
   }

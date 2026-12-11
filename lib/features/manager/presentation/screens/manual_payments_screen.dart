@@ -101,11 +101,11 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
     final canOpenDetails = !widget.forOwner && p.delivery != null;
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: AppColors.border),
     );
 
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       shape: cardShape,
       child: InkWell(
         onTap: canOpenDetails && !_busy && !_openingDetails
@@ -156,7 +156,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.local_shipping_outlined,
                       size: 14,
                       color: AppColors.onSurfaceMuted,
@@ -178,7 +178,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(
+                          : Icon(
                               Icons.chevron_right_rounded,
                               size: 18,
                               color: AppColors.onSurfaceMuted,
@@ -190,7 +190,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person_outline_rounded,
                       size: 14,
                       color: AppColors.onSurfaceMuted,

@@ -104,8 +104,7 @@ class _HeaderCard extends StatelessWidget {
         'Created',
         _formatDate(p.createdAt ?? p.initiatedAt),
       ),
-      if (p.paidAt != null)
-        _kv(context, 'Paid at', _formatDate(p.paidAt!)),
+      if (p.paidAt != null) _kv(context, 'Paid at', _formatDate(p.paidAt!)),
       if (p.failedAt != null)
         _kv(context, 'Failed at', _formatDate(p.failedAt!)),
     ]);
@@ -113,8 +112,18 @@ class _HeaderCard extends StatelessWidget {
 
   static String _formatDate(DateTime dt) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year} · '
         '${dt.hour.toString().padLeft(2, '0')}:'
@@ -148,7 +157,8 @@ class _TransactionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(children: [
-      _title(context, Icons.history_rounded, 'Transactions (${entries.length})'),
+      _title(
+          context, Icons.history_rounded, 'Transactions (${entries.length})'),
       const SizedBox(height: AppSpacing.xs),
       for (final e in entries) ...[
         _TxRow(entry: e),
@@ -218,8 +228,7 @@ class _TxRow extends StatelessWidget {
     );
   }
 
-  static String _shortDate(DateTime dt) =>
-      '${dt.day}/${dt.month} '
+  static String _shortDate(DateTime dt) => '${dt.day}/${dt.month} '
       '${dt.hour.toString().padLeft(2, '0')}:'
       '${dt.minute.toString().padLeft(2, '0')}';
 }
@@ -266,9 +275,8 @@ class _CallbackRow extends StatelessWidget {
                     ? Icons.verified_rounded
                     : Icons.gpp_bad_rounded,
                 size: 14,
-                color: entry.signatureValid
-                    ? AppColors.success
-                    : AppColors.error,
+                color:
+                    entry.signatureValid ? AppColors.success : AppColors.error,
               ),
               const SizedBox(width: 4),
               Text(
@@ -299,8 +307,7 @@ class _CallbackRow extends StatelessWidget {
     );
   }
 
-  static String _shortDate(DateTime dt) =>
-      '${dt.day}/${dt.month} '
+  static String _shortDate(DateTime dt) => '${dt.day}/${dt.month} '
       '${dt.hour.toString().padLeft(2, '0')}:'
       '${dt.minute.toString().padLeft(2, '0')}';
 }
@@ -312,7 +319,8 @@ class _ApiLogsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(children: [
-      _title(context, Icons.api_rounded, 'ClickPesa API Calls (${entries.length})'),
+      _title(context, Icons.api_rounded,
+          'ClickPesa API Calls (${entries.length})'),
       const SizedBox(height: AppSpacing.xs),
       for (final log in entries) ...[
         _ApiLogRow(entry: log),
@@ -463,7 +471,7 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

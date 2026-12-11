@@ -119,7 +119,7 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.borderSubtle),
+                Divider(height: 1, color: AppColors.borderSubtle),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(
@@ -426,7 +426,7 @@ class _DetailsSection extends StatelessWidget {
           else
             for (var index = 0; index < entries.length; index++) ...[
               if (index > 0)
-                const Divider(
+                Divider(
                   height: AppSpacing.md,
                   color: AppColors.borderSubtle,
                 ),

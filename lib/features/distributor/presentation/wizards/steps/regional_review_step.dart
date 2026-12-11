@@ -229,7 +229,7 @@ class _ReviewContent extends StatelessWidget {
             ),
             Row(
               children: [
-                const Icon(Icons.phone_outlined,
+                Icon(Icons.phone_outlined,
                     size: 14, color: AppColors.onSurfaceMuted),
                 const SizedBox(width: AppSpacing.xxs),
                 Text(
@@ -329,7 +329,7 @@ class _Surface extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

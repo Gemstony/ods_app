@@ -98,7 +98,7 @@ class _VerificationCodesSheetState
           builder: (context, constraints) => ConstrainedBox(
             constraints: BoxConstraints(maxHeight: constraints.maxHeight),
             child: Material(
-              color: Colors.white,
+              color: AppColors.card,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(24),
               ),

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/auth/auth_user.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../../../shared/presentation/widgets/profile_actions_card.dart';
+import '../../../shared/presentation/widgets/theme_preference_card.dart';
 import '../../../../widgets/widgets.dart';
 
 /// The Rider's Profile tab.
@@ -66,6 +67,8 @@ class RiderProfileTab extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           const ProfileActionsCard(),
           const SizedBox(height: AppSpacing.xl),
+          const ThemePreferenceCard(),
+          const SizedBox(height: AppSpacing.xl),
           const _VersionFooter(),
           const SizedBox(height: AppSpacing.xl),
         ],
@@ -97,7 +100,7 @@ class _HeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -399,7 +402,7 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

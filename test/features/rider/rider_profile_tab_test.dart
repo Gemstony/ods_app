@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/local/secure_storage.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/features/rider/presentation/screens/rider_profile_tab.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
@@ -48,6 +49,7 @@ Widget _wrap({AuthUser? user}) {
   return ProviderScope(
     overrides: [
       currentUserProvider.overrideWithValue(user ?? _user()),
+      secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -70,6 +72,7 @@ void main() {
     expect(find.text('Test Rider'), findsOneWidget);
     expect(find.text('Delivery Agent'), findsOneWidget);
     expect(find.text('Active'), findsWidgets);
+    expect(find.text('Appearance'), findsOneWidget);
   });
 
   testWidgets('shows pending approval status for pending rider',
@@ -94,8 +97,7 @@ void main() {
     expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
   });
 
-  testWidgets('shows warning icon when email is not verified',
-      (tester) async {
+  testWidgets('shows warning icon when email is not verified', (tester) async {
     _useLargeViewport(tester);
     final unverified = _user(emailVerifiedAt: null);
     // Force email_verified_at null by building a custom user
@@ -160,8 +162,7 @@ void main() {
     expect(find.text('T123ABC'), findsOneWidget);
   });
 
-  testWidgets('hides vehicle section when all fields null',
-      (tester) async {
+  testWidgets('hides vehicle section when all fields null', (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(_wrap(user: _user(withVehicle: false)));
     await tester.pumpAndSettle();
@@ -184,7 +185,8 @@ void main() {
   testWidgets('shows branch name and code when branch is assigned',
       (tester) async {
     _useLargeViewport(tester);
-    await tester.pumpWidget(_wrap(user: _user(
+    await tester.pumpWidget(_wrap(
+        user: _user(
       branch: const UserBranchRef(
         id: 5,
         name: 'Kariakoo Branch',

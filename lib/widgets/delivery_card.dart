@@ -58,10 +58,10 @@ class DeliveryCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -120,7 +120,7 @@ class DeliveryCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxs),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person_outline_rounded,
                       size: 16,
                       color: AppColors.onSurfaceMuted,
@@ -145,7 +145,7 @@ class DeliveryCard extends StatelessWidget {
               // ─── Destination line ────────────────────────────
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.place_outlined,
                     size: 16,
                     color: AppColors.onSurfaceMuted,

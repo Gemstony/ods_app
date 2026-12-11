@@ -59,9 +59,7 @@ class _OwnerReconciliationScreenState
   }
 
   Future<void> _run() async {
-    final report = await ref
-        .read(reconciliationRunnerProvider.notifier)
-        .run(
+    final report = await ref.read(reconciliationRunnerProvider.notifier).run(
           since: DateTime.now().subtract(Duration(days: _sinceDays)),
           dryRun: _dryRun,
         );
@@ -81,7 +79,7 @@ class _LastRunCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -143,8 +141,18 @@ class _LastRunCard extends StatelessWidget {
 
   static String _format(DateTime dt) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year} '
         '${dt.hour.toString().padLeft(2, '0')}:'
@@ -173,7 +181,7 @@ class _RunFormCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -253,7 +261,7 @@ class _ErrorCard extends StatelessWidget {
           Expanded(
             child: Text(
               error,
-              style: const TextStyle(color: AppColors.onSurface),
+              style: TextStyle(color: AppColors.onSurface),
             ),
           ),
         ],
@@ -272,7 +280,7 @@ class _ReportCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
@@ -286,9 +294,7 @@ class _ReportCard extends StatelessWidget {
                     ? Icons.visibility_rounded
                     : Icons.check_circle_rounded,
                 size: 16,
-                color: report.dryRun
-                    ? AppColors.warning
-                    : AppColors.success,
+                color: report.dryRun ? AppColors.warning : AppColors.success,
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
@@ -313,13 +319,11 @@ class _ReportCard extends StatelessWidget {
                     ? AppColors.success
                     : null),
             _row('Drift (needs attention)', '${report.summary.driftCount}',
-                color: report.summary.driftCount > 0
-                    ? AppColors.warning
-                    : null),
+                color:
+                    report.summary.driftCount > 0 ? AppColors.warning : null),
             _row('Orphans', '${report.summary.orphansCount}',
-                color: report.summary.orphansCount > 0
-                    ? AppColors.warning
-                    : null),
+                color:
+                    report.summary.orphansCount > 0 ? AppColors.warning : null),
             _row('Unchanged', '${report.summary.unchangedCount}'),
           ],
         ],

@@ -266,9 +266,7 @@ class _ReconciliationCard extends StatelessWidget {
               _tsh(r.operatingSurplusTsh),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: r.isPositive
-                        ? AppColors.success
-                        : AppColors.error,
+                    color: r.isPositive ? AppColors.success : AppColors.error,
                   ),
             ),
           ],
@@ -346,7 +344,10 @@ class _StatusBadge extends StatelessWidget {
         : status[0].toUpperCase() + status.substring(1);
     final (fg, bg) = switch (status) {
       'paid' => (AppColors.success, AppColors.successSurface),
-      'pending' || 'processing' => (AppColors.warning, AppColors.warningSurface),
+      'pending' || 'processing' => (
+          AppColors.warning,
+          AppColors.warningSurface
+        ),
       'failed' || 'cancelled' => (AppColors.error, AppColors.errorSurface),
       _ => (AppColors.onSurfaceMuted, AppColors.surface),
     };
@@ -427,7 +428,7 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),

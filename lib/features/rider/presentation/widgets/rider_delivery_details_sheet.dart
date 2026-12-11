@@ -371,7 +371,7 @@ class _EndpointSection extends StatelessWidget {
             const SizedBox(height: AppSpacing.xxs),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.person_outline_rounded,
                   size: 16,
                   color: AppColors.onSurfaceMuted,
@@ -538,7 +538,7 @@ class _PackageSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: AppColors.border),
           ),
@@ -546,7 +546,7 @@ class _PackageSection extends StatelessWidget {
             children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0)
-                  const Divider(
+                  Divider(
                     height: 1,
                     color: AppColors.borderSubtle,
                   ),
@@ -555,7 +555,7 @@ class _PackageSection extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.inventory_2_outlined,
                         size: 18,
                         color: AppColors.onSurfaceMuted,

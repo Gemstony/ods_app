@@ -12,64 +12,84 @@ import 'app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light => _buildLight();
+  static ThemeData get light {
+    AppColors.setBrightness(Brightness.light);
+    return _buildTheme();
+  }
+
+  static ThemeData get dark {
+    AppColors.setBrightness(Brightness.dark);
+    return _buildTheme();
+  }
 
   // ──────────────────────────────────────────────────────────────────
   // Color scheme
   // ──────────────────────────────────────────────────────────────────
-  static const ColorScheme _colorScheme = ColorScheme(
-    brightness: Brightness.light,
+  static ColorScheme _buildColorScheme() => ColorScheme(
+        brightness: AppColors.brightness,
 
-    // Primary — brand green
-    primary: AppColors.primary,
-    onPrimary: AppColors.onPrimary,
-    primaryContainer: Color(0xFFD6F5E3),
-    onPrimaryContainer: Color(0xFF0B3D26),
+        // Primary — brand green
+        primary: AppColors.primary,
+        onPrimary: AppColors.onPrimary,
+        primaryContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFF17472E)
+            : const Color(0xFFD6F5E3),
+        onPrimaryContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFFD6F5E3)
+            : const Color(0xFF0B3D26),
 
-    // Secondary — accent green
-    secondary: AppColors.accent,
-    onSecondary: Colors.white,
-    secondaryContainer: Color(0xFFDCFCE7),
-    onSecondaryContainer: Color(0xFF14532D),
+        // Secondary — accent green
+        secondary: AppColors.accent,
+        onSecondary: Colors.white,
+        secondaryContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFF1B3B29)
+            : const Color(0xFFDCFCE7),
+        onSecondaryContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFFD7F5E0)
+            : const Color(0xFF14532D),
 
-    // Tertiary — info blue (used sparingly for "info" states)
-    tertiary: AppColors.info,
-    onTertiary: Colors.white,
-    tertiaryContainer: AppColors.infoSurface,
-    onTertiaryContainer: Color(0xFF075985),
+        // Tertiary — info blue (used sparingly for "info" states)
+        tertiary: AppColors.info,
+        onTertiary: Colors.white,
+        tertiaryContainer: AppColors.infoSurface,
+        onTertiaryContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFFBDEBFF)
+            : const Color(0xFF075985),
 
-    // Error
-    error: AppColors.error,
-    onError: Colors.white,
-    errorContainer: AppColors.errorSurface,
-    onErrorContainer: Color(0xFF7F1D1D),
+        // Error
+        error: AppColors.error,
+        onError: Colors.white,
+        errorContainer: AppColors.errorSurface,
+        onErrorContainer: AppColors.brightness == Brightness.dark
+            ? const Color(0xFFFFC2C2)
+            : const Color(0xFF7F1D1D),
 
-    // Surfaces
-    surface: Colors.white,
-    onSurface: AppColors.onSurface,
-    surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: Colors.white,
-    surfaceContainer: AppColors.surfaceVariant,
-    surfaceContainerHigh: AppColors.surface,
-    surfaceContainerHighest: AppColors.border,
-    onSurfaceVariant: AppColors.onSurfaceMuted,
+        // Surfaces
+        surface: AppColors.card,
+        onSurface: AppColors.onSurface,
+        surfaceContainerLowest: AppColors.card,
+        surfaceContainerLow: AppColors.surfaceVariant,
+        surfaceContainer: AppColors.surfaceVariant,
+        surfaceContainerHigh: AppColors.surface,
+        surfaceContainerHighest: AppColors.border,
+        onSurfaceVariant: AppColors.onSurfaceMuted,
 
-    // Outlines
-    outline: AppColors.border,
-    outlineVariant: AppColors.borderSubtle,
+        // Outlines
+        outline: AppColors.border,
+        outlineVariant: AppColors.borderSubtle,
 
-    // Misc
-    shadow: Color(0xFF000000),
-    scrim: Color(0xFF000000),
-    inverseSurface: AppColors.onSurface,
-    onInverseSurface: AppColors.surface,
-    inversePrimary: AppColors.primaryLight,
-  );
+        // Misc
+        shadow: const Color(0xFF000000),
+        scrim: const Color(0xFF000000),
+        inverseSurface: AppColors.onSurface,
+        onInverseSurface: AppColors.surface,
+        inversePrimary: AppColors.primaryLight,
+      );
 
   // ──────────────────────────────────────────────────────────────────
   // Theme builder
   // ──────────────────────────────────────────────────────────────────
-  static ThemeData _buildLight() {
+  static ThemeData _buildTheme() {
     final textTheme = AppTypography.textTheme.apply(
       bodyColor: AppColors.onSurface,
       displayColor: AppColors.onSurface,
@@ -77,7 +97,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: _colorScheme,
+      colorScheme: _buildColorScheme(),
       textTheme: textTheme,
       scaffoldBackgroundColor: AppColors.surface,
       canvasColor: AppColors.surface,
@@ -143,7 +163,7 @@ class AppTheme {
       // ─── Inputs ─────────────────────────────────────────────────
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.card,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -179,7 +199,7 @@ class AppTheme {
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           color: AppColors.onPrimary,
         ),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xs,
@@ -190,7 +210,7 @@ class AppTheme {
       ),
 
       // ─── Divider ────────────────────────────────────────────────
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.borderSubtle,
         thickness: 1,
         space: 1,
@@ -198,9 +218,13 @@ class AppTheme {
 
       // ─── Snack bar ──────────────────────────────────────────────
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.onSurface,
+        backgroundColor: AppColors.brightness == Brightness.dark
+            ? AppColors.surfaceVariant
+            : AppColors.onSurface,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: Colors.white,
+          color: AppColors.brightness == Brightness.dark
+              ? AppColors.onSurface
+              : Colors.white,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -225,7 +249,7 @@ class AppTheme {
 
       // ─── Navigation ─────────────────────────────────────────────
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primaryLight.withValues(alpha: 0.18),
         elevation: 2,
@@ -244,12 +268,12 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primary);
           }
-          return const IconThemeData(color: AppColors.onSurfaceMuted);
+          return IconThemeData(color: AppColors.onSurfaceMuted);
         }),
       ),
 
       // ─── Progress ───────────────────────────────────────────────
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.primary,
         linearTrackColor: AppColors.borderSubtle,
         circularTrackColor: AppColors.borderSubtle,
@@ -279,7 +303,7 @@ class AppTheme {
           return Colors.transparent;
         }),
         checkColor: const WidgetStatePropertyAll(Colors.white),
-        side: const BorderSide(color: AppColors.border, width: 1.4),
+        side: BorderSide(color: AppColors.border, width: 1.4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
         ),

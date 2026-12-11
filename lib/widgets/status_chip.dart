@@ -64,7 +64,7 @@ class StatusChip extends StatelessWidget {
   }
 
   _ChipPalette _paletteFor(StatusType type) => switch (type) {
-        StatusType.neutral => const _ChipPalette(
+        StatusType.neutral => _ChipPalette(
             background: AppColors.disabledSurface,
             foreground: AppColors.onSurfaceMuted,
           ),
@@ -72,21 +72,29 @@ class StatusChip extends StatelessWidget {
             background: AppColors.primary,
             foreground: Colors.white,
           ),
-        StatusType.success => const _ChipPalette(
+        StatusType.success => _ChipPalette(
             background: AppColors.successSurface,
-            foreground: Color(0xFF14532D),
+            foreground: AppColors.brightness == Brightness.dark
+                ? const Color(0xFFC1F3CE)
+                : const Color(0xFF14532D),
           ),
-        StatusType.warning => const _ChipPalette(
+        StatusType.warning => _ChipPalette(
             background: AppColors.warningSurface,
-            foreground: Color(0xFF78350F),
+            foreground: AppColors.brightness == Brightness.dark
+                ? const Color(0xFFFFE3A0)
+                : const Color(0xFF78350F),
           ),
-        StatusType.error => const _ChipPalette(
+        StatusType.error => _ChipPalette(
             background: AppColors.errorSurface,
-            foreground: Color(0xFF7F1D1D),
+            foreground: AppColors.brightness == Brightness.dark
+                ? const Color(0xFFFFC2C2)
+                : const Color(0xFF7F1D1D),
           ),
-        StatusType.info => const _ChipPalette(
+        StatusType.info => _ChipPalette(
             background: AppColors.infoSurface,
-            foreground: Color(0xFF075985),
+            foreground: AppColors.brightness == Brightness.dark
+                ? const Color(0xFFBDEBFF)
+                : const Color(0xFF075985),
           ),
       };
 }
