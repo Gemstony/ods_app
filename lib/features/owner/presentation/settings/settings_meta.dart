@@ -31,7 +31,7 @@ class SettingMeta {
 }
 
 enum SettingInputType {
-  number,   // decimal
+  number, // decimal
   integer,
   bool,
   text,
@@ -109,16 +109,27 @@ const Map<String, SettingMeta> settingsMeta = {
     label: 'Payout day',
     type: SettingInputType.dropdown,
     options: [
-      'monday', 'tuesday', 'wednesday', 'thursday',
-      'friday', 'saturday', 'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+      'sunday',
     ],
   ),
   'finance.expense_categories': SettingMeta(
     label: 'Expense categories',
     type: SettingInputType.chipList,
     options: [
-      'fuel', 'salary', 'rent', 'utilities',
-      'supplies', 'maintenance', 'transport_provider', 'other',
+      'fuel',
+      'salary',
+      'rent',
+      'utilities',
+      'supplies',
+      'maintenance',
+      'transport_provider',
+      'other',
     ],
   ),
 
@@ -195,10 +206,15 @@ const Map<String, SettingMeta> settingsMeta = {
     type: SettingInputType.text,
     hint: 'Clients older than this must upgrade (e.g. 0.1.0)',
   ),
+  'app.play_store_url': SettingMeta(
+    label: 'Play Store update link',
+    type: SettingInputType.text,
+    hint: 'Google Play URL opened by the required-update screen',
+  ),
   'app.maintenance_mode': SettingMeta(
     label: 'Maintenance mode',
     type: SettingInputType.bool,
-    hint: 'Clients see a maintenance screen',
+    hint: 'Only the owner can sign in while maintenance is enabled',
   ),
   'app.app_name': SettingMeta(
     label: 'App name',
@@ -219,9 +235,8 @@ String categoryLabel(String category) => switch (category) {
       _ => category[0].toUpperCase() + category.substring(1),
     };
 
-/// Icon for a category key.
-int _iconCodeFor(String category) => 0; // reserved — icons defined in UI
-
 /// Human-readable label for an option value.
-String optionLabel(String value) =>
-    value.split('_').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
+String optionLabel(String value) => value
+    .split('_')
+    .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+    .join(' ');

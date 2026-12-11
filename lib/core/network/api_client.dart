@@ -25,6 +25,7 @@ class ApiClient {
       headers: const {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
+        'X-App-Version': AppConfig.appVersion,
       },
       validateStatus: (status) => status != null && status < 400,
     ),
@@ -38,6 +39,7 @@ class ApiClient {
   void initialize({
     required TokenService tokenService,
     void Function()? onSessionExpired,
+    void Function()? onAppAccessBlocked,
   }) {
     // Clear first so hot reload doesn't stack interceptors.
     dio.interceptors.clear();
@@ -60,6 +62,7 @@ class ApiClient {
         tokenService: tokenService,
         dio: dio,
         onSessionExpired: onSessionExpired,
+        onAppAccessBlocked: onAppAccessBlocked,
       ),
       AuthHeaderInterceptor(tokenService),
     ]);

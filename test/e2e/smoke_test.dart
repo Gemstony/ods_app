@@ -14,6 +14,7 @@ import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:ods_app/features/distributor/presentation/screens/distributor_dashboard_screen.dart';
 import 'package:ods_app/features/owner/presentation/screens/owner_dashboard_screen.dart';
+import 'package:ods_app/shared/providers/app_availability_provider.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/branch_providers.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -225,6 +226,14 @@ Future<void> _bootToLogin(WidgetTester tester) async {
     OdsApp(
       overrides: [
         secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
+        appAvailabilitySettingsProvider.overrideWith(
+          (ref) async => const AppAvailabilitySettings(
+            minimumVersion: '0.1.0',
+            playStoreUrl:
+                'https://play.google.com/store/apps/details?id=com.ods.ods_app',
+            maintenanceMode: false,
+          ),
+        ),
       ],
     ),
   );
@@ -418,8 +427,7 @@ void main() {
       expect(find.byType(DistributorDashboardScreen), findsOneWidget);
 
       final deliveryRepo = container.read(deliveryRepositoryProvider);
-      final result =
-          await _doAsync(tester, () => deliveryRepo.listMine());
+      final result = await _doAsync(tester, () => deliveryRepo.listMine());
 
       expect(
         mock.captured,

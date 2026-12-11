@@ -12,6 +12,7 @@ class ApiEndpoints {
 
   // ─── Diagnostics ─────────────────────────────────────────────────
   static const String health = '/health';
+  static const String publicSettings = '/settings/public';
 
   // ─── Auth ────────────────────────────────────────────────────────
   static const String login = '/auth/login';

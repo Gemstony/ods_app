@@ -66,13 +66,16 @@ class RefreshInterceptor extends Interceptor {
     required TokenService tokenService,
     required Dio dio,
     void Function()? onSessionExpired,
+    void Function()? onAppAccessBlocked,
   })  : _tokenService = tokenService,
         _dio = dio,
-        _onSessionExpired = onSessionExpired;
+        _onSessionExpired = onSessionExpired,
+        _onAppAccessBlocked = onAppAccessBlocked;
 
   final TokenService _tokenService;
   final Dio _dio;
   final void Function()? _onSessionExpired;
+  final void Function()? _onAppAccessBlocked;
 
   /// Single-flight lock. Non-null while a refresh is in progress.
   Future<bool>? _refreshInFlight;
@@ -83,6 +86,11 @@ class RefreshInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
+    final statusCode = err.response?.statusCode;
+
+    if (statusCode == 426 || statusCode == 503) {
+      _onAppAccessBlocked?.call();
+    }
 
     // ─── Skip: refresh endpoint itself ────────────────────────
     // If /auth/refresh returns an error, the session is truly dead.
@@ -118,7 +126,6 @@ class RefreshInterceptor extends Interceptor {
     //
     // Accept either signal. This makes the interceptor robust against
     // interceptor-ordering changes without relying on a specific order.
-    final statusCode = err.response?.statusCode;
     final cause = err.error;
     final isMappedAuthError =
         cause is AppException && cause.type == AppExceptionType.auth;

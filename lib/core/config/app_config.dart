@@ -13,7 +13,7 @@ class AppConfig {
 
   static const String appName = 'ODS';
   static const String appTagline = 'Zero Distance Services';
-  static const String appVersion = '0.1.0';
+  static const String appVersion = '0.1.0'; // Keep in sync with pubspec.yaml.
 
   static bool _initialized = false;
 

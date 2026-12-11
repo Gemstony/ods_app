@@ -7,6 +7,8 @@ import 'core/routing/app_router.dart';
 import 'core/routing/role_guard.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'features/shared/presentation/widgets/app_availability_gate.dart';
+import 'shared/providers/app_availability_provider.dart';
 import 'shared/providers/auth_provider.dart';
 import 'shared/providers/theme_provider.dart';
 
@@ -57,6 +59,9 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
       onSessionExpired: () async {
         await container.read(sessionProvider.notifier).handleSessionExpired();
       },
+      onAppAccessBlocked: () {
+        container.invalidate(appAvailabilitySettingsProvider);
+      },
     );
 
     _refreshNotifier = _SessionRefreshNotifier(container);
@@ -73,6 +78,13 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
   @override
   void didChangePlatformBrightness() {
     if (mounted) setState(() {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(appAvailabilitySettingsProvider);
+    }
   }
 
   @override
@@ -95,6 +107,9 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
       darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: _router,
+      builder: (context, child) => AppAvailabilityGate(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

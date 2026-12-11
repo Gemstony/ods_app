@@ -25,6 +25,7 @@ void main() {
         'notifications.push_enabled',
         'notifications.email_enabled',
         'app.min_supported_version',
+        'app.play_store_url',
         'app.maintenance_mode',
         'app.app_name',
       ];

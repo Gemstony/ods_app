@@ -11,17 +11,21 @@ import 'package:ods_app/data/repositories/auth_repository.dart';
 import 'package:ods_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:ods_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:ods_app/features/owner/presentation/screens/owner_dashboard_screen.dart';
+import 'package:ods_app/shared/providers/app_availability_provider.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
-import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/data/models/dashboard_kpis.dart';
 import 'package:ods_app/data/repositories/dashboard_repository.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
-import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/repositories/user_repository.dart';
 import 'package:ods_app/data/models/finance_summary.dart';
 import 'package:ods_app/data/repositories/finance_repository.dart';
 import 'package:ods_app/data/models/manager_dashboard_kpis.dart';
 
+const _testAppAvailability = AppAvailabilitySettings(
+  minimumVersion: '0.1.0',
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=com.ods.ods_app',
+  maintenanceMode: false,
+);
 
 // ─────────────────────────────────────────────────────────────────────
 // Helpers
@@ -46,6 +50,8 @@ Future<void> _pumpApp(WidgetTester tester) async {
       child: OdsApp(
         overrides: [
           secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
+          appAvailabilitySettingsProvider
+              .overrideWith((ref) async => _testAppAvailability),
         ],
       ),
     ),
@@ -134,13 +140,15 @@ Future<void> _bootToSignedInOwner(WidgetTester tester) async {
   await tester.pumpWidget(
     // Same KeyedSubtree pattern as _pumpApp — guarantees a fresh tree
     // and a fresh ProviderScope, so the override count change from
-    // 1 (signed-out tests) to 5 (this helper) doesn't trip Riverpod's
+    // 2 (signed-out tests) to 6 (this helper) doesn't trip Riverpod's
     // "can't change number of overrides" assertion.
     KeyedSubtree(
       key: UniqueKey(),
       child: OdsApp(
         overrides: [
           secureStorageProvider.overrideWithValue(storage),
+          appAvailabilitySettingsProvider
+              .overrideWith((ref) async => _testAppAvailability),
           authRepositoryProvider.overrideWithValue(_SignedInAuthRepository()),
           dashboardRepositoryProvider
               .overrideWithValue(_FakeDashboardRepository()),
