@@ -222,10 +222,12 @@ Map<String, dynamic> _deliveryJson() => {
 // ─────────────────────────────────────────────────────────────────────
 
 Future<void> _bootToLogin(WidgetTester tester) async {
+  final storage = InMemorySecureStorage();
+  await storage.write('ods_language', 'en');
   await tester.pumpWidget(
     OdsApp(
       overrides: [
-        secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
+        secureStorageProvider.overrideWithValue(storage),
         appAvailabilitySettingsProvider.overrideWith(
           (ref) async => const AppAvailabilitySettings(
             minimumVersion: '0.1.0',

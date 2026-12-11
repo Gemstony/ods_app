@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,8 +61,8 @@ class _ManagerStaffTabState extends ConsumerState<ManagerStaffTab> {
             children: [
               AppTextField(
                 controller: _searchController,
-                label: 'Search',
-                hint: 'Name, email, or phone',
+                label: context.l10n.search,
+                hint: context.l10n.nameEmailOrPhone,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
@@ -86,9 +87,9 @@ class _ManagerStaffTabState extends ConsumerState<ManagerStaffTab> {
         // Staff list
         Expanded(
           child: staffAsync.when(
-            loading: () => const LoadingView(message: 'Loading staff…'),
+            loading: () => LoadingView(message: context.l10n.loadingStaff),
             error: (_, __) => ErrorView(
-              message: 'Could not load staff.',
+              message: context.l10n.couldNotLoadStaff,
               onRetry: () => ref.invalidate(managerStaffProvider),
             ),
             data: (staff) {
@@ -97,16 +98,16 @@ class _ManagerStaffTabState extends ConsumerState<ManagerStaffTab> {
                     filter.role != null ||
                     filter.status != null;
                 return EmptyView(
-                  title: 'No staff found',
+                  title: context.l10n.noStaffFound,
                   subtitle: hasFilters
-                      ? 'Try clearing the filters.'
-                      : 'Add your first Rider to get started.',
+                      ? context.l10n.tryClearingTheFilters
+                      : context.l10n.addYourFirstRiderToGetStarted,
                   icon: Icons.badge_outlined,
                   action: hasFilters
                       ? SizedBox(
                           width: 200,
                           child: AppButton(
-                            label: 'Clear filters',
+                            label: context.l10n.clearFilters,
                             onPressed: () {
                               _searchController.clear();
                               ref
@@ -119,7 +120,7 @@ class _ManagerStaffTabState extends ConsumerState<ManagerStaffTab> {
                       : SizedBox(
                           width: 200,
                           child: AppButton(
-                            label: 'Add first staff',
+                            label: context.l10n.addFirstStaff,
                             onPressed: () => _openForm(context),
                             icon: Icons.add,
                           ),
@@ -187,19 +188,19 @@ class _FilterChips extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _chip('All', currentRole == null && currentStatus == null, () {
+          _chip(context.l10n.all, currentRole == null && currentStatus == null, () {
             onRoleChanged(null);
             onStatusChanged(null);
           }),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-            'Riders',
+            context.l10n.riders,
             currentRole == 'rider',
             () => onRoleChanged(currentRole == 'rider' ? null : 'rider'),
           ),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-            'Suspended',
+            context.l10n.suspended,
             currentStatus == 'suspended',
             () => onStatusChanged(
                 currentStatus == 'suspended' ? null : 'suspended'),
@@ -304,8 +305,8 @@ class _StaffCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (user.role == 'receiver' && user.dispatcherEnabled)
-                    const StatusChip(
-                      label: 'Dispatcher',
+                    StatusChip(
+                      label: context.l10n.dispatcherRole,
                       type: StatusType.info,
                       isCompact: true,
                     ),
@@ -333,9 +334,9 @@ class _StaffCard extends StatelessWidget {
       };
 
   static String _statusLabel(String status) => switch (status) {
-        'active' => 'Active',
-        'suspended' => 'Suspended',
-        'deactivated' => 'Deactivated',
+        'active' => messages.active,
+        'suspended' => messages.suspended,
+        'deactivated' => messages.deactivated,
         _ => status,
       };
 }
@@ -347,8 +348,8 @@ class _RoleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, type) = switch (role) {
-      'rider' => ('Rider', StatusType.success),
-      'receiver' => ('Receiver', StatusType.warning),
+      'rider' => (context.l10n.rider, StatusType.success),
+      'receiver' => (context.l10n.receiver, StatusType.warning),
       _ => (role, StatusType.neutral),
     };
     return StatusChip(label: label, type: type, isCompact: true);

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// Categories of compensation the ODS ledger tracks.
@@ -36,12 +37,12 @@ enum EarningType {
   bool get isAdjustment => this == adjustment;
 
   String get displayLabel => switch (this) {
-        EarningType.rider_baseline => 'Rider baseline',
-        EarningType.rider_bonus => 'Rider bonus',
-        EarningType.dispatcher_flat => 'Dispatcher (per package)',
-        EarningType.dispatcher_shift => 'Dispatcher (shift)',
-        EarningType.dispatcher_percent => 'Dispatcher (%)',
-        EarningType.adjustment => 'Adjustment',
+        EarningType.rider_baseline => messages.riderBaseline,
+        EarningType.rider_bonus => messages.riderBonus,
+        EarningType.dispatcher_flat => messages.dispatcherPerPackage,
+        EarningType.dispatcher_shift => messages.dispatcherShift,
+        EarningType.dispatcher_percent => messages.dispatcher,
+        EarningType.adjustment => messages.adjustment,
       };
 }
 
@@ -60,11 +61,11 @@ enum EarningStatus {
   }
 
   String get displayLabel => switch (this) {
-        EarningStatus.pending => 'Pending',
-        EarningStatus.approved => 'Approved',
-        EarningStatus.paid => 'Paid',
-        EarningStatus.cancelled => 'Cancelled',
-        EarningStatus.unknown => 'Unknown',
+        EarningStatus.pending => messages.pending,
+        EarningStatus.approved => messages.approved,
+        EarningStatus.paid => messages.paid,
+        EarningStatus.cancelled => messages.cancelled,
+        EarningStatus.unknown => messages.unknown,
       };
 }
 

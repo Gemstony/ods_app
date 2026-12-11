@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -30,7 +31,7 @@ class NewSendDeliveryWizard extends StatefulWidget {
 }
 
 class _NewSendDeliveryWizardState extends State<NewSendDeliveryWizard> {
-  static const _labels = ['Order', 'Pickup source', 'Pickup', 'Recipient', 'Review'];
+  static List<String> get _labels => [messages.order, messages.pickupSource, messages.pickup, messages.recipient, messages.review];
 
   int _step = 0;
 
@@ -116,7 +117,7 @@ class _NewSendDeliveryWizardState extends State<NewSendDeliveryWizard> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('New Send · ${_labels[_step]}'),
+          title: Text(context.l10n.newSend(_labels[_step])),
           leading: IconButton(
             icon: Icon(_step == 0 ? Icons.close : Icons.arrow_back),
             onPressed: _onBack,
@@ -158,10 +159,9 @@ class _NewSendDeliveryWizardState extends State<NewSendDeliveryWizard> {
       2 => _useBranch
           ? ReceiveBranchStep(onSelected: _onBranchSelected, onBack: _onBack)
           : WizardLocationStep(
-          title: 'Where are you dispatching from?',
+          title: context.l10n.whereAreYouDispatchingFrom,
           subtitle:
-              'Enter your current location — this is where the rider '
-              'will collect the products.',
+              context.l10n.enterYourCurrentLocationThisIsWhereTheRider,
           onSubmitted: _onPickupSubmitted,
           onBack: _onBack,
         ),
@@ -195,19 +195,19 @@ class _PickupSourceStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    const Expanded(child: Center(child: Padding(
+    Expanded(child: Center(child: Padding(
       padding: EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('Where is the package?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(context.l10n.whereIsThePackage, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         SizedBox(height: 8),
-        Text('Choose the pickup point. A rider will collect the package from there.'),
+        Text(context.l10n.chooseThePickupPointARiderWillCollectThe),
       ]),
     ))),
     Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      OutlinedButton.icon(onPressed: onLocation, icon: const Icon(Icons.my_location), label: const Text('My location')),
+      OutlinedButton.icon(onPressed: onLocation, icon: const Icon(Icons.my_location), label: Text(context.l10n.myLocation)),
       const SizedBox(height: 8),
-      ElevatedButton.icon(onPressed: onBranch, icon: const Icon(Icons.store), label: const Text('ODS branch')),
-      TextButton(onPressed: onBack, child: const Text('Back')),
+      ElevatedButton.icon(onPressed: onBranch, icon: const Icon(Icons.store), label: Text(context.l10n.odsBranch)),
+      TextButton(onPressed: onBack, child: Text(context.l10n.back)),
     ])),
   ]);
 }
@@ -242,7 +242,7 @@ class _WizardProgress extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Step ${step + 1} of $total',
+                context.l10n.stepOf(step + 1, total),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                   fontWeight: FontWeight.w600,

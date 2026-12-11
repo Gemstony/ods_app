@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +29,9 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
     final async = ref.watch(receiverPackagesProvider);
 
     return async.when(
-      loading: () => const LoadingView(message: 'Loading packages…'),
+      loading: () => LoadingView(message: context.l10n.loadingPackages),
       error: (_, __) => ErrorView(
-        message: 'Could not load packages.',
+        message: context.l10n.couldNotLoadPackages,
         onRetry: () => ref.invalidate(receiverPackagesProvider),
       ),
       data: (_) => _buildContent(context),
@@ -124,12 +125,12 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
 
     if (!verify!.canRelease) {
       await _showCannotRelease(
-        verify!.reason ?? 'Package cannot be released.',
+        verify!.reason ?? messages.packageCannotBeReleased,
       );
       return;
     }
 
-    final riderName = verify!.rider?.name ?? 'the assigned rider';
+    final riderName = verify!.rider?.name ?? messages.theAssignedRider;
     final confirmed = await _showConfirm(riderName);
     if (confirmed != true || !mounted) return;
 
@@ -157,7 +158,7 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
 
   void _handleReleaseSuccess() {
     ref.invalidate(receiverPackagesProvider);
-    _showSnackbar('Package released.');
+    _showSnackbar(context.l10n.packageReleased);
   }
 
   bool _handleIfVerificationRequired({
@@ -196,16 +197,16 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Release package?'),
-        content: Text('Release this package to $riderName?'),
+        title: Text(context.l10n.releasePackage),
+        content: Text(context.l10n.releaseThisPackageTo(riderName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Release'),
+            child: Text(context.l10n.release),
           ),
         ],
       ),
@@ -216,12 +217,12 @@ class _ReceiverPackagesTabState extends ConsumerState<ReceiverPackagesTab> {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cannot release'),
+        title: Text(context.l10n.cannotRelease),
         content: Text(reason),
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('OK'),
+            child: Text(context.l10n.ok),
           ),
         ],
       ),
@@ -260,15 +261,15 @@ class _FilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _chip('All', null),
+            _chip(context.l10n.all, null),
             const SizedBox(width: 6),
-            _chip('Paid', DeliveryStatus.paid),
+            _chip(context.l10n.paid, DeliveryStatus.paid),
             const SizedBox(width: 6),
-            _chip('Batched', DeliveryStatus.batched),
+            _chip(context.l10n.batched, DeliveryStatus.batched),
             const SizedBox(width: 6),
-            _chip('Assigned', DeliveryStatus.assigned),
+            _chip(context.l10n.assigned, DeliveryStatus.assigned),
             const SizedBox(width: 6),
-            _chip('Accepted', DeliveryStatus.accepted),
+            _chip(context.l10n.accepted, DeliveryStatus.accepted),
           ],
         ),
       ),
@@ -391,9 +392,9 @@ class _ReceiverPackageCard extends StatelessWidget {
   }
 
   static String? _helperTextFor(DeliveryStatus status) => switch (status) {
-        DeliveryStatus.paid => 'Awaiting rider assignment.',
-        DeliveryStatus.batched => 'Batched — awaiting rider assignment.',
-        DeliveryStatus.assigned => 'Rider notified, awaiting acceptance.',
+        DeliveryStatus.paid => messages.awaitingRiderAssignment,
+        DeliveryStatus.batched => messages.batchedAwaitingRiderAssignment,
+        DeliveryStatus.assigned => messages.riderNotifiedAwaitingAcceptance,
         _ => null,
       };
 
@@ -456,7 +457,7 @@ class _ReleaseButton extends StatelessWidget {
               )
             : const Icon(Icons.outbox_rounded, size: 18),
         label: Text(
-          isBusy ? 'Please wait…' : 'Release to rider',
+          isBusy ? context.l10n.pleaseWait : context.l10n.releaseToRider,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         style: ElevatedButton.styleFrom(
@@ -495,13 +496,13 @@ class _NoPackagesState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No packages at your branch',
+          context.l10n.noPackagesAtYourBranch,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Packages will appear here when they arrive at your branch.',
+          context.l10n.packagesWillAppearHereWhenTheyArriveAtYour,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
@@ -531,7 +532,7 @@ class _FilterEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No packages match your filter',
+          context.l10n.noPackagesMatchYourFilter,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
@@ -539,7 +540,7 @@ class _FilterEmptyState extends StatelessWidget {
         TextButton.icon(
           onPressed: onClear,
           icon: const Icon(Icons.clear_rounded, size: 18),
-          label: const Text('Clear filter'),
+          label: Text(context.l10n.clearFilter),
         ),
       ],
     );

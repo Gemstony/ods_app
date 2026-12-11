@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,9 +24,9 @@ class DistributorHomeTab extends ConsumerWidget {
     final kpisAsync = ref.watch(distributorDashboardProvider);
 
     return kpisAsync.when(
-      loading: () => const LoadingView(message: 'Loading your dashboard…'),
+      loading: () => LoadingView(message: context.l10n.loadingYourDashboard),
       error: (_, __) => ErrorView(
-        message: 'Could not load your dashboard.',
+        message: context.l10n.couldNotLoadYourDashboard,
         onRetry: () => ref.invalidate(distributorDashboardProvider),
       ),
       data: (kpis) => RefreshIndicator(
@@ -53,7 +54,7 @@ class _Content extends ConsumerWidget {
       children: [
         // ─── Greeting ───────────────────────────────────────
         Text(
-          'Your deliveries',
+          context.l10n.yourDeliveries,
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.onSurface,
@@ -75,7 +76,7 @@ class _Content extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.local_shipping_rounded,
-                label: 'Active',
+                label: context.l10n.active,
                 value: '${kpis.deliveries.activeCount}',
               ),
             ),
@@ -83,7 +84,7 @@ class _Content extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.schedule_rounded,
-                label: 'Awaiting payment',
+                label: context.l10n.awaitingPayment,
                 value: '${kpis.deliveries.awaitingPaymentCount}',
                 isHighlighted: kpis.deliveries.awaitingPaymentCount > 0,
               ),
@@ -96,7 +97,7 @@ class _Content extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.check_circle_rounded,
-                label: 'Delivered this month',
+                label: context.l10n.deliveredThisMonth,
                 value: '${kpis.deliveries.deliveredThisMonth}',
               ),
             ),
@@ -104,7 +105,7 @@ class _Content extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.inventory_2_rounded,
-                label: 'Total this month',
+                label: context.l10n.totalThisMonth,
                 value: '${kpis.deliveries.totalThisMonth}',
               ),
             ),
@@ -114,8 +115,8 @@ class _Content extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
 
         // ─── Spend ──────────────────────────────────────────
-        const _SectionHeader(
-          title: 'Spent this month',
+        _SectionHeader(
+          title: context.l10n.spentThisMonth,
           icon: Icons.payments_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -162,8 +163,8 @@ class _Content extends ConsumerWidget {
         // ─── Recent activity ────────────────────────────────
         if (kpis.recentDeliveries.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          const _SectionHeader(
-            title: 'Recent activity',
+          _SectionHeader(
+            title: context.l10n.recentActivity,
             icon: Icons.history_rounded,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -235,7 +236,7 @@ class _AvailableRewardBanner extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'You have a reward available! Use it on your next delivery.',
+              context.l10n.youHaveARewardAvailableUseItOnYour,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.onSurface,
@@ -347,37 +348,14 @@ class _SectionHeader extends StatelessWidget {
 
 String _formatTsh(double amount) {
   if (amount >= 1000000) {
-    return 'TZS ${(amount / 1000000).toStringAsFixed(1)}M';
+    return messages.tzsM((amount / 1000000).toStringAsFixed(1));
   }
   if (amount >= 10000) {
-    return 'TZS ${(amount / 1000).toStringAsFixed(1)}k';
+    return messages.tzsK((amount / 1000).toStringAsFixed(1));
   }
-  return 'TZS ${amount.toStringAsFixed(0)}';
+  return messages.tzs(amount.toStringAsFixed(0));
 }
 
 String _formatDate(DateTime dt) {
-  const weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
+  return messages.formatLongDate(dt);
 }

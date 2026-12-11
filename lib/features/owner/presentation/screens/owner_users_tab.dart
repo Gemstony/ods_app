@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,8 +60,8 @@ class _OwnerUsersTabState extends ConsumerState<OwnerUsersTab> {
             children: [
               AppTextField(
                 controller: _searchController,
-                label: 'Search',
-                hint: 'Name, email, or phone',
+                label: context.l10n.search,
+                hint: context.l10n.nameEmailOrPhone,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
@@ -85,20 +86,20 @@ class _OwnerUsersTabState extends ConsumerState<OwnerUsersTab> {
         // ─── Users list ────────────────────────────────────
         Expanded(
           child: usersAsync.when(
-            loading: () => const LoadingView(message: 'Loading users…'),
+            loading: () => LoadingView(message: context.l10n.loadingUsers),
             error: (_, __) => ErrorView(
-              message: 'Could not load users.',
+              message: context.l10n.couldNotLoadUsers,
               onRetry: () => ref.invalidate(ownerUsersProvider),
             ),
             data: (users) {
               if (users.isEmpty) {
                 return EmptyView(
-                  title: 'No users found',
+                  title: context.l10n.noUsersFound,
                   subtitle: filter.search != null ||
                           filter.role != null ||
                           filter.status != null
-                      ? 'Try clearing the filters.'
-                      : 'Add your first team member to get started.',
+                      ? context.l10n.tryClearingTheFilters
+                      : context.l10n.addYourFirstTeamMemberToGetStarted,
                   icon: Icons.people_outline,
                   action: filter.search != null ||
                           filter.role != null ||
@@ -106,7 +107,7 @@ class _OwnerUsersTabState extends ConsumerState<OwnerUsersTab> {
                       ? SizedBox(
                           width: 200,
                           child: AppButton(
-                            label: 'Clear filters',
+                            label: context.l10n.clearFilters,
                             onPressed: () {
                               _searchController.clear();
                               ref
@@ -119,7 +120,7 @@ class _OwnerUsersTabState extends ConsumerState<OwnerUsersTab> {
                       : SizedBox(
                           width: 200,
                           child: AppButton(
-                            label: 'Add first user',
+                            label: context.l10n.addFirstUser,
                             onPressed: () => _openForm(context),
                             icon: Icons.add,
                           ),
@@ -187,10 +188,10 @@ class _FilterChips extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _chip('All', null, currentRole == null, () => onRoleChanged(null)),
+          _chip(context.l10n.all, null, currentRole == null, () => onRoleChanged(null)),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-              'Pending',
+              context.l10n.pending,
               null,
               currentStatus == 'pending',
               () => onStatusChanged(
@@ -198,7 +199,7 @@ class _FilterChips extends StatelessWidget {
                   )),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-              'Managers',
+              context.l10n.managers,
               'manager',
               currentRole == 'manager',
               () => onRoleChanged(
@@ -206,18 +207,18 @@ class _FilterChips extends StatelessWidget {
                   )),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-              'Distributors',
+              context.l10n.distributors,
               'distributor',
               currentRole == 'distributor',
               () => onRoleChanged(
                     currentRole == 'distributor' ? null : 'distributor',
                   )),
           const SizedBox(width: AppSpacing.xs),
-          _chip('Riders', 'rider', currentRole == 'rider',
+          _chip(context.l10n.riders, 'rider', currentRole == 'rider',
               () => onRoleChanged(currentRole == 'rider' ? null : 'rider')),
           const SizedBox(width: AppSpacing.xs),
           _chip(
-              'Receivers',
+              context.l10n.receivers,
               'receiver',
               currentRole == 'receiver',
               () => onRoleChanged(
@@ -370,10 +371,10 @@ class _UserCard extends StatelessWidget {
       };
 
   static String _statusLabel(String status) => switch (status) {
-        'active' => 'Active',
-        'pending' => 'Pending approval',
-        'suspended' => 'Suspended',
-        'deactivated' => 'Deactivated',
+        'active' => messages.active,
+        'pending' => messages.pendingApproval,
+        'suspended' => messages.suspended,
+        'deactivated' => messages.deactivated,
         _ => status,
       };
 }
@@ -389,11 +390,11 @@ class _RoleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, type) = switch (role) {
-      'owner' => ('Owner', StatusType.primary),
-      'manager' => ('Manager', StatusType.info),
-      'distributor' => ('Distributor', StatusType.neutral),
-      'rider' => ('Rider', StatusType.success),
-      'receiver' => ('Receiver', StatusType.warning),
+      'owner' => (context.l10n.owner, StatusType.primary),
+      'manager' => (context.l10n.manager, StatusType.info),
+      'distributor' => (context.l10n.distributor, StatusType.neutral),
+      'rider' => (context.l10n.rider, StatusType.success),
+      'receiver' => (context.l10n.receiver, StatusType.warning),
       _ => (role, StatusType.neutral),
     };
 

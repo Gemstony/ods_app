@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/core/errors/failure.dart';
@@ -26,11 +27,11 @@ class OwnerHomeTab extends ConsumerWidget {
     final kpisAsync = ref.watch(ownerDashboardProvider);
 
     return kpisAsync.when(
-      loading: () => const LoadingView(message: 'Loading dashboard…'),
+      loading: () => LoadingView(message: context.l10n.loadingDashboard),
       error: (error, _) => ErrorView(
         message: error is Failure
             ? error.message
-            : 'Could not load dashboard. Please try again.',
+            : context.l10n.couldNotLoadDashboardPleaseTryAgain,
         onRetry: () => ref.invalidate(ownerDashboardProvider),
       ),
       data: (kpis) => RefreshIndicator(
@@ -63,7 +64,7 @@ class _DashboardContent extends ConsumerWidget {
       children: [
         // ─── Welcome header ─────────────────────────────────
         Text(
-          'Welcome${user?.name != null ? ', ${_firstName(user!.name)}' : ''}',
+          context.l10n.welcome(user?.name != null ? ', ${_firstName(user!.name)}' : ''),
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.onSurface,
@@ -84,7 +85,7 @@ class _DashboardContent extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.pending_actions_rounded,
-                label: 'Pending approvals',
+                label: context.l10n.pendingApprovals,
                 value: '${kpis.users.pendingApprovals}',
                 isHighlighted: kpis.users.pendingApprovals > 0,
               ),
@@ -93,7 +94,7 @@ class _DashboardContent extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.store_rounded,
-                label: 'Active branches',
+                label: context.l10n.activeBranches,
                 value: '${kpis.branches.totalActive}',
               ),
             ),
@@ -105,7 +106,7 @@ class _DashboardContent extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.local_shipping_rounded,
-                label: 'Deliveries today',
+                label: context.l10n.deliveriesToday,
                 value: '${kpis.deliveries.todayCount}',
               ),
             ),
@@ -113,7 +114,7 @@ class _DashboardContent extends ConsumerWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.payments_rounded,
-                label: 'Revenue today',
+                label: context.l10n.revenueToday,
                 value: _formatTsh(kpis.revenue.todayTsh),
               ),
             ),
@@ -124,7 +125,7 @@ class _DashboardContent extends ConsumerWidget {
 
         // ─── Financial snapshot ─────────────────────────────
         _SectionHeader(
-          title: 'Financial snapshot',
+          title: context.l10n.financialSnapshot,
           icon: Icons.account_balance_wallet_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -134,7 +135,7 @@ class _DashboardContent extends ConsumerWidget {
 
         // ─── Team ───────────────────────────────────────────
         _SectionHeader(
-          title: 'Team',
+          title: context.l10n.team,
           icon: Icons.people_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -144,7 +145,7 @@ class _DashboardContent extends ConsumerWidget {
 
         // ─── Delivery operations ────────────────────────────
         _SectionHeader(
-          title: 'Delivery operations',
+          title: context.l10n.deliveryOperations,
           icon: Icons.local_shipping_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -275,20 +276,20 @@ class _FinancialCard extends StatelessWidget {
     return _Card(
       children: [
         _CardRow(
-          label: 'Revenue today',
+          label: context.l10n.revenueToday,
           value: _formatTsh(revenue.todayTsh),
         ),
         _CardRow(
-          label: 'Revenue this week',
+          label: context.l10n.revenueThisWeek,
           value: _formatTsh(revenue.thisWeekTsh),
         ),
         _CardRow(
-          label: 'Revenue this month',
+          label: context.l10n.revenueThisMonth,
           value: _formatTsh(revenue.thisMonthTsh),
         ),
         const Divider(height: AppSpacing.lg),
         _CardRow(
-          label: 'Pending payables',
+          label: context.l10n.pendingPayables,
           value: _formatTsh(payables.totalTsh),
           isWarning: payables.totalTsh > 0,
         ),
@@ -309,13 +310,13 @@ class _TeamCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Card(
       children: [
-        _CardRow(label: 'Managers', value: '${users.managers}'),
-        _CardRow(label: 'Delivery agents', value: '${users.riders}'),
-        _CardRow(label: 'Receivers', value: '${users.receivers}'),
-        _CardRow(label: 'Distributors', value: '${users.distributors}'),
+        _CardRow(label: context.l10n.managers, value: '${users.managers}'),
+        _CardRow(label: context.l10n.deliveryAgents, value: '${users.riders}'),
+        _CardRow(label: context.l10n.receivers, value: '${users.receivers}'),
+        _CardRow(label: context.l10n.distributors, value: '${users.distributors}'),
         const Divider(height: AppSpacing.lg),
         _CardRow(
-          label: 'Total active users',
+          label: context.l10n.totalActiveUsers,
           value: '${users.totalActive}',
           isBold: true,
         ),
@@ -337,15 +338,15 @@ class _OperationsCard extends StatelessWidget {
     return _Card(
       children: [
         _CardRow(
-          label: 'Active deliveries',
+          label: context.l10n.activeDeliveries,
           value: '${deliveries.activeCount}',
         ),
         _CardRow(
-          label: 'Delivered today',
+          label: context.l10n.deliveredToday,
           value: '${deliveries.todayDelivered}',
         ),
         _CardRow(
-          label: 'This week',
+          label: context.l10n.thisWeek,
           value: '${deliveries.thisWeekCount}',
         ),
       ],
@@ -381,8 +382,7 @@ class _DisputesBanner extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              '$count open ${count == 1 ? 'dispute' : 'disputes'} '
-              'need${count == 1 ? 's' : ''} attention',
+              context.l10n.openDisputes(count),
               style: text.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.onSurface,
@@ -468,37 +468,14 @@ class _CardRow extends StatelessWidget {
 
 String _formatTsh(double amount) {
   if (amount >= 1000000) {
-    return 'TZS ${(amount / 1000000).toStringAsFixed(1)}M';
+    return messages.tzsM((amount / 1000000).toStringAsFixed(1));
   }
   if (amount >= 10000) {
-    return 'TZS ${(amount / 1000).toStringAsFixed(1)}k';
+    return messages.tzsK((amount / 1000).toStringAsFixed(1));
   }
-  return 'TZS ${amount.toStringAsFixed(0)}';
+  return messages.tzs(amount.toStringAsFixed(0));
 }
 
 String _formatDate(DateTime dt) {
-  const weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
+  return messages.formatLongDate(dt);
 }

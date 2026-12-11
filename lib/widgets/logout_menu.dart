@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,7 @@ class LogoutMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<_LogoutAction>(
-      tooltip: 'Account',
+      tooltip: context.l10n.account,
       icon: const Icon(Icons.more_vert),
       onSelected: (action) => _handleLogout(context, ref, action),
       itemBuilder: (context) => [
@@ -33,13 +34,13 @@ class LogoutMenu extends ConsumerWidget {
           // "Log out from all devices" is a long label.
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 280, maxWidth: 320),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.logout, size: 20),
                 SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    'Log out',
+                    context.l10n.logOut,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -51,13 +52,13 @@ class LogoutMenu extends ConsumerWidget {
           value: _LogoutAction.allDevices,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 280, maxWidth: 320),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.devices_other, size: 20),
                 SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    'Log out from all devices',
+                    context.l10n.logOutFromAllDevices,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -97,22 +98,20 @@ class LogoutMenu extends ConsumerWidget {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(isAllDevices ? 'Log out from all devices?' : 'Log out?'),
+        title: Text(isAllDevices ? context.l10n.logOutFromAllDevicesLabel : context.l10n.logOutLabel),
         content: Text(
           isAllDevices
-              ? 'You will be signed out on every device where you are '
-                  'currently logged in. You will need to sign in again on '
-                  'each one.'
-              : 'You will need to sign in again to continue.',
+              ? context.l10n.youWillBeSignedOutOnEveryDeviceWhere
+              : context.l10n.youWillNeedToSignInAgainToContinue,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Log out'),
+            child: Text(context.l10n.logOut),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -24,10 +25,10 @@ class BranchOfficeHoursStatus extends StatelessWidget {
     final color =
         !configured || available ? AppColors.primary : AppColors.error;
     final label = !configured
-        ? 'Hours not set'
+        ? context.l10n.hoursNotSet
         : available
-            ? 'Open now'
-            : 'Closed now';
+            ? context.l10n.openNow
+            : context.l10n.closedNow;
 
     return Container(
       padding: EdgeInsets.all(compact ? AppSpacing.xs : AppSpacing.sm),
@@ -160,7 +161,7 @@ class BranchOfficeHoursTable extends StatelessWidget {
                                     branch,
                                     day,
                                   ) ==
-                                  'Closed'
+                                  context.l10n.closed
                               ? AppColors.onSurfaceMuted
                               : AppColors.onSurface,
                           fontWeight: FontWeight.w600,

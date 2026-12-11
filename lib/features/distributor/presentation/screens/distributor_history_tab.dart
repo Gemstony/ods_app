@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,8 +62,8 @@ class _DistributorHistoryTabState
             children: [
               AppTextField(
                 controller: _searchController,
-                label: 'Search',
-                hint: 'Tracking ID',
+                label: context.l10n.search,
+                hint: context.l10n.trackingId,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
@@ -77,9 +78,9 @@ class _DistributorHistoryTabState
         const Divider(height: 1),
         Expanded(
           child: deliveriesAsync.when(
-            loading: () => const LoadingView(message: 'Loading deliveries…'),
+            loading: () => LoadingView(message: context.l10n.loadingDeliveries),
             error: (_, __) => ErrorView(
-              message: 'Could not load your deliveries.',
+              message: context.l10n.couldNotLoadYourDeliveries,
               onRetry: () => ref.invalidate(distributorHistoryProvider),
             ),
             data: (deliveries) {
@@ -89,14 +90,14 @@ class _DistributorHistoryTabState
                         filter.serviceType != null ||
                         filter.search != null;
                 return EmptyView(
-                  title: 'No deliveries',
+                  title: context.l10n.noDeliveries,
                   subtitle: hasFilters
-                      ? 'Try clearing the filters.'
-                      : 'Your delivery history will appear here.',
+                      ? context.l10n.tryClearingTheFilters
+                      : context.l10n.yourDeliveryHistoryWillAppearHere,
                   icon: Icons.receipt_long_outlined,
                   action: hasFilters
                       ? AppButton(
-                          label: 'Clear filters',
+                          label: context.l10n.clearFilters,
                           onPressed: () {
                             _searchController.clear();
                             ref
@@ -188,10 +189,10 @@ class _GroupChips extends ConsumerWidget {
   }
 
   static String _labelFor(DistributorHistoryGroup g) => switch (g) {
-        DistributorHistoryGroup.all => 'All',
-        DistributorHistoryGroup.active => 'Active',
-        DistributorHistoryGroup.delivered => 'Delivered',
-        DistributorHistoryGroup.cancelled => 'Cancelled',
+        DistributorHistoryGroup.all => messages.all,
+        DistributorHistoryGroup.active => messages.active,
+        DistributorHistoryGroup.delivered => messages.delivered,
+        DistributorHistoryGroup.cancelled => messages.cancelled,
       };
 }
 
@@ -214,22 +215,22 @@ class _ServiceTypeDropdown extends ConsumerWidget {
           vertical: AppSpacing.sm,
         ),
       ),
-      items: const [
+      items: [
         DropdownMenuItem<ServiceType?>(
           value: null,
-          child: Text('All services'),
+          child: Text(context.l10n.allServices),
         ),
         DropdownMenuItem<ServiceType?>(
           value: ServiceType.receive,
-          child: Text('Receive'),
+          child: Text(context.l10n.receive),
         ),
         DropdownMenuItem<ServiceType?>(
           value: ServiceType.send,
-          child: Text('Send'),
+          child: Text(context.l10n.send),
         ),
         DropdownMenuItem<ServiceType?>(
           value: ServiceType.regional,
-          child: Text('Regional'),
+          child: Text(context.l10n.regional),
         ),
       ],
       onChanged: (value) {

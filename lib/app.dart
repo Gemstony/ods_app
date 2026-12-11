@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
@@ -11,6 +12,8 @@ import 'features/shared/presentation/widgets/app_availability_gate.dart';
 import 'shared/providers/app_availability_provider.dart';
 import 'shared/providers/auth_provider.dart';
 import 'shared/providers/theme_provider.dart';
+import 'shared/providers/locale_provider.dart';
+import 'l10n/app_localizations.dart';
 
 class OdsApp extends StatelessWidget {
   /// Optional Riverpod overrides. Tests inject `secureStorageProvider` /
@@ -90,6 +93,8 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
+    Intl.defaultLocale = locale.languageCode;
     final lightTheme = AppTheme.light;
     final darkTheme = AppTheme.dark;
     final effectiveBrightness = switch (themeMode) {
@@ -101,6 +106,9 @@ class _OdsAppRootState extends ConsumerState<_OdsAppRoot>
     AppColors.setBrightness(effectiveBrightness);
 
     return MaterialApp.router(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: lightTheme,

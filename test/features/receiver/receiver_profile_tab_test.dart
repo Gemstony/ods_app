@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
@@ -51,6 +52,7 @@ Widget _wrap({AuthUser? user}) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   // ─── Header ─────────────────────────────────────────────
   testWidgets('renders header with name, Receiver badge, and Active status',
@@ -109,8 +111,7 @@ void main() {
     expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
   });
 
-  testWidgets('shows warning icon when email is not verified',
-      (tester) async {
+  testWidgets('shows warning icon when email is not verified', (tester) async {
     _useLargeViewport(tester);
     final custom = AuthUser(
       id: 42,
@@ -146,7 +147,8 @@ void main() {
 
   testWidgets('shows branch name and code when assigned', (tester) async {
     _useLargeViewport(tester);
-    await tester.pumpWidget(_wrap(user: _user(
+    await tester.pumpWidget(_wrap(
+        user: _user(
       branch: const UserBranchRef(
         id: 5,
         name: 'Kariakoo Branch',

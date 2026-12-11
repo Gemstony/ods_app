@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,9 +87,9 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
     if (!BranchOperatingHours.acceptsRequests(widget.branch)) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
+        ..showSnackBar(SnackBar(
           content:
-              Text('This branch is currently closed for delivery requests.'),
+              Text(messages.thisBranchIsCurrentlyClosedForDeliveryRequests),
           backgroundColor: AppColors.error,
         ));
       setState(() {});
@@ -146,7 +147,7 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
           ),
         Expanded(
           child: _loadingPreview
-              ? const LoadingView(message: 'Computing charges…')
+              ? LoadingView(message: context.l10n.computingCharges)
               : _previewError != null
                   ? ErrorView(
                       message: _previewError!.message,
@@ -165,7 +166,7 @@ class _RegionalReviewStepState extends ConsumerState<RegionalReviewStep> {
         ),
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
-          nextLabel: 'Submit & pay',
+          nextLabel: context.l10n.submitPay,
           onNext:
               _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
@@ -203,7 +204,7 @@ class _ReviewContent extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
         _Surface(
-          title: 'Pickup branch',
+          title: context.l10n.pickupBranch,
           icon: Icons.store_outlined,
           children: [
             Text(
@@ -220,7 +221,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Recipient',
+          title: context.l10n.recipient,
           icon: Icons.person_outline,
           children: [
             Text(
@@ -244,7 +245,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Destination',
+          title: context.l10n.destination,
           icon: Icons.location_on_outlined,
           children: [
             Text(
@@ -252,7 +253,7 @@ class _ReviewContent extends StatelessWidget {
               style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             Text(
-              'Bus stop: $destinationBusStop',
+              context.l10n.busStop(destinationBusStop),
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -261,7 +262,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Items (${items.length})',
+          title: context.l10n.items(items.length),
           icon: Icons.inventory_2_outlined,
           children: [
             for (final item in items)
@@ -281,18 +282,18 @@ class _ReviewContent extends StatelessWidget {
 
         // ─── Two-charge breakdown ───────────────────────────
         _Surface(
-          title: 'Charges',
+          title: context.l10n.charges,
           icon: Icons.payments_outlined,
           children: [
             // ODS fee
             _PriceRow(
-              label: 'ODS delivery fee',
-              value: 'TZS ${preview.odsDeliveryFee.toStringAsFixed(0)}',
+              label: context.l10n.odsDeliveryFee,
+              value: context.l10n.tzs(preview.odsDeliveryFee.toStringAsFixed(0)),
             ),
             if (preview.hasDiscount) ...[
               const SizedBox(height: AppSpacing.xxs),
               _PriceRow(
-                label: preview.discountReason ?? 'Discount',
+                label: preview.discountReason ?? context.l10n.discount,
                 value: '-TZS ${preview.discountAmount.toStringAsFixed(0)}',
                 isDiscount: true,
               ),
@@ -300,8 +301,7 @@ class _ReviewContent extends StatelessWidget {
 
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Bus/cargo fare varies by provider. Agree the amount and pay '
-              'the transport provider directly outside the app.',
+              context.l10n.busCargoFareVariesByProviderAgreeTheAmount,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),

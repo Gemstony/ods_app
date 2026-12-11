@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/features/owner/presentation/settings/settings_meta.dart';
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'en');
   group('settingsMeta', () {
     test('has a meta entry for every documented setting', () {
       const expectedKeys = [
@@ -83,7 +85,7 @@ void main() {
   group('optionLabel', () {
     test('converts snake_case to title case', () {
       expect(optionLabel('flat_per_package'), 'Flat Per Package');
-      expect(optionLabel('clickpesa'), 'Clickpesa');
+      expect(optionLabel('clickpesa'), 'ClickPesa');
     });
   });
 }

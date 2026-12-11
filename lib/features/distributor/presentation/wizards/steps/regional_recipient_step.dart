@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -79,15 +80,14 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Text(
-                  'Who is receiving the products?',
+                  context.l10n.whoIsReceivingTheProducts,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'The recipient will collect the package from the bus or '
-                  'cargo station in their region.',
+                  context.l10n.theRecipientWillCollectThePackageFromTheBus,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -95,22 +95,22 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   controller: _nameController,
-                  label: 'Recipient name',
-                  hint: 'Full name',
+                  label: context.l10n.recipientName,
+                  hint: context.l10n.fullName,
                   prefixIcon: Icons.person_outline,
                   textInputAction: TextInputAction.next,
                   validator: (v) {
                     final s = v?.trim() ?? '';
-                    if (s.isEmpty) return 'Recipient name is required.';
-                    if (s.length < 2) return 'Name is too short.';
+                    if (s.isEmpty) return context.l10n.recipientNameIsRequired;
+                    if (s.length < 2) return context.l10n.nameIsTooShort;
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _phoneController,
-                  label: 'Recipient phone',
-                  hint: '0712 345 678',
+                  label: context.l10n.recipientPhone,
+                  hint: context.l10n.phoneNumberExample,
                   keyboardType: TextInputType.phone,
                   inputFormatters: tanzaniaPhoneInputFormatters,
                   prefixIcon: Icons.phone_outlined,
@@ -119,7 +119,7 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'Destination',
+                  context.l10n.destination,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -127,39 +127,39 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
                 const SizedBox(height: AppSpacing.xs),
                 AppTextField(
                   controller: _regionController,
-                  label: 'Region',
-                  hint: 'e.g. Arusha',
+                  label: context.l10n.region,
+                  hint: context.l10n.eGArusha,
                   prefixIcon: Icons.map_outlined,
                   textInputAction: TextInputAction.next,
                   validator: (v) {
                     final s = v?.trim() ?? '';
-                    return s.isEmpty ? 'Region is required.' : null;
+                    return s.isEmpty ? context.l10n.regionIsRequired : null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _districtController,
-                  label: 'District',
-                  hint: 'e.g. Arusha City',
+                  label: context.l10n.district,
+                  hint: context.l10n.eGArushaCity,
                   prefixIcon: Icons.location_city_outlined,
                   textInputAction: TextInputAction.next,
                   validator: (v) {
                     final s = v?.trim() ?? '';
-                    return s.isEmpty ? 'District is required.' : null;
+                    return s.isEmpty ? context.l10n.districtIsRequired : null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _busStopController,
-                  label: 'Bus stop / collection point',
-                  hint: 'e.g. Nairobi Road Station',
+                  label: context.l10n.busStopCollectionPoint,
+                  hint: context.l10n.eGNairobiRoadStation,
                   prefixIcon: Icons.directions_bus_outlined,
                   textInputAction: TextInputAction.done,
-                  helperText: 'Where the recipient will collect the package.',
+                  helperText: context.l10n.whereTheRecipientWillCollectThePackage,
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     return s.isEmpty
-                        ? 'Bus stop / collection point is required.'
+                        ? context.l10n.busStopCollectionPointIsRequired
                         : null;
                   },
                 ),
@@ -168,7 +168,7 @@ class _RegionalRecipientStepState extends State<RegionalRecipientStep> {
           ),
           WizardBottomBar(
             onBack: widget.onBack,
-            nextLabel: 'Next',
+            nextLabel: context.l10n.next,
             onNext: _submit,
           ),
         ],

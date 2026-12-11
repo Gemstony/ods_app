@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -45,7 +46,7 @@ class MaintenanceScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'ODS is under maintenance',
+                        context.l10n.odsIsUnderMaintenance,
                         textAlign: TextAlign.center,
                         style: text.headlineSmall?.copyWith(
                           color: AppColors.onSurface,
@@ -54,8 +55,7 @@ class MaintenanceScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'We are working to restore service. Please check back soon. '
-                        'Only the owner can sign in while maintenance is active.',
+                        context.l10n.maintenanceExplanation,
                         textAlign: TextAlign.center,
                         style: text.bodyLarge?.copyWith(
                           color: AppColors.onSurfaceMuted,
@@ -64,7 +64,7 @@ class MaintenanceScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       AppButton(
-                        label: 'Check again',
+                        label: context.l10n.checkAgain,
                         onPressed: onCheckAgain,
                         variant: AppButtonVariant.text,
                         icon: Icons.refresh_rounded,
@@ -88,7 +88,7 @@ class MaintenanceScreen extends StatelessWidget {
                   ),
                   textStyle: Theme.of(context).textTheme.labelSmall,
                 ),
-                child: const Text('Owner sign in'),
+                child: Text(context.l10n.ownerSignIn),
               ),
             ),
           ],

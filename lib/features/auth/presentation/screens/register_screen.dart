@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -97,11 +98,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           color: AppColors.success,
           size: 48,
         ),
-        title: const Text('Account created'),
-        content: const Text(
-          'Your distributor account has been created and is pending '
-          'approval. You will be able to sign in once an administrator '
-          'approves your account.',
+        title: Text(messages.accountCreated),
+        content: Text(
+          messages.yourDistributorAccountHasBeenCreatedAndIsPending,
         ),
         actions: [
           FilledButton(
@@ -109,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Navigator.of(dialogContext).pop();
               if (mounted) context.go(RouteNames.login);
             },
-            child: const Text('Back to sign in'),
+            child: Text(messages.backToSignIn),
           ),
         ],
       ),
@@ -147,9 +146,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create account'),
+        title: Text(context.l10n.createAccount),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: _submitting ? null : () => context.go(RouteNames.login),
         ),
@@ -161,14 +160,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Distributor registration',
+                context.l10n.distributorRegistration,
                 textAlign: TextAlign.center,
                 style: text.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Create your ODS account. An administrator will review and '
-                'approve it before you can sign in.',
+                context.l10n.createYourOdsAccountAnAdministratorWillReviewAnd,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
@@ -183,38 +181,38 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   children: [
                     AppTextField(
                       controller: _nameController,
-                      label: 'Full name',
-                      hint: 'As it appears on your NeoLife account',
+                      label: context.l10n.fullName,
+                      hint: context.l10n.asItAppearsOnYourNeolifeAccount,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.person_outline_rounded,
                       enabled: !_submitting,
                       validator: (v) =>
                           _serverFieldErrors['name'] ??
-                          Validators.required(v, label: 'Your full name') ??
-                          Validators.minLength(v, 2, label: 'Your name'),
+                          Validators.required(v, label: context.l10n.yourFullName) ??
+                          Validators.minLength(v, 2, label: context.l10n.yourName),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _distributorIdController,
-                      label: 'Distributor ID',
-                      hint: 'Your NeoLife distributor ID',
+                      label: context.l10n.distributorId,
+                      hint: context.l10n.yourNeolifeDistributorId,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.badge_outlined,
                       enabled: !_submitting,
                       validator: (v) =>
                           _serverFieldErrors['distributor_id'] ??
-                          Validators.required(v, label: 'Distributor ID') ??
+                          Validators.required(v, label: context.l10n.distributorId) ??
                           Validators.minLength(
                             v,
                             3,
-                            label: 'Distributor ID',
+                            label: context.l10n.distributorId,
                           ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _emailController,
-                      label: 'Email',
-                      hint: 'you@example.com',
+                      label: context.l10n.email,
+                      hint: context.l10n.youExampleCom,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.mail_outline_rounded,
@@ -225,8 +223,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _phoneController,
-                      label: 'Phone',
-                      hint: '0712 345 678',
+                      label: context.l10n.phone,
+                      hint: context.l10n.phoneNumberExample,
                       keyboardType: TextInputType.phone,
                       inputFormatters: tanzaniaPhoneInputFormatters,
                       textInputAction: TextInputAction.next,
@@ -238,8 +236,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _passwordController,
-                      label: 'Password',
-                      hint: 'At least 8 characters',
+                      label: context.l10n.password,
+                      hint: context.l10n.atLeast8Characters,
                       obscureText: true,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.lock_outline_rounded,
@@ -251,7 +249,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _passwordConfirmController,
-                      label: 'Confirm password',
+                      label: context.l10n.confirmPassword,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
                       prefixIcon: Icons.lock_outline_rounded,
@@ -262,7 +260,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     AppButton(
-                      label: 'Create account',
+                      label: context.l10n.createAccount,
                       onPressed: _onSubmit,
                       isLoading: _submitting,
                     ),
@@ -274,7 +272,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Already have an account?',
+                    context.l10n.alreadyHaveAnAccount,
                     style: text.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
@@ -282,7 +280,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   TextButton(
                     onPressed:
                         _submitting ? null : () => context.go(RouteNames.login),
-                    child: const Text('Sign in'),
+                    child: Text(context.l10n.signIn),
                   ),
                 ],
               ),

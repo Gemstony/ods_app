@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -101,7 +102,7 @@ class _ManagerBranchFormScreenState
         ref.invalidate(managerDashboardProvider);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Branch updated.')),
+          SnackBar(content: Text(messages.branchUpdated)),
         );
       },
       onFailure: (failure) => _handleFailure(failure),
@@ -130,7 +131,7 @@ class _ManagerBranchFormScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit branch')),
+      appBar: AppBar(title: Text(context.l10n.editBranch)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -149,12 +150,12 @@ class _ManagerBranchFormScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _lockedField(context, 'Code', widget.initialBranch.code),
+                    _lockedField(context, context.l10n.code, widget.initialBranch.code),
                     const SizedBox(height: AppSpacing.xxs),
                     _lockedField(
                       context,
-                      'Status',
-                      widget.initialBranch.isActive ? 'Active' : 'Inactive',
+                      context.l10n.status,
+                      widget.initialBranch.isActive ? context.l10n.active : context.l10n.inactive,
                     ),
                   ],
                 ),
@@ -164,22 +165,22 @@ class _ManagerBranchFormScreenState
               // ─── Editable fields ────────────────────────────
               AppTextField(
                 controller: _nameController,
-                label: 'Branch name',
+                label: context.l10n.branchName,
                 prefixIcon: Icons.store_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
-                    _serverErrors['name'] ?? _required(v, 'Branch name'),
+                    _serverErrors['name'] ?? _required(v, context.l10n.branchName),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _addressController,
-                label: 'Address',
+                label: context.l10n.address,
                 prefixIcon: Icons.location_on_outlined,
                 enabled: !_submitting,
                 maxLines: 2,
                 validator: (v) =>
-                    _serverErrors['address'] ?? _required(v, 'Address'),
+                    _serverErrors['address'] ?? _required(v, context.l10n.address),
               ),
               const SizedBox(height: AppSpacing.sm),
               DarEsSalaamMapPicker(
@@ -193,7 +194,7 @@ class _ManagerBranchFormScreenState
               ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Save changes',
+                label: context.l10n.saveChanges,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),
@@ -228,7 +229,7 @@ class _ManagerBranchFormScreenState
           ),
         ),
         Text(
-          'Locked',
+          context.l10n.locked,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
             fontStyle: FontStyle.italic,
@@ -240,19 +241,19 @@ class _ManagerBranchFormScreenState
   }
 
   String? _required(String? v, String label) =>
-      (v == null || v.trim().isEmpty) ? '$label is required.' : null;
+      (v == null || v.trim().isEmpty) ? context.l10n.isRequired(label) : null;
 
   String? _validateLat(String? v) {
     final d = double.tryParse(v?.trim() ?? '');
-    if (d == null) return 'Latitude is required.';
-    if (d < -90 || d > 90) return 'Must be between -90 and 90.';
+    if (d == null) return context.l10n.latitudeIsRequired;
+    if (d < -90 || d > 90) return context.l10n.mustBeBetween90And90;
     return null;
   }
 
   String? _validateLng(String? v) {
     final d = double.tryParse(v?.trim() ?? '');
-    if (d == null) return 'Longitude is required.';
-    if (d < -180 || d > 180) return 'Must be between -180 and 180.';
+    if (d == null) return context.l10n.longitudeIsRequired;
+    if (d < -180 || d > 180) return context.l10n.mustBeBetween180And180;
     return null;
   }
 }

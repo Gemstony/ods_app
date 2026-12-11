@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,13 +37,13 @@ class ThemePreferenceCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Appearance',
+                      context.l10n.appearance,
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'Choose how ODS looks on this device',
+                      context.l10n.chooseHowOdsLooksOnThisDevice,
                       style: textTheme.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -54,20 +55,20 @@ class ThemePreferenceCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           PopupMenuButton<ThemeMode>(
-            tooltip: 'Choose appearance',
+            tooltip: context.l10n.chooseAppearance,
             onSelected: ref.read(themeModeProvider.notifier).setThemeMode,
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem(
                 value: ThemeMode.light,
-                child: Text('Light'),
+                child: Text(context.l10n.light),
               ),
               PopupMenuItem(
                 value: ThemeMode.dark,
-                child: Text('Dark'),
+                child: Text(context.l10n.dark),
               ),
               PopupMenuItem(
                 value: ThemeMode.system,
-                child: Text('System Default'),
+                child: Text(context.l10n.systemDefault),
               ),
             ],
             child: Container(
@@ -100,8 +101,8 @@ class ThemePreferenceCard extends ConsumerWidget {
   }
 
   String _label(ThemeMode mode) => switch (mode) {
-        ThemeMode.light => 'Light',
-        ThemeMode.dark => 'Dark',
-        ThemeMode.system => 'System Default',
+        ThemeMode.light => messages.light,
+        ThemeMode.dark => messages.dark,
+        ThemeMode.system => messages.systemDefault,
       };
 }

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -99,14 +100,14 @@ class _WizardLocationStepState extends State<WizardLocationStep> {
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   controller: _addressController,
-                  label: 'Address',
-                  hint: 'Street, area, city',
+                  label: context.l10n.address,
+                  hint: context.l10n.streetAreaCity,
                   prefixIcon: Icons.location_on_outlined,
                   maxLines: 2,
                   validator: (v) {
                     final s = v?.trim() ?? '';
-                    if (s.isEmpty) return 'Address is required.';
-                    if (s.length < 5) return 'Address is too short.';
+                    if (s.isEmpty) return context.l10n.addressIsRequired;
+                    if (s.length < 5) return context.l10n.addressIsTooShort;
                     return null;
                   },
                 ),
@@ -124,7 +125,7 @@ class _WizardLocationStepState extends State<WizardLocationStep> {
           ),
           WizardBottomBar(
             onBack: widget.onBack,
-            nextLabel: 'Next',
+            nextLabel: context.l10n.next,
             onNext: _submit,
           ),
         ],

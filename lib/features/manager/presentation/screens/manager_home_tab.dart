@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,16 +30,16 @@ class ManagerHomeTab extends ConsumerWidget {
     final kpisAsync = ref.watch(managerDashboardProvider);
 
     return kpisAsync.when(
-      loading: () => const LoadingView(message: 'Loading branch data…'),
+      loading: () => LoadingView(message: context.l10n.loadingBranchData),
       error: (_, __) => ErrorView(
-        message: 'Could not load your branch dashboard.',
+        message: context.l10n.couldNotLoadYourBranchDashboard,
         onRetry: () => ref.invalidate(managerDashboardProvider),
       ),
       data: (kpis) {
         if (!kpis.hasBranch) {
-          return const EmptyView(
-            title: 'No branch assigned',
-            subtitle: 'Ask the Owner to assign you to a branch.',
+          return EmptyView(
+            title: context.l10n.noBranchAssigned,
+            subtitle: context.l10n.askTheOwnerToAssignYouToABranch,
             icon: Icons.store_mall_directory_outlined,
           );
         }
@@ -103,7 +104,7 @@ class _DashboardContent extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             StatusChip(
-              label: branch.isActive ? 'Active' : 'Inactive',
+              label: branch.isActive ? context.l10n.active : context.l10n.inactive,
               type: branch.isActive ? StatusType.success : StatusType.warning,
             ),
           ],
@@ -123,7 +124,7 @@ class _DashboardContent extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.inbox_rounded,
-                label: 'Waiting for pickup',
+                label: context.l10n.waitingForPickup,
                 value: '${kpis.deliveries.waitingPickup}',
                 isHighlighted: kpis.deliveries.waitingPickup > 0,
               ),
@@ -132,7 +133,7 @@ class _DashboardContent extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.local_shipping_rounded,
-                label: 'In transit',
+                label: context.l10n.inTransit,
                 value: '${kpis.deliveries.inTransit}',
               ),
             ),
@@ -144,7 +145,7 @@ class _DashboardContent extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.calendar_today_rounded,
-                label: 'Deliveries today',
+                label: context.l10n.deliveriesToday,
                 value: '${kpis.deliveries.todayCount}',
               ),
             ),
@@ -152,7 +153,7 @@ class _DashboardContent extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.check_circle_rounded,
-                label: 'Delivered today',
+                label: context.l10n.deliveredToday,
                 value: '${kpis.deliveries.deliveredToday}',
               ),
             ),
@@ -167,7 +168,7 @@ class _DashboardContent extends StatelessWidget {
 
         // ─── Revenue today ──────────────────────────────────
         _SectionHeader(
-          title: 'Revenue today',
+          title: context.l10n.revenueToday,
           icon: Icons.payments_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -201,7 +202,7 @@ class _DashboardContent extends StatelessWidget {
 
         // ─── Team ───────────────────────────────────────────
         _SectionHeader(
-          title: 'Team',
+          title: context.l10n.team,
           icon: Icons.people_rounded,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -215,11 +216,11 @@ class _DashboardContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Row(label: 'Receivers', value: '${kpis.staff.receivers}'),
-              _Row(label: 'Riders', value: '${kpis.staff.riders}'),
+              _Row(label: context.l10n.receivers, value: '${kpis.staff.receivers}'),
+              _Row(label: context.l10n.riders, value: '${kpis.staff.riders}'),
               const Divider(height: AppSpacing.lg),
               _Row(
-                label: 'Total active',
+                label: context.l10n.totalActive,
                 value: '${kpis.staff.totalActive}',
                 isBold: true,
               ),
@@ -289,7 +290,7 @@ class _PendingManualPaymentsCard extends ConsumerWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'Pending manual payments',
+                    context.l10n.pendingManualPayments,
                     style: text.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -299,8 +300,7 @@ class _PendingManualPaymentsCard extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              '$count ${count == 1 ? "cash payment is" : "cash payments are"} '
-              'waiting for your approval.',
+              context.l10n.pendingCashPaymentCount(count),
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -312,7 +312,7 @@ class _PendingManualPaymentsCard extends ConsumerWidget {
               )),
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               label: Text(
-                'Review $count ${count == 1 ? "payment" : "payments"}',
+                context.l10n.reviewPaymentCount(count),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
@@ -352,7 +352,7 @@ class _InactiveWarning extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'Your branch is currently inactive. Contact the Owner to reactivate.',
+              context.l10n.yourBranchIsCurrentlyInactiveContactTheOwnerTo,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.onSurface,
@@ -503,37 +503,14 @@ class _Row extends StatelessWidget {
 
 String _formatTsh(double amount) {
   if (amount >= 1000000) {
-    return 'TZS ${(amount / 1000000).toStringAsFixed(1)}M';
+    return messages.tzsM((amount / 1000000).toStringAsFixed(1));
   }
   if (amount >= 10000) {
-    return 'TZS ${(amount / 1000).toStringAsFixed(1)}k';
+    return messages.tzsK((amount / 1000).toStringAsFixed(1));
   }
-  return 'TZS ${amount.toStringAsFixed(0)}';
+  return messages.tzs(amount.toStringAsFixed(0));
 }
 
 String _formatDate(DateTime dt) {
-  const weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
+  return messages.formatLongDate(dt);
 }

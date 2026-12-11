@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -133,8 +134,8 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
     if (!BranchOperatingHours.acceptsRequests(_officeBranch)) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text('The nearest office is closed for delivery requests.'),
+        ..showSnackBar(SnackBar(
+          content: Text(messages.theNearestOfficeIsClosedForDeliveryRequests),
           backgroundColor: AppColors.error,
         ));
       setState(() {});
@@ -195,13 +196,13 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
             padding: const EdgeInsets.all(AppSpacing.xs),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child:
-                      Text('Could not check office hours. Retry to continue.'),
+                      Text(context.l10n.couldNotCheckOfficeHoursRetryToContinue),
                 ),
                 TextButton(
                   onPressed: _loadNearestOffice,
-                  child: const Text('Retry'),
+                  child: Text(context.l10n.retry),
                 ),
               ],
             ),
@@ -220,13 +221,13 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
             ),
           )
         else
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(AppSpacing.xs),
-            child: Text('No active office found near this pickup location.'),
+            child: Text(context.l10n.noActiveOfficeFoundNearThisPickupLocation),
           ),
         Expanded(
           child: _loadingPreview
-              ? const LoadingView(message: 'Computing delivery fee…')
+              ? LoadingView(message: context.l10n.computingDeliveryFee)
               : _previewError != null
                   ? ErrorView(
                       message: _previewError!.message,
@@ -248,7 +249,7 @@ class _SendReviewStepState extends ConsumerState<SendReviewStep> {
         ),
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
-          nextLabel: 'Submit & pay',
+          nextLabel: context.l10n.submitPay,
           onNext:
               _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
@@ -293,8 +294,8 @@ class _ReviewContent extends StatelessWidget {
       children: [
         _Surface(
           title: pickupBranch == null
-              ? 'Pickup (your location)'
-              : 'Pickup (ODS branch)',
+              ? context.l10n.pickupYourLocation
+              : context.l10n.pickupOdsBranch,
           icon: pickupBranch == null ? Icons.my_location : Icons.store_outlined,
           children: [
             Text(
@@ -315,7 +316,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Recipient',
+          title: context.l10n.recipient,
           icon: Icons.person_outline,
           children: [
             Text(
@@ -339,7 +340,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Deliver to',
+          title: context.l10n.deliverTo,
           icon: Icons.location_on_outlined,
           children: [
             Text(
@@ -357,7 +358,7 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Items (${items.length})',
+          title: context.l10n.items(items.length),
           icon: Icons.inventory_2_outlined,
           children: [
             for (final item in items)
@@ -375,30 +376,30 @@ class _ReviewContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _Surface(
-          title: 'Price',
+          title: context.l10n.price,
           icon: Icons.payments_outlined,
           children: [
             _PriceRow(
-              label: 'ODS delivery fee',
-              value: 'TZS ${preview.odsDeliveryFee.toStringAsFixed(0)}',
+              label: context.l10n.odsDeliveryFee,
+              value: context.l10n.tzs(preview.odsDeliveryFee.toStringAsFixed(0)),
             ),
             if (preview.hasDiscount) ...[
               const SizedBox(height: AppSpacing.xxs),
               _PriceRow(
-                label: preview.discountReason ?? 'Discount',
+                label: preview.discountReason ?? context.l10n.discount,
                 value: '-TZS ${preview.discountAmount.toStringAsFixed(0)}',
                 isDiscount: true,
               ),
             ],
             const Divider(height: AppSpacing.lg),
             _PriceRow(
-              label: 'Total',
+              label: context.l10n.total,
               value: preview.totalLabel,
               isBold: true,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'You will be redirected to payment after submitting.',
+              context.l10n.youWillBeRedirectedToPaymentAfterSubmitting,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),

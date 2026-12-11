@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/logger.dart';
@@ -65,7 +66,7 @@ final riderHomeProvider = FutureProvider<RiderHomeData>((ref) async {
     onSuccess: (l) => l,
     onFailure: (failure) {
       AppLogger.w(
-        'Could not load rider deliveries for home: ${failure.message}',
+        messages.couldNotLoadRiderDeliveriesForHome(failure.message),
       );
       return const <Delivery>[];
     },

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,9 +28,9 @@ class RiderHomeTab extends ConsumerWidget {
     final homeAsync = ref.watch(riderHomeProvider);
 
     return homeAsync.when(
-      loading: () => const LoadingView(message: 'Loading your dashboard…'),
+      loading: () => LoadingView(message: context.l10n.loadingYourDashboard),
       error: (_, __) => ErrorView(
-        message: 'Could not load your dashboard.',
+        message: context.l10n.couldNotLoadYourDashboard,
         onRetry: () => ref.invalidate(riderHomeProvider),
       ),
       data: (data) => RefreshIndicator(
@@ -68,7 +69,7 @@ class _Content extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         Text(
-          'Your tasks',
+          context.l10n.yourTasks,
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.onSurface,
@@ -90,7 +91,7 @@ class _Content extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.assignment_rounded,
-                label: 'Available',
+                label: context.l10n.available,
                 value: '${kpis.tasks.available}',
                 isHighlighted: kpis.tasks.available > 0,
               ),
@@ -99,7 +100,7 @@ class _Content extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.delivery_dining_rounded,
-                label: 'Active',
+                label: context.l10n.active,
                 value: '${kpis.tasks.active}',
               ),
             ),
@@ -111,7 +112,7 @@ class _Content extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.check_circle_rounded,
-                label: 'Delivered today',
+                label: context.l10n.deliveredToday,
                 value: '${kpis.tasks.deliveredToday}',
               ),
             ),
@@ -119,7 +120,7 @@ class _Content extends StatelessWidget {
             Expanded(
               child: _KpiTile(
                 icon: Icons.inventory_2_rounded,
-                label: 'Total delivered',
+                label: context.l10n.totalDelivered,
                 value: '${kpis.tasks.totalDelivered}',
               ),
             ),
@@ -156,8 +157,8 @@ class _Content extends StatelessWidget {
         // ─── Recent activity ────────────────────────────────
         if (recent.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          const _SectionHeader(
-            title: 'Recent activity',
+          _SectionHeader(
+            title: context.l10n.recentActivity,
             icon: Icons.history_rounded,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -309,7 +310,7 @@ class _EarningsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'This month',
+                  context.l10n.thisMonth,
                   style: text.bodySmall?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -337,7 +338,7 @@ class _EarningsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pending',
+                    context.l10n.pending,
                     style: text.bodySmall?.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
@@ -437,7 +438,7 @@ class _ActiveTaskCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      'View active delivery',
+                      context.l10n.viewActiveDelivery,
                       style: text.labelMedium?.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -484,7 +485,7 @@ class _ActiveTaskCard extends StatelessWidget {
       if (d.destinationRegion != null) parts.add(d.destinationRegion!);
       if (d.destinationDistrict != null) parts.add(d.destinationDistrict!);
       if (parts.isNotEmpty) return parts.join(' · ');
-      return 'Regional destination';
+      return messages.regionalDestination;
     }
     if (d.isSend && d.recipientName != null) return d.destinationAddress;
     return d.destinationAddress;
@@ -518,7 +519,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'No tasks yet',
+              context.l10n.noTasksYet,
               style: text.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -526,7 +527,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'New tasks will appear here when a delivery is assigned to you.',
+              context.l10n.newTasksWillAppearHereWhenADeliveryIs,
               style: text.bodyMedium?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -545,37 +546,14 @@ class _EmptyState extends StatelessWidget {
 
 String _formatTsh(double amount) {
   if (amount >= 1000000) {
-    return 'TZS ${(amount / 1000000).toStringAsFixed(1)}M';
+    return messages.tzsM((amount / 1000000).toStringAsFixed(1));
   }
   if (amount >= 10000) {
-    return 'TZS ${(amount / 1000).toStringAsFixed(1)}k';
+    return messages.tzsK((amount / 1000).toStringAsFixed(1));
   }
-  return 'TZS ${amount.toStringAsFixed(0)}';
+  return messages.tzs(amount.toStringAsFixed(0));
 }
 
 String _formatDate(DateTime dt) {
-  const weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year}';
+  return messages.formatLongDate(dt);
 }

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,18 +62,18 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
         const Divider(height: 1),
         Expanded(
           child: packagesAsync.when(
-            loading: () => const LoadingView(message: 'Loading packages…'),
+            loading: () => LoadingView(message: context.l10n.loadingPackages),
             error: (_, __) => ErrorView(
-              message: 'Could not load packages at branch.',
+              message: context.l10n.couldNotLoadPackagesAtBranch,
               onRetry: () => ref.invalidate(managerPackagesProvider),
             ),
             data: (packages) {
               if (packages.isEmpty) {
                 return EmptyView(
-                  title: 'No packages at branch',
+                  title: context.l10n.noPackagesAtBranch,
                   subtitle: filter == PackageAgeFilter.all
-                      ? 'Paid deliveries waiting for a rider will appear here.'
-                      : 'No packages match this filter.',
+                      ? context.l10n.paidDeliveriesWaitingForARiderWillAppearHere
+                      : context.l10n.noPackagesMatchThisFilter,
                   icon: Icons.inventory_2_outlined,
                 );
               }
@@ -125,12 +126,12 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
 
     if (!canAssign && !canReassign) return const SizedBox.shrink();
 
-    final riderName = package.riderName ?? 'Rider #${package.riderId ?? ''}';
+    final riderName = package.riderName ?? context.l10n.riderById(package.riderId ?? '');
     final title =
-        canReassign ? 'Awaiting rider acceptance' : 'Ready for a rider';
+        canReassign ? context.l10n.awaitingRiderAcceptance : context.l10n.readyForARider;
     final detail = canReassign
-        ? 'Assigned to $riderName · waiting in the rider Tasks tab'
-        : 'No rider assigned yet';
+        ? context.l10n.assignedToWaitingInTheRiderTasksTab(riderName)
+        : context.l10n.noRiderAssignedYet;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xs),
@@ -190,7 +191,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                         ? Icons.swap_horiz_rounded
                         : Icons.person_add_alt_1_rounded,
                   ),
-            label: Text(canReassign ? 'Change rider' : 'Assign rider'),
+            label: Text(canReassign ? context.l10n.changeRider : context.l10n.assignRider),
           ),
         ],
       ),
@@ -221,7 +222,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
         return;
       }
       if (riders!.isEmpty) {
-        _showSnackbar('No active riders are available at this branch.');
+        _showSnackbar(messages.noActiveRidersAreAvailableAtThisBranch);
         return;
       }
 
@@ -239,7 +240,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
         onSuccess: (_) {
           ref.invalidate(managerPackagesProvider);
           _showSnackbar(
-            'Assigned to ${selectedRider.name}. The rider can accept it from Tasks.',
+            messages.riderAssignmentConfirmation(selectedRider.name),
           );
         },
         onFailure: (failure) {
@@ -266,7 +267,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
         RiderAssignmentOption? selectedRider;
         final isReassignment = package.status == DeliveryStatus.assigned;
         final currentRiderName =
-            package.riderName ?? 'Rider #${package.riderId ?? ''}';
+            package.riderName ?? context.l10n.riderById(package.riderId ?? '');
 
         return StatefulBuilder(
           builder: (context, setModalState) => Container(
@@ -301,15 +302,14 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  isReassignment ? 'Change assigned rider' : 'Assign a rider',
+                  isReassignment ? context.l10n.changeAssignedRider : context.l10n.assignARider,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  '${package.trackingId} · ${riders.length} available '
-                  '${riders.length == 1 ? 'rider' : 'riders'}',
+                  context.l10n.availableRiderCount(package.trackingId, riders.length),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -323,8 +323,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     ),
                     child: Text(
-                      'Currently with $currentRiderName. You can change the '
-                      'assignment because the rider has not accepted it yet.',
+                      context.l10n.riderReassignmentExplanation(currentRiderName),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -415,7 +414,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -432,8 +431,8 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                         ),
                         label: Text(
                           isReassignment
-                              ? 'Change assignment'
-                              : 'Assign package',
+                              ? context.l10n.changeAssignment
+                              : context.l10n.assignPackage,
                         ),
                       ),
                     ),
@@ -513,7 +512,7 @@ class _SummaryBanner extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                '$total ${total == 1 ? 'package' : 'packages'} at branch',
+                context.l10n.branchPackageCount(total),
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -526,17 +525,17 @@ class _SummaryBanner extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               _MiniStat(
-                label: 'Fresh',
+                label: context.l10n.fresh,
                 value: fresh,
                 color: AppColors.success,
               ),
               _MiniStat(
-                label: 'Aging',
+                label: context.l10n.aging,
                 value: aging,
                 color: AppColors.warning,
               ),
               _MiniStat(
-                label: 'Stale',
+                label: context.l10n.stale,
                 value: stale,
                 color: AppColors.error,
               ),
@@ -610,13 +609,13 @@ class _AgeFilterChips extends ConsumerWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _chip(ref, 'All', PackageAgeFilter.all),
+          _chip(ref, context.l10n.all, PackageAgeFilter.all),
           const SizedBox(width: AppSpacing.xs),
-          _chip(ref, 'Fresh', PackageAgeFilter.fresh),
+          _chip(ref, context.l10n.fresh, PackageAgeFilter.fresh),
           const SizedBox(width: AppSpacing.xs),
-          _chip(ref, 'Aging', PackageAgeFilter.aging),
+          _chip(ref, context.l10n.aging, PackageAgeFilter.aging),
           const SizedBox(width: AppSpacing.xs),
-          _chip(ref, 'Stale', PackageAgeFilter.stale),
+          _chip(ref, context.l10n.stale, PackageAgeFilter.stale),
         ],
       ),
     );
@@ -682,15 +681,15 @@ class _AgingChip extends StatelessWidget {
 
   (Color, String) _colorAndLabel(int h) {
     if (h < 4) {
-      return (AppColors.success, '${h}h at branch');
+      return (AppColors.success, messages.hAtBranch(h));
     }
     if (h <= 24) {
-      return (AppColors.warning, '${h}h at branch');
+      return (AppColors.warning, messages.hAtBranch(h));
     }
     final days = h ~/ 24;
     return (
       AppColors.error,
-      days == 1 ? '1d at branch' : '${days}d at branch',
+      days == 1 ? messages.oneDayAtBranch : messages.dAtBranch(days),
     );
   }
 }

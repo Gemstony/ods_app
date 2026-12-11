@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// A bus/cargo dispatch ticket for a regional delivery.
@@ -104,9 +105,9 @@ class DispatcherTicket {
   bool get isConfirmed => providerConfirmedAt != null;
 
   String get providerTypeLabel => switch (providerType) {
-        'bus' => 'Bus',
-        'cargo' => 'Cargo',
-        'other' => 'Other',
+        'bus' => messages.bus,
+        'cargo' => messages.cargo,
+        'other' => messages.otherOption,
         _ => providerType,
       };
 

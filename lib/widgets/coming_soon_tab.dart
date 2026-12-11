@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -45,7 +46,7 @@ class ComingSoonTab extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Built in Phase $phase.',
+                context.l10n.builtInPhase(phase),
                 style: text.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),

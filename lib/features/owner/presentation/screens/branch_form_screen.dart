@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,7 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit branch' : 'New branch'),
+        title: Text(_isEdit ? context.l10n.editBranch : context.l10n.newBranch),
       ),
       body: SafeArea(
         child: Form(
@@ -160,20 +161,20 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
             children: [
               AppTextField(
                 controller: _nameController,
-                label: 'Branch name',
-                hint: 'e.g. Dar es Salaam Central',
+                label: context.l10n.branchName,
+                hint: context.l10n.eGDarEsSalaamCentral,
                 prefixIcon: Icons.store_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
                     _serverErrors['name'] ??
-                    _required(v, 'Branch name'),
+                    _required(v, context.l10n.branchName),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _codeController,
-                label: 'Code',
-                hint: 'e.g. DSM-01',
+                label: context.l10n.code,
+                hint: context.l10n.eGDsm01,
                 prefixIcon: Icons.tag_outlined,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
@@ -186,14 +187,14 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _addressController,
-                label: 'Address',
-                hint: 'Street, area, city',
+                label: context.l10n.address,
+                hint: context.l10n.streetAreaCity,
                 prefixIcon: Icons.location_on_outlined,
                 enabled: !_submitting,
                 maxLines: 2,
                 validator: (v) =>
                     _serverErrors['address'] ??
-                    _required(v, 'Address'),
+                    _required(v, context.l10n.address),
               ),
               const SizedBox(height: AppSpacing.sm),
               DarEsSalaamMapPicker(
@@ -208,15 +209,15 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<BranchStatus>(
                 value: _status,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
+                decoration: InputDecoration(labelText: context.l10n.status),
+                items: [
                   DropdownMenuItem(
                     value: BranchStatus.active,
-                    child: Text('Active'),
+                    child: Text(context.l10n.active),
                   ),
                   DropdownMenuItem(
                     value: BranchStatus.inactive,
-                    child: Text('Inactive'),
+                    child: Text(context.l10n.inactive),
                   ),
                 ],
                 onChanged: _submitting
@@ -225,7 +226,7 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: _isEdit ? 'Save changes' : 'Create branch',
+                label: _isEdit ? context.l10n.saveChanges : context.l10n.createBranch,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),
@@ -239,29 +240,29 @@ class _BranchFormScreenState extends ConsumerState<BranchFormScreen> {
 
   // ─── Validators ──────────────────────────────────────────
   String? _required(String? v, String label) =>
-      (v == null || v.trim().isEmpty) ? '$label is required.' : null;
+      (v == null || v.trim().isEmpty) ? context.l10n.isRequired(label) : null;
 
   String? _validateCode(String? v) {
     final s = v?.trim() ?? '';
-    if (s.isEmpty) return 'Code is required.';
-    if (s.length < 2) return 'Code must be at least 2 characters.';
+    if (s.isEmpty) return context.l10n.codeIsRequired;
+    if (s.length < 2) return context.l10n.codeMustBeAtLeast2Characters;
     if (!RegExp(r'^[A-Za-z0-9-]+$').hasMatch(s)) {
-      return 'Code may only contain letters, numbers, and hyphens.';
+      return context.l10n.codeMayOnlyContainLettersNumbersAndHyphens;
     }
     return null;
   }
 
   String? _validateLat(String? v) {
     final d = double.tryParse(v?.trim() ?? '');
-    if (d == null) return 'Latitude is required.';
-    if (d < -90 || d > 90) return 'Must be between -90 and 90.';
+    if (d == null) return context.l10n.latitudeIsRequired;
+    if (d < -90 || d > 90) return context.l10n.mustBeBetween90And90;
     return null;
   }
 
   String? _validateLng(String? v) {
     final d = double.tryParse(v?.trim() ?? '');
-    if (d == null) return 'Longitude is required.';
-    if (d < -180 || d > 180) return 'Must be between -180 and 180.';
+    if (d == null) return context.l10n.longitudeIsRequired;
+    if (d < -180 || d > 180) return context.l10n.mustBeBetween180And180;
     return null;
   }
 }

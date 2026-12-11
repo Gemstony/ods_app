@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -93,13 +94,13 @@ class DeliveryCard extends StatelessWidget {
                       color: AppColors.warning.withValues(alpha: 0.35),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.hourglass_top_rounded,
                           size: 15, color: AppColors.warning),
                       SizedBox(width: AppSpacing.xs),
-                      Text('Manual payment pending approval'),
+                      Text(context.l10n.manualPaymentPendingApproval),
                     ],
                   ),
                 ),
@@ -202,30 +203,30 @@ class DeliveryCard extends StatelessWidget {
         parts.add(delivery.destinationDistrict!);
       }
       if (parts.isNotEmpty) return parts.join(' · ');
-      return 'Regional destination';
+      return messages.regionalDestination;
     }
 
     if (delivery.isSend) {
       if (showRecipient && delivery.recipientName != null) {
-        return 'To ${delivery.recipientName}';
+        return messages.toLabel(delivery.recipientName!);
       }
       if (delivery.destinationAddress != null) {
         return delivery.destinationAddress!;
       }
-      return 'To recipient';
+      return messages.toRecipient;
     }
 
     // Receive
-    return delivery.destinationAddress ?? 'To your location';
+    return delivery.destinationAddress ?? messages.toYourLocation;
   }
 
   String _relativeTime(DateTime? dt) {
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return messages.justNow;
+    if (diff.inMinutes < 60) return messages.mAgo(diff.inMinutes);
+    if (diff.inHours < 24) return messages.hAgo(diff.inHours);
+    if (diff.inDays < 7) return messages.dAgo(diff.inDays);
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 }

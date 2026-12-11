@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -349,7 +350,7 @@ class _VerificationCodesSectionState
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'Handover verification',
+                context.l10n.handoverVerification,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -358,9 +359,7 @@ class _VerificationCodesSectionState
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Codes are stored securely so they remain available after you '
-            'refresh this delivery. Share the distributor code at pickup and '
-            'the recipient code before delivery.',
+            context.l10n.codesAreStoredSecurelySoTheyRemainAvailableAfter,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -371,9 +370,8 @@ class _VerificationCodesSectionState
           ],
           if (_requiresReplacement && _generatedCodes == null) ...[
             const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Previous codes are no longer recoverable. Generate a new pair '
-              'to make them available here.',
+            Text(
+              context.l10n.previousCodesAreNoLongerRecoverableGenerateANew,
             ),
           ],
           if (_lookupError != null) ...[
@@ -386,15 +384,15 @@ class _VerificationCodesSectionState
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Retry saved-code check',
+              label: context.l10n.retrySavedCodeCheck,
               onPressed: _loadStoredCodes,
               variant: AppButtonVariant.secondary,
             ),
           ],
           if (_loadingCodes && _generatedCodes == null) ...[
             const SizedBox(height: AppSpacing.md),
-            const AppButton(
-              label: 'Checking saved codes',
+            AppButton(
+              label: context.l10n.checkingSavedCodes,
               onPressed: null,
               isLoading: true,
               variant: AppButtonVariant.secondary,
@@ -402,7 +400,7 @@ class _VerificationCodesSectionState
           ] else if (_generatedCodes != null) ...[
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'View generated codes',
+              label: context.l10n.viewGeneratedCodes,
               icon: Icons.visibility_rounded,
               onPressed: _showCodes,
               variant: AppButtonVariant.secondary,
@@ -411,8 +409,8 @@ class _VerificationCodesSectionState
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: _requiresReplacement
-                  ? 'Generate replacement codes'
-                  : 'Generate verification codes',
+                  ? context.l10n.generateReplacementCodes
+                  : context.l10n.generateVerificationCodes,
               icon: Icons.vpn_key_rounded,
               onPressed: _showCodes,
               variant: AppButtonVariant.secondary,
@@ -506,7 +504,7 @@ class _ManagerVerificationCodeSectionState
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'Manager verification',
+                context.l10n.managerVerification,
                 style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
@@ -521,7 +519,7 @@ class _ManagerVerificationCodeSectionState
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Retry manager-code check',
+              label: context.l10n.retryManagerCodeCheck,
               onPressed: _load,
               variant: AppButtonVariant.secondary,
             ),
@@ -530,9 +528,8 @@ class _ManagerVerificationCodeSectionState
           else
             Text(
               _snapshot?.requiresReplacement == true
-                  ? 'The saved Manager code cannot be retrieved. Ask the '
-                      'distributor for a replacement Manager code.'
-                  : 'No Manager code has been generated for this delivery.',
+                  ? context.l10n.theSavedManagerCodeCannotBeRetrievedAskThe
+                  : context.l10n.noManagerCodeHasBeenGeneratedForThisDelivery,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -559,7 +556,7 @@ class _ManagerCodeDisplay extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Manager code',
+                context.l10n.managerCode,
                 style: text.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.info,
@@ -594,7 +591,7 @@ class _ManagerCodeDisplay extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Copy manager code',
+              tooltip: context.l10n.copyManagerCode,
               icon: const Icon(Icons.copy_rounded),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: code.code));
@@ -602,7 +599,7 @@ class _ManagerCodeDisplay extends StatelessWidget {
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
                     ..showSnackBar(
-                      const SnackBar(content: Text('Manager code copied.')),
+                      SnackBar(content: Text(context.l10n.managerCodeCopied)),
                     );
                 }
               },
@@ -659,13 +656,13 @@ class _HeaderCard extends StatelessWidget {
                 border: Border.all(
                     color: AppColors.warning.withValues(alpha: 0.35)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.hourglass_top_rounded,
                       size: 16, color: AppColors.warning),
                   SizedBox(width: AppSpacing.xs),
-                  Text('Manual payment pending approval'),
+                  Text(context.l10n.manualPaymentPendingApproval),
                 ],
               ),
             ),
@@ -693,21 +690,7 @@ class _HeaderCard extends StatelessWidget {
   String _formatDateRange(Delivery d) {
     final created = d.createdAt;
     if (created == null) return '';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return 'Created ${created.day} ${months[created.month - 1]} ${created.year}';
+    return messages.createdOn(messages.formatDate(created));
   }
 }
 
@@ -756,42 +739,42 @@ class _TimelineSection extends StatelessWidget {
 
     if (d.assignedAt != null) {
       events.add(_TimelineEvent(
-        label: 'Assigned',
+        label: context.l10n.assigned,
         timestamp: d.assignedAt!,
         isComplete: true,
       ));
     }
     if (d.acceptedAt != null) {
       events.add(_TimelineEvent(
-        label: 'Accepted',
+        label: context.l10n.accepted,
         timestamp: d.acceptedAt!,
         isComplete: true,
       ));
     }
     if (d.pickedUpAt != null) {
       events.add(_TimelineEvent(
-        label: 'Picked up',
+        label: context.l10n.pickedUp,
         timestamp: d.pickedUpAt!,
         isComplete: true,
       ));
     }
     if (d.dispatchedAt != null) {
       events.add(_TimelineEvent(
-        label: 'Dispatched',
+        label: context.l10n.dispatched,
         timestamp: d.dispatchedAt!,
         isComplete: true,
       ));
     }
     if (d.deliveredAt != null) {
       events.add(_TimelineEvent(
-        label: 'Delivered',
+        label: context.l10n.delivered,
         timestamp: d.deliveredAt!,
         isComplete: true,
       ));
     }
     if (d.cancelledAt != null) {
       events.add(_TimelineEvent(
-        label: 'Cancelled',
+        label: context.l10n.cancelled,
         timestamp: d.cancelledAt!,
         isComplete: true,
         isCancelled: true,
@@ -802,7 +785,7 @@ class _TimelineSection extends StatelessWidget {
 
     return _SurfaceCard(
       children: [
-        const _SectionTitle(icon: Icons.timeline_rounded, title: 'Progress'),
+        _SectionTitle(icon: Icons.timeline_rounded, title: context.l10n.progress),
         const SizedBox(height: AppSpacing.xs),
         ...events.map((e) => _TimelineRow(event: e)),
       ],
@@ -865,23 +848,7 @@ class _TimelineRow extends StatelessWidget {
   }
 
   String _formatTimestamp(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} · '
-        '${dt.hour.toString().padLeft(2, '0')}:'
-        '${dt.minute.toString().padLeft(2, '0')}';
+    return messages.formatMonthDayTime(dt);
   }
 }
 
@@ -896,24 +863,24 @@ class _RouteSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(icon: Icons.place_rounded, title: 'Route'),
+      _SectionTitle(icon: Icons.place_rounded, title: context.l10n.route),
       const SizedBox(height: AppSpacing.sm),
       _RouteRow(
         icon: Icons.storefront_rounded,
-        label: 'Pickup',
+        label: context.l10n.pickup,
         value: _pickupLine(),
       ),
       const SizedBox(height: AppSpacing.xs),
       _RouteRow(
         icon: Icons.location_on_rounded,
-        label: 'Destination',
+        label: context.l10n.destination,
         value: _destinationLine(),
       ),
       if (delivery.isRegional && _hasText(delivery.destinationBusStop)) ...[
         const SizedBox(height: AppSpacing.xs),
         _RouteRow(
           icon: Icons.directions_bus_rounded,
-          label: 'Bus stop',
+          label: context.l10n.busStopName,
           value: delivery.destinationBusStop!,
         ),
       ],
@@ -922,7 +889,7 @@ class _RouteSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         _RouteRow(
           icon: Icons.my_location_rounded,
-          label: 'Pickup coordinates',
+          label: context.l10n.pickupCoordinates,
           value: '${delivery.pickupLatitude}, ${delivery.pickupLongitude}',
         ),
       ],
@@ -931,7 +898,7 @@ class _RouteSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         _RouteRow(
           icon: Icons.my_location_rounded,
-          label: 'Destination coordinates',
+          label: context.l10n.destinationCoordinates,
           value:
               '${delivery.destinationLatitude}, ${delivery.destinationLongitude}',
         ),
@@ -952,7 +919,7 @@ class _RouteSection extends StatelessWidget {
     if (parts.isNotEmpty) {
       return parts.join(' · ');
     }
-    return d.pickupBranchId == null ? '—' : 'Branch #${d.pickupBranchId}';
+    return d.pickupBranchId == null ? '—' : messages.branchLabel(d.pickupBranchId!);
   }
 
   String _destinationLine() {
@@ -1026,25 +993,25 @@ class _DistributorSection extends StatelessWidget {
         pickupPhone != distributorPhone;
 
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.storefront_rounded,
-        title: 'Distributor',
+        title: context.l10n.distributor,
       ),
       const SizedBox(height: AppSpacing.sm),
       _KeyValueRow(
-        label: 'Distributor ID',
+        label: context.l10n.distributorId,
         value: '#${delivery.distributorId}',
       ),
       if (_hasText(delivery.distributorName))
         _KeyValueRow(
-          label: 'Name',
+          label: context.l10n.name,
           value: delivery.distributorName!.trim(),
         ),
       if (distributorPhone != null && distributorPhone.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xs),
         _PhoneCallButton(
           keyName: 'distributor',
-          label: 'Call distributor',
+          label: context.l10n.callDistributor,
           phone: distributorPhone,
         ),
       ],
@@ -1052,7 +1019,7 @@ class _DistributorSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         _PhoneCallButton(
           keyName: 'pickup-contact',
-          label: 'Call pickup contact',
+          label: context.l10n.callPickupContact,
           phone: pickupPhone,
         ),
       ],
@@ -1067,16 +1034,16 @@ class _RecipientSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(icon: Icons.person_rounded, title: 'Recipient'),
+      _SectionTitle(icon: Icons.person_rounded, title: context.l10n.recipient),
       const SizedBox(height: AppSpacing.sm),
       if (_hasText(delivery.recipientName))
-        _KeyValueRow(label: 'Name', value: delivery.recipientName!),
+        _KeyValueRow(label: context.l10n.name, value: delivery.recipientName!),
       if (delivery.recipientPhone?.trim().isNotEmpty == true) ...[
         if (_hasText(delivery.recipientName))
           const SizedBox(height: AppSpacing.xs),
         _PhoneCallButton(
           keyName: 'recipient',
-          label: 'Call recipient',
+          label: context.l10n.callRecipient,
           phone: delivery.recipientPhone!.trim(),
         ),
       ],
@@ -1112,7 +1079,7 @@ class _PhoneCallButton extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(content: Text('Could not open the phone dialer.')),
+        SnackBar(content: Text(context.l10n.couldNotOpenThePhoneDialer)),
       );
   }
 
@@ -1201,43 +1168,43 @@ class _RecordSection extends StatelessWidget {
     final branchValue = branch?.isNotEmpty == true
         ? '$branch${delivery.pickupBranchId == null ? '' : ' (#${delivery.pickupBranchId})'}'
         : delivery.pickupBranchId == null
-            ? 'Personal pickup'
+            ? context.l10n.personalPickup
             : '#${delivery.pickupBranchId}';
 
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.receipt_long_rounded,
-        title: 'Delivery record',
+        title: context.l10n.deliveryRecord,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _KeyValueRow(label: 'Record ID', value: '#${delivery.id}'),
-      _KeyValueRow(label: 'Order ID', value: delivery.trackingId),
-      _KeyValueRow(label: 'Service', value: delivery.serviceType.displayLabel),
+      _KeyValueRow(label: context.l10n.recordId, value: '#${delivery.id}'),
+      _KeyValueRow(label: context.l10n.orderIdLabel, value: delivery.trackingId),
+      _KeyValueRow(label: context.l10n.service, value: delivery.serviceType.displayLabel),
       _KeyValueRow(
-          label: 'Current status', value: delivery.status.displayLabel),
+          label: context.l10n.currentStatus, value: delivery.status.displayLabel),
       _KeyValueRow(
-        label: 'Distributor ID',
+        label: context.l10n.distributorId,
         value: '#${delivery.distributorId}',
       ),
-      _KeyValueRow(label: 'Pickup branch', value: branchValue),
+      _KeyValueRow(label: context.l10n.pickupBranch, value: branchValue),
       _KeyValueRow(
-        label: 'Created',
+        label: context.l10n.created,
         value: _formatDateTime(context, delivery.createdAt),
       ),
       if (delivery.updatedAt != null)
         _KeyValueRow(
-          label: 'Last updated',
+          label: context.l10n.lastUpdated,
           value: _formatDateTime(context, delivery.updatedAt),
         ),
       if (delivery.deletedAt != null)
         _KeyValueRow(
-          label: 'Archived',
+          label: context.l10n.archived,
           value: _formatDateTime(context, delivery.deletedAt),
         ),
       if (delivery.manualPaymentPending)
-        const _KeyValueRow(
-          label: 'Payment review',
-          value: 'Manual payment pending approval',
+        _KeyValueRow(
+          label: context.l10n.paymentReview,
+          value: context.l10n.manualPaymentPendingApproval,
         ),
     ]);
   }
@@ -1251,29 +1218,29 @@ class _PricingDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.calculate_outlined,
-        title: 'Pricing calculation',
+        title: context.l10n.pricingCalculation,
       ),
       const SizedBox(height: AppSpacing.sm),
       if (delivery.distanceKm != null)
         _KeyValueRow(
-          label: 'Distance',
+          label: context.l10n.distance,
           value: '${delivery.distanceKm!.toStringAsFixed(1)} km',
         ),
       if (delivery.ratePerKm != null)
         _KeyValueRow(
-          label: 'Rate per kilometre',
+          label: context.l10n.ratePerKilometre,
           value: _formatMoney(delivery.ratePerKm, delivery.currency),
         ),
       if (delivery.minimumFee != null)
         _KeyValueRow(
-          label: 'Minimum fee',
+          label: context.l10n.minimumFee,
           value: _formatMoney(delivery.minimumFee, delivery.currency),
         ),
       if (delivery.roundingIncrement != null)
         _KeyValueRow(
-          label: 'Rounding increment',
+          label: context.l10n.roundingIncrement,
           value: _formatMoney(
             delivery.roundingIncrement!.toDouble(),
             delivery.currency,
@@ -1281,7 +1248,7 @@ class _PricingDetailsSection extends StatelessWidget {
         ),
       if (delivery.calculatedFee != null)
         _KeyValueRow(
-          label: 'Calculated fee',
+          label: context.l10n.calculatedFee,
           value: _formatMoney(delivery.calculatedFee, delivery.currency),
         ),
     ]);
@@ -1302,87 +1269,87 @@ class _OperationsSection extends StatelessWidget {
           ? '$riderName${delivery.riderId == null ? '' : ' (#${delivery.riderId})'}'
           : '#${delivery.riderId}';
       rows.add((
-        'Assigned rider',
+        context.l10n.assignedRider,
         riderValue,
       ));
     }
     if (delivery.assignedAt != null) {
       rows.add((
-        'Assigned at',
+        context.l10n.assignedAt,
         _formatDateTime(context, delivery.assignedAt),
       ));
     }
     if (delivery.assignmentExpiresAt != null) {
       rows.add((
-        'Assignment expires',
+        context.l10n.assignmentExpires,
         _formatDateTime(context, delivery.assignmentExpiresAt),
       ));
     }
     if (delivery.acceptedAt != null) {
       rows.add((
-        'Accepted at',
+        context.l10n.acceptedAt,
         _formatDateTime(context, delivery.acceptedAt),
       ));
     }
     if (delivery.pickedUpAt != null) {
       rows.add((
-        'Picked up at',
+        context.l10n.pickedUpAt,
         _formatDateTime(context, delivery.pickedUpAt),
       ));
     }
     if (delivery.deliveredAt != null) {
       rows.add((
-        'Delivered at',
+        context.l10n.deliveredAt,
         _formatDateTime(context, delivery.deliveredAt),
       ));
     }
     if (delivery.dispatcherId != null) {
-      rows.add(('Dispatcher ID', '#${delivery.dispatcherId}'));
+      rows.add((context.l10n.dispatcherId, '#${delivery.dispatcherId}'));
     }
     if (delivery.dispatchedAt != null) {
       rows.add((
-        'Dispatched at',
+        context.l10n.dispatchedAt,
         _formatDateTime(context, delivery.dispatchedAt),
       ));
     }
     if (_hasText(delivery.batchId)) {
-      rows.add(('Batch ID', delivery.batchId!.trim()));
+      rows.add((context.l10n.batchId, delivery.batchId!.trim()));
     }
     if (delivery.batchWindowStart != null) {
       rows.add((
-        'Batch window starts',
+        context.l10n.batchWindowStarts,
         _formatDateTime(context, delivery.batchWindowStart),
       ));
     }
     if (delivery.batchWindowEnd != null) {
       rows.add((
-        'Batch window ends',
+        context.l10n.batchWindowEnds,
         _formatDateTime(context, delivery.batchWindowEnd),
       ));
     }
     if (_hasText(delivery.assignmentGroupId)) {
-      rows.add(('Assignment group', delivery.assignmentGroupId!.trim()));
+      rows.add((context.l10n.assignmentGroup, delivery.assignmentGroupId!.trim()));
     }
     if (delivery.hoursAtBranch != null) {
-      rows.add(('Time at branch', '${delivery.hoursAtBranch} hours'));
+      rows.add((context.l10n.timeAtBranch, context.l10n.durationHours(delivery.hoursAtBranch!)));
     }
     if (delivery.cancelledAt != null) {
       rows.add((
-        'Cancelled at',
+        context.l10n.cancelledAt,
         _formatDateTime(context, delivery.cancelledAt),
       ));
     }
     if (delivery.cancelledBy != null) {
-      rows.add(('Cancelled by user ID', '#${delivery.cancelledBy}'));
+      rows.add((context.l10n.cancelledByUserId, '#${delivery.cancelledBy}'));
     }
     if (_hasText(delivery.cancellationReason)) {
-      rows.add(('Cancellation reason', delivery.cancellationReason!.trim()));
+      rows.add((context.l10n.cancellationReason, delivery.cancellationReason!.trim()));
     }
 
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.manage_history_rounded,
-        title: 'Assignment & activity',
+        title: context.l10n.assignmentActivity,
       ),
       const SizedBox(height: AppSpacing.sm),
       for (final (label, value) in rows)
@@ -1406,63 +1373,63 @@ class _DispatcherTicketSection extends StatelessWidget {
     final issuedAt = ticket.issuedAt ?? dispatchedAt ?? ticket.createdAt;
 
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.confirmation_number_rounded,
-        title: 'Provider dispatch',
+        title: context.l10n.providerDispatch,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _KeyValueRow(label: 'Ticket record ID', value: '#${ticket.id}'),
-      _KeyValueRow(label: 'Provider', value: ticket.providerName),
+      _KeyValueRow(label: context.l10n.ticketRecordId, value: '#${ticket.id}'),
+      _KeyValueRow(label: context.l10n.provider, value: ticket.providerName),
       _KeyValueRow(
-        label: 'Provider type',
+        label: context.l10n.providerType,
         value: ticket.providerTypeLabel,
       ),
       _KeyValueRow(
-        label: 'Ticket number',
+        label: context.l10n.ticketNumber,
         value: _hasText(ticket.ticketNumber)
             ? ticket.ticketNumber!.trim()
-            : 'Not entered',
+            : context.l10n.notEntered,
       ),
-      _KeyValueRow(label: 'Route from', value: ticket.routeFrom),
-      _KeyValueRow(label: 'Route to', value: ticket.routeTo),
+      _KeyValueRow(label: context.l10n.routeFrom, value: ticket.routeFrom),
+      _KeyValueRow(label: context.l10n.routeTo, value: ticket.routeTo),
       _KeyValueRow(
-        label: 'Transport fare',
+        label: context.l10n.transportFare,
         value: _formatMoney(ticket.transportFare, ticket.currency),
       ),
       _KeyValueRow(
-        label: 'Recorded by',
+        label: context.l10n.recordedBy,
         value: dispatcher?.isNotEmpty == true
             ? '$dispatcher (#${ticket.dispatcherId})'
-            : 'Manager #${ticket.dispatcherId}',
+            : context.l10n.managerLabel(ticket.dispatcherId),
       ),
       _KeyValueRow(
-        label: 'Dispatch time',
+        label: context.l10n.dispatchTime,
         value: _formatDateTime(context, issuedAt),
       ),
       _KeyValueRow(
-        label: 'Provider confirmation',
+        label: context.l10n.providerConfirmation,
         value: ticket.providerConfirmedAt == null
-            ? 'Not confirmed'
+            ? context.l10n.notConfirmed
             : _formatDateTime(context, ticket.providerConfirmedAt),
       ),
       if (ticket.providerConfirmedBy != null)
         _KeyValueRow(
-          label: 'Confirmed by user ID',
+          label: context.l10n.confirmedByUserId,
           value: '#${ticket.providerConfirmedBy}',
         ),
       if (_hasText(ticket.ticketImagePath))
-        const _KeyValueRow(
-          label: 'Ticket image',
-          value: 'Attachment recorded',
+        _KeyValueRow(
+          label: context.l10n.ticketImage,
+          value: context.l10n.attachmentRecorded,
         ),
       if (_hasText(ticket.notes))
         _KeyValueRow(
-          label: 'Dispatch notes',
+          label: context.l10n.dispatchNotes,
           value: ticket.notes!.trim(),
         ),
       if (ticket.updatedAt != null)
         _KeyValueRow(
-          label: 'Ticket record updated',
+          label: context.l10n.ticketRecordUpdated,
           value: _formatDateTime(context, ticket.updatedAt),
         ),
     ]);
@@ -1472,18 +1439,18 @@ class _DispatcherTicketSection extends StatelessWidget {
 bool _hasText(String? value) => value?.trim().isNotEmpty == true;
 
 String _formatMoney(double? amount, String currency) {
-  if (amount == null) return 'Not recorded';
+  if (amount == null) return messages.notRecorded;
   return '$currency ${amount.toStringAsFixed(0)}';
 }
 
 String _formatDateTime(BuildContext context, DateTime? value) {
-  if (value == null) return 'Not recorded';
+  if (value == null) return context.l10n.notRecorded;
   final localValue = value.toLocal();
   final date = MaterialLocalizations.of(context).formatMediumDate(localValue);
   final time = MaterialLocalizations.of(context).formatTimeOfDay(
     TimeOfDay.fromDateTime(localValue),
   );
-  return '$date at $time';
+  return context.l10n.at(date, time);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1499,7 +1466,7 @@ class _ItemsSection extends StatelessWidget {
     return _SurfaceCard(children: [
       _SectionTitle(
         icon: Icons.inventory_2_rounded,
-        title: 'Items (${delivery.items!.length})',
+        title: context.l10n.items(delivery.items!.length),
       ),
       const SizedBox(height: AppSpacing.sm),
       ...delivery.items!.map((item) => _ItemRow(item: item)),
@@ -1515,7 +1482,7 @@ class _ItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final itemLabel = item.isExgoReference
-        ? 'Order ID: ${item.exgoOrderId}'
+        ? context.l10n.orderIdWithValue(item.exgoOrderId!)
         : item.displayLabel;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
@@ -1577,7 +1544,7 @@ class _NotesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(icon: Icons.sticky_note_2_rounded, title: 'Notes'),
+      _SectionTitle(icon: Icons.sticky_note_2_rounded, title: context.l10n.notes),
       const SizedBox(height: AppSpacing.xs),
       Text(notes, style: Theme.of(context).textTheme.bodyMedium),
     ]);

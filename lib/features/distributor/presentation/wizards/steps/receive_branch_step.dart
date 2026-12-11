@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,7 +62,7 @@ class _ReceiveBranchStepState extends ConsumerState<ReceiveBranchStep> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const LoadingView(message: 'Loading branches…');
+      return LoadingView(message: context.l10n.loadingBranches);
     }
     if (_error != null) {
       return ErrorView(
@@ -72,18 +73,17 @@ class _ReceiveBranchStepState extends ConsumerState<ReceiveBranchStep> {
     if (_branches.isEmpty) {
       return Column(
         children: [
-          const Expanded(
+          Expanded(
             child: EmptyView(
-              title: 'No pickup branches available',
-              subtitle: 'Contact the platform owner — no active branches '
-                  'are currently accepting pickups.',
+              title: context.l10n.noPickupBranchesAvailable,
+              subtitle: context.l10n.contactThePlatformOwnerNoActiveBranchesAreCurrently,
               icon: Icons.store_mall_directory_outlined,
             ),
           ),
           WizardBottomBar(
-            backLabel: 'Cancel',
+            backLabel: context.l10n.cancel,
             onBack: widget.onBack,
-            nextLabel: 'Next',
+            nextLabel: context.l10n.next,
             onNext: null,
           ),
         ],
@@ -119,9 +119,9 @@ class _ReceiveBranchStepState extends ConsumerState<ReceiveBranchStep> {
             child: BranchOfficeHoursStatus(branch: _selected),
           ),
         WizardBottomBar(
-          backLabel: 'Cancel',
+          backLabel: context.l10n.cancel,
           onBack: widget.onBack,
-          nextLabel: 'Next',
+          nextLabel: context.l10n.next,
           onNext: _selected == null ||
                   !BranchOperatingHours.acceptsRequests(_selected)
               ? null

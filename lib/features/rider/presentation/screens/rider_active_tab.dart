@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +29,9 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
     final tasksAsync = ref.watch(riderTasksProvider);
 
     return tasksAsync.when(
-      loading: () => const LoadingView(message: 'Loading active deliveries…'),
+      loading: () => LoadingView(message: context.l10n.loadingActiveDeliveries),
       error: (_, __) => ErrorView(
-        message: 'Could not load active deliveries.',
+        message: context.l10n.couldNotLoadActiveDeliveries,
         onRetry: () => ref.invalidate(riderTasksProvider),
       ),
       data: (_) => _buildContent(context),
@@ -88,20 +89,18 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Pickup package?'),
+        title: Text(messages.pickupPackageLabel),
         content: Text(
-          'Confirm you have collected ${delivery.trackingId} from the '
-          'branch. Only tap Pickup once the package is physically in '
-          'your hands.',
+          messages.confirmYouHaveCollectedFromTheBranchOnlyTap(delivery.trackingId),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(messages.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Pickup'),
+            child: Text(messages.pickup),
           ),
         ],
       ),
@@ -139,7 +138,7 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
     ref.invalidate(riderTasksProvider);
     ref.invalidate(riderHomeProvider);
     _showSnackbar(
-      'Package picked up. Confirm delivery when you hand it over.',
+      context.l10n.packagePickedUpConfirmDeliveryWhenYouHandIt,
     );
   }
 
@@ -147,19 +146,18 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Confirm delivery?'),
+        title: Text(messages.confirmDeliveryLabel),
         content: Text(
-          'Confirm that ${delivery.trackingId} has been handed over to '
-          'the recipient. This completes the delivery.',
+          messages.confirmThatHasBeenHandedOverToTheRecipient(delivery.trackingId),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(messages.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Confirm'),
+            child: Text(messages.confirm),
           ),
         ],
       ),
@@ -196,7 +194,7 @@ class _RiderActiveTabState extends ConsumerState<RiderActiveTab> {
   void _handleDeliverSuccess() {
     ref.invalidate(riderTasksProvider);
     ref.invalidate(riderHomeProvider);
-    _showSnackbar('Delivery completed. Nice work!');
+    _showSnackbar(context.l10n.deliveryCompletedNiceWork);
   }
 
   bool _handleIfVerificationRequired({
@@ -302,7 +300,7 @@ class _ActiveDeliveryCard extends StatelessWidget {
               if (delivery.pickupAddress != null)
                 _AddressRow(
                   icon: Icons.warehouse_outlined,
-                  label: 'Pickup',
+                  label: context.l10n.pickup,
                   value: delivery.pickupAddress!,
                 ),
               if (_destinationLabel() != null) ...[
@@ -310,7 +308,7 @@ class _ActiveDeliveryCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xxs),
                 _AddressRow(
                   icon: Icons.place_outlined,
-                  label: 'Drop at',
+                  label: context.l10n.dropAt,
                   value: _destinationLabel()!,
                 ),
               ],
@@ -380,7 +378,7 @@ class _ActiveDeliveryCard extends StatelessWidget {
         parts.add(delivery.destinationDistrict!);
       }
       if (parts.isNotEmpty) return parts.join(' · ');
-      return 'Regional destination';
+      return messages.regionalDestination;
     }
     return delivery.destinationAddress;
   }
@@ -446,8 +444,8 @@ class _PrimaryCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, icon, onTap) = status == DeliveryStatus.accepted
-        ? ('Pickup package', Icons.inventory_2_rounded, onPickup)
-        : ('Confirm delivery', Icons.check_circle_rounded, onDeliver);
+        ? (context.l10n.pickupPackage, Icons.inventory_2_rounded, onPickup)
+        : (context.l10n.confirmDelivery, Icons.check_circle_rounded, onDeliver);
 
     return SizedBox(
       height: 44,
@@ -464,7 +462,7 @@ class _PrimaryCta extends StatelessWidget {
               )
             : Icon(icon, size: 18),
         label: Text(
-          isBusy ? 'Please wait…' : label,
+          isBusy ? context.l10n.pleaseWait : label,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         style: ElevatedButton.styleFrom(
@@ -503,13 +501,13 @@ class _EmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No active deliveries',
+          context.l10n.noActiveDeliveries,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Accept a task from the Tasks tab to see it here.',
+          context.l10n.acceptATaskFromTheTasksTabToSee,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),

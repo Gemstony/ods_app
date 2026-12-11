@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../data/models/delivery.dart';
@@ -17,10 +18,10 @@ class DistributorDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
-      title: 'Distributor',
+      title: context.l10n.distributor,
       tabs: [
         RoleDashboardTab(
-          label: 'Home',
+          label: context.l10n.home,
           icon: Icons.home_rounded,
           body: const DistributorHomeTab(),
           floatingActionButton: Builder(
@@ -49,29 +50,29 @@ class DistributorDashboardScreen extends StatelessWidget {
                     ..clearSnackBars()
                     ..showSnackBar(SnackBar(
                       content: Text(
-                        'Delivery ${delivery.trackingId} created. '
-                        'Complete payment to confirm.',
+                        fabContext.l10n.deliveryCreatedCompletePaymentToConfirm(
+                            delivery.trackingId),
                       ),
                     ));
                 }
               },
               icon: const Icon(Icons.add),
-              label: const Text('New delivery'),
+              label: Text(context.l10n.newDelivery),
             ),
           ),
         ),
-        const RoleDashboardTab(
-          label: 'Hours',
+        RoleDashboardTab(
+          label: context.l10n.hours,
           icon: Icons.schedule_rounded,
           body: DistributorOfficeHoursTab(),
         ),
-        const RoleDashboardTab(
-          label: 'History',
+        RoleDashboardTab(
+          label: context.l10n.history,
           icon: Icons.receipt_long_rounded,
           body: DistributorHistoryTab(),
         ),
-        const RoleDashboardTab(
-          label: 'Profile',
+        RoleDashboardTab(
+          label: context.l10n.profile,
           icon: Icons.person_rounded,
           body: DistributorProfileTab(),
         ),

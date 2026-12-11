@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +17,7 @@ class OwnerPayoutsScreen extends ConsumerWidget {
     final filter = ref.watch(payoutsFilterProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payouts')),
+      appBar: AppBar(title: Text(context.l10n.payouts)),
       body: Column(
         children: [
           _FilterBar(
@@ -28,16 +29,16 @@ class OwnerPayoutsScreen extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: async.when(
-              loading: () => const LoadingView(message: 'Loading payouts…'),
+              loading: () => LoadingView(message: context.l10n.loadingPayouts),
               error: (_, __) => ErrorView(
-                message: 'Could not load payouts.',
+                message: context.l10n.couldNotLoadPayouts,
                 onRetry: () => ref.invalidate(ownerPayoutsProvider),
               ),
               data: (entries) {
                 if (entries.isEmpty) {
-                  return const EmptyView(
-                    title: 'No payouts',
-                    subtitle: 'Payout batches will appear here.',
+                  return EmptyView(
+                    title: context.l10n.noPayouts,
+                    subtitle: context.l10n.payoutBatchesWillAppearHere,
                     icon: Icons.account_balance_wallet_outlined,
                   );
                 }
@@ -97,7 +98,7 @@ class _FilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _chip('All', filter.statuses.isEmpty, onClear),
+            _chip(context.l10n.all, filter.statuses.isEmpty, onClear),
             const SizedBox(width: 6),
             for (final s in _statuses) ...[
               _chip(_label(s), filter.statuses.contains(s), () {
@@ -124,7 +125,7 @@ class _FilterBar extends StatelessWidget {
   }
 
   static String _label(String s) =>
-      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+      messages.codeLabel(s);
 }
 
 class _PayoutRow extends StatelessWidget {
@@ -150,7 +151,7 @@ class _PayoutRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  p.reference ?? 'Payout #${p.id}',
+                  p.reference ?? context.l10n.payout(p.id),
                   style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     fontFamily: 'monospace',
@@ -185,7 +186,7 @@ class _PayoutRow extends StatelessWidget {
               ] else
                 const Spacer(),
               Text(
-                p.status.name,
+                p.statusLabel,
                 style: text.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: p.status.name == 'paid'

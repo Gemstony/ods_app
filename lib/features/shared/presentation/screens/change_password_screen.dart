@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +63,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       onSuccess: (_) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password changed successfully.')),
+          SnackBar(content: Text(messages.passwordChangedSuccessfully)),
         );
       },
       onFailure: _handleFailure,
@@ -91,7 +92,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(title: Text(context.l10n.changePassword)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -101,20 +102,20 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             children: [
               AppTextField(
                 controller: _currentController,
-                label: 'Current password',
+                label: context.l10n.currentPassword,
                 obscureText: true,
                 prefixIcon: Icons.lock_outline_rounded,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
                     _serverErrors['current_password'] ??
-                    Validators.required(v, label: 'Current password'),
+                    Validators.required(v, label: context.l10n.currentPassword),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _passwordController,
-                label: 'New password',
-                hint: 'At least 8 characters',
+                label: context.l10n.newPassword,
+                hint: context.l10n.atLeast8Characters,
                 obscureText: true,
                 prefixIcon: Icons.lock_outline_rounded,
                 enabled: !_submitting,
@@ -126,7 +127,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _passwordConfirmController,
-                label: 'Confirm new password',
+                label: context.l10n.confirmNewPassword,
                 obscureText: true,
                 prefixIcon: Icons.lock_outline_rounded,
                 enabled: !_submitting,
@@ -137,7 +138,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: 'Change password',
+                label: context.l10n.changePassword,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),

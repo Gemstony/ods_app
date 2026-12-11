@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/role_dashboard_scaffold.dart';
@@ -13,30 +14,30 @@ class ManagerDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
-      title: 'Manager',
-      tabs: const [
+      title: context.l10n.manager,
+      tabs: [
         RoleDashboardTab(
-          label: 'Home',
+          label: context.l10n.home,
           icon: Icons.dashboard_rounded,
           body: ManagerHomeTab(),
         ),
         RoleDashboardTab(
-          label: 'Deliveries',
+          label: context.l10n.deliveries,
           icon: Icons.local_shipping_rounded,
           body: ManagerDeliveriesTab(),
         ),
         RoleDashboardTab(
-          label: 'Regional',
+          label: context.l10n.regional,
           icon: Icons.route_rounded,
           body: ManagerRegionalTab(),
         ),
         RoleDashboardTab(
-          label: 'Packages',
+          label: context.l10n.packages,
           icon: Icons.inventory_2_rounded,
           body: ManagerPackagesTab(),
         ),
         RoleDashboardTab(
-          label: 'Settings',
+          label: context.l10n.settings,
           icon: Icons.settings_rounded,
           body: ManagerSettingsTab(),
         ),

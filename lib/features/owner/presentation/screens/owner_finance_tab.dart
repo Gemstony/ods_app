@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,9 +21,9 @@ class OwnerFinanceTab extends ConsumerWidget {
     final async = ref.watch(ownerFinanceProvider);
 
     return async.when(
-      loading: () => const LoadingView(message: 'Loading finance summary…'),
+      loading: () => LoadingView(message: context.l10n.loadingFinanceSummary),
       error: (_, __) => ErrorView(
-        message: 'Could not load finance summary.',
+        message: context.l10n.couldNotLoadFinanceSummary,
         onRetry: () => ref.invalidate(ownerFinanceProvider),
       ),
       data: (summary) => RefreshIndicator(
@@ -64,13 +65,13 @@ class _RevenueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(
-      title: 'Revenue',
+      title: context.l10n.revenue,
       icon: Icons.trending_up_rounded,
       children: [
-        _kv(context, 'Today', _tsh(summary.revenue.todayTsh)),
-        _kv(context, 'This week', _tsh(summary.revenue.thisWeekTsh)),
-        _kv(context, 'This month', _tsh(summary.revenue.thisMonthTsh)),
-        _kv(context, 'All time', _tsh(summary.revenue.allTimeTsh)),
+        _kv(context, context.l10n.today, _tsh(summary.revenue.todayTsh)),
+        _kv(context, context.l10n.thisWeek, _tsh(summary.revenue.thisWeekTsh)),
+        _kv(context, context.l10n.thisMonth, _tsh(summary.revenue.thisMonthTsh)),
+        _kv(context, context.l10n.allTime, _tsh(summary.revenue.allTimeTsh)),
       ],
     );
   }
@@ -88,7 +89,7 @@ class _PayablesCard extends StatelessWidget {
     final p = summary.payables;
 
     return _Card(
-      title: 'Outstanding payables',
+      title: context.l10n.outstandingPayables,
       icon: Icons.receipt_long_rounded,
       children: [
         // Prominent total chip
@@ -104,7 +105,7 @@ class _PayablesCard extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                'Total owed',
+                context.l10n.totalOwed,
                 style: text.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
@@ -123,22 +124,22 @@ class _PayablesCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _Subsection(
-          label: 'Rider earnings',
+          label: context.l10n.riderEarnings,
           rows: [
-            _kv(context, 'Pending', _tsh(p.riderPendingTsh)),
-            _kv(context, 'Approved', _tsh(p.riderApprovedTsh)),
+            _kv(context, context.l10n.pending, _tsh(p.riderPendingTsh)),
+            _kv(context, context.l10n.approved, _tsh(p.riderApprovedTsh)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         _Subsection(
-          label: 'Dispatcher earnings',
+          label: context.l10n.dispatcherEarnings,
           rows: [
-            _kv(context, 'Pending', _tsh(p.dispatcherPendingTsh)),
-            _kv(context, 'Approved', _tsh(p.dispatcherApprovedTsh)),
+            _kv(context, context.l10n.pending, _tsh(p.dispatcherPendingTsh)),
+            _kv(context, context.l10n.approved, _tsh(p.dispatcherApprovedTsh)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        _kv(context, 'Transport fare owed', _tsh(p.transportFareOwedTsh)),
+        _kv(context, context.l10n.transportFareOwed, _tsh(p.transportFareOwedTsh)),
       ],
     );
   }
@@ -179,17 +180,17 @@ class _PayoutsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = summary.payouts;
     return _Card(
-      title: 'Payouts',
+      title: context.l10n.payouts,
       icon: Icons.account_balance_wallet_rounded,
       children: [
         _kv(
           context,
-          'This month',
+          context.l10n.thisMonth,
           '${p.thisMonthCount} · ${_tsh(p.thisMonthTsh)}',
         ),
         _kv(
           context,
-          'Pending',
+          context.l10n.pending,
           '${p.pendingCount} · ${_tsh(p.pendingTsh)}',
         ),
       ],
@@ -206,22 +207,22 @@ class _CostsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(
-      title: 'Costs',
+      title: context.l10n.costs,
       icon: Icons.money_off_rounded,
       children: [
         _kv(
           context,
-          'Transport paid',
+          context.l10n.transportPaid,
           _tsh(summary.transportPaid.thisMonthTsh),
         ),
         _kv(
           context,
-          'Expenses (month)',
+          context.l10n.expensesMonth,
           _tsh(summary.expenses.thisMonthTsh),
         ),
         _kv(
           context,
-          'Expenses (total)',
+          context.l10n.expensesTotal,
           _tsh(summary.expenses.allTimeTsh),
         ),
       ],
@@ -239,24 +240,24 @@ class _ReconciliationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = summary.reconciliation;
     return _Card(
-      title: 'Reconciliation',
+      title: context.l10n.reconciliation,
       icon: Icons.balance_rounded,
       children: [
-        _kv(context, 'Revenue', _tsh(r.revenueThisMonthTsh)),
+        _kv(context, context.l10n.revenue, _tsh(r.revenueThisMonthTsh)),
         // U+2212 MINUS SIGN (not ASCII hyphen). Matches the test.
-        _kv(context, '\u2212 Payouts', _tsh(r.minusPayoutsThisMonthTsh)),
+        _kv(context, context.l10n.payoutsLabel, _tsh(r.minusPayoutsThisMonthTsh)),
         _kv(
           context,
-          '\u2212 Transport paid',
+          context.l10n.transportPaidLabel,
           _tsh(r.minusTransportPaidThisMonthTsh),
         ),
-        _kv(context, '\u2212 Expenses', _tsh(r.minusExpensesThisMonthTsh)),
+        _kv(context, context.l10n.expenses, _tsh(r.minusExpensesThisMonthTsh)),
         const Divider(height: 20),
         Row(
           children: [
             Expanded(
               child: Text(
-                'Operating surplus',
+                context.l10n.operatingSurplus,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -286,14 +287,14 @@ class _RecentPayoutsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return _Card(
-      title: 'Recent payouts',
+      title: context.l10n.recentPayouts,
       icon: Icons.history_rounded,
       children: [
         if (summary.recentPayouts.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Text(
-              'No payouts recorded yet.',
+              context.l10n.noPayoutsRecordedYet,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
                 fontStyle: FontStyle.italic,
@@ -340,8 +341,8 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = status.isEmpty
-        ? 'Unknown'
-        : status[0].toUpperCase() + status.substring(1);
+        ? context.l10n.unknown
+        : context.l10n.codeLabel(status);
     final (fg, bg) = switch (status) {
       'paid' => (AppColors.success, AppColors.successSurface),
       'pending' || 'processing' => (
@@ -404,12 +405,12 @@ Widget _kv(BuildContext context, String label, String value) {
 String _tsh(double amount) {
   final abs = amount.abs();
   if (abs >= 1000000) {
-    return 'TZS ${(amount / 1000000).toStringAsFixed(1)}M';
+    return messages.tzsM((amount / 1000000).toStringAsFixed(1));
   }
   if (abs >= 1000) {
-    return 'TZS ${(amount / 1000).toStringAsFixed(1)}k';
+    return messages.tzsK((amount / 1000).toStringAsFixed(1));
   }
-  return 'TZS ${amount.toStringAsFixed(0)}';
+  return messages.tzs(amount.toStringAsFixed(0));
 }
 
 class _Card extends StatelessWidget {

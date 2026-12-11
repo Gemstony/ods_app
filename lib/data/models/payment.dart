@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// Which stage of a payment this record represents.
@@ -16,9 +17,9 @@ enum PaymentStage {
   bool get isRegionalStage => this != PaymentStage.full;
 
   String get displayLabel => switch (this) {
-        PaymentStage.full => 'Full payment',
-        PaymentStage.ods_fee => 'ODS delivery fee',
-        PaymentStage.transport_fare => 'Transport fare',
+        PaymentStage.full => messages.fullPayment,
+        PaymentStage.ods_fee => messages.odsDeliveryFee,
+        PaymentStage.transport_fare => messages.transportFare,
       };
 }
 
@@ -35,9 +36,9 @@ enum PaymentMethod {
   }
 
   String get displayLabel => switch (this) {
-        PaymentMethod.clickpesa => 'ClickPesa',
-        PaymentMethod.cash => 'Cash',
-        PaymentMethod.manual => 'Manual',
+        PaymentMethod.clickpesa => messages.clickpesa,
+        PaymentMethod.cash => messages.cash,
+        PaymentMethod.manual => messages.manual,
       };
 }
 
@@ -69,14 +70,14 @@ enum PaymentStatus {
   bool get isInFlight => this == pending || this == processing;
 
   String get displayLabel => switch (this) {
-        PaymentStatus.pending => 'Pending',
-        PaymentStatus.processing => 'Processing',
-        PaymentStatus.completed => 'Completed',
-        PaymentStatus.failed => 'Failed',
-        PaymentStatus.cancelled => 'Cancelled',
-        PaymentStatus.refunded => 'Refunded',
-        PaymentStatus.expired => 'Expired',
-        PaymentStatus.unknown => 'Unknown',
+        PaymentStatus.pending => messages.pending,
+        PaymentStatus.processing => messages.processing,
+        PaymentStatus.completed => messages.completed,
+        PaymentStatus.failed => messages.failed,
+        PaymentStatus.cancelled => messages.cancelled,
+        PaymentStatus.refunded => messages.refunded,
+        PaymentStatus.expired => messages.expired,
+        PaymentStatus.unknown => messages.unknown,
       };
 }
 

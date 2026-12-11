@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -57,17 +58,18 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
     final query = _searchController.text.trim();
     if (!widget.enabled || _isSearching) return;
     if (query.length < 3) {
-      setState(() => _searchError = 'Enter at least 3 characters to search.');
+      setState(() => _searchError = messages.enterAtLeast3CharactersToSearch);
       return;
     }
 
-    final cacheKey = query.toLowerCase();
+    final language = Localizations.localeOf(context).languageCode;
+    final cacheKey = '$language:${query.toLowerCase()}';
     final cachedResults = _searchCache[cacheKey];
     if (cachedResults != null) {
       setState(() {
         _results = cachedResults;
         _searchError =
-            cachedResults.isEmpty ? 'No places found. Try another name.' : null;
+            cachedResults.isEmpty ? messages.noPlacesFoundTryAnotherName : null;
       });
       return;
     }
@@ -98,7 +100,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
           'countrycodes': 'tz',
           'viewbox': _viewbox,
           'bounded': 1,
-          'accept-language': 'en',
+          'accept-language': language,
         },
       );
 
@@ -114,16 +116,16 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
       setState(() {
         _results = places;
         _searchError =
-            places.isEmpty ? 'No places found. Try another name.' : null;
+            places.isEmpty ? messages.noPlacesFoundTryAnotherName : null;
       });
     } on DioException {
       if (!mounted) return;
       setState(() => _searchError =
-          'Search is unavailable. Check your connection and try again.');
+          messages.searchIsUnavailableCheckYourConnectionAndTryAgain);
     } catch (_) {
       if (!mounted) return;
       setState(() =>
-          _searchError = 'Could not read search results. Please try again.');
+          _searchError = messages.couldNotReadSearchResultsPleaseTryAgain);
     } finally {
       if (mounted) setState(() => _isSearching = false);
     }
@@ -161,14 +163,14 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
         initialValue: widget.initialPosition,
         validator: (value) =>
             widget.errorText ??
-            (value == null ? 'Select a location on the map.' : null),
+            (value == null ? context.l10n.selectALocationOnTheMap : null),
         builder: (field) {
           final selected = field.value;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Select location',
+                context.l10n.selectLocation,
                 style: Theme.of(context)
                     .textTheme
                     .titleSmall
@@ -176,7 +178,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Search by place name or tap the map. Map data © OpenStreetMap contributors.',
+                context.l10n.searchByPlaceNameOrTapTheMapMap,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 10),
@@ -193,9 +195,9 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
                           setState(() => _searchError = null);
                         }
                       },
-                      decoration: const InputDecoration(
-                        labelText: 'Search place or address',
-                        hintText: 'e.g. Kariakoo Market',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.searchPlaceOrAddress,
+                        hintText: context.l10n.eGKariakooMarket,
                         prefixIcon: Icon(Icons.search),
                         border: OutlineInputBorder(),
                       ),
@@ -214,7 +216,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Search'),
+                          : Text(context.l10n.search),
                     ),
                   ),
                 ],
@@ -311,7 +313,7 @@ class _DarEsSalaamMapPickerState extends State<DarEsSalaamMapPicker> {
               if (selected != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Selected: ${selected.latitude.toStringAsFixed(6)}, ${selected.longitude.toStringAsFixed(6)}',
+                  context.l10n.selected(selected.latitude.toStringAsFixed(6), selected.longitude.toStringAsFixed(6)),
                 ),
               ],
               if (field.errorText != null) ...[

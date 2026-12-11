@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -46,7 +47,7 @@ class PaymentSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Fee breakdown',
+            context.l10n.feeBreakdown,
             style: text.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: AppColors.onSurface,
@@ -56,7 +57,7 @@ class PaymentSummary extends StatelessWidget {
 
           _lineItem(
             context,
-            label: 'ODS delivery fee',
+            label: context.l10n.odsDeliveryFee,
             amount: delivery.odsDeliveryFee!,
             currency: delivery.currency,
           ),
@@ -65,7 +66,7 @@ class PaymentSummary extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             _lineItem(
               context,
-              label: 'Bus / cargo fare',
+              label: context.l10n.busCargoFare,
               amount: delivery.busCargoFare!,
               currency: delivery.currency,
             ),
@@ -75,7 +76,7 @@ class PaymentSummary extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             _lineItem(
               context,
-              label: delivery.discountReason ?? 'Discount',
+              label: delivery.discountReason ?? context.l10n.discount,
               amount: -delivery.discountAmount,
               currency: delivery.currency,
               isNegative: true,
@@ -89,7 +90,7 @@ class PaymentSummary extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Total',
+                context.l10n.total,
                 style: text.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
@@ -130,7 +131,7 @@ class PaymentSummary extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
-            'Calculating fee…',
+            messages.calculatingFee,
             style: text.bodyMedium?.copyWith(
               color: AppColors.onSurfaceMuted,
             ),

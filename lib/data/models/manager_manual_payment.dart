@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// One pending manual payment as exposed by
@@ -60,15 +61,15 @@ class ManagerManualPayment {
   String get amountLabel => '$currency ${amount.toStringAsFixed(0)}';
 
   String get methodLabel => switch (method) {
-        'cash' => 'Cash',
-        'manual' => 'Manual',
+        'cash' => messages.cash,
+        'manual' => messages.manual,
         _ => method,
       };
 
   String get stageLabel => switch (stage) {
-        'full' => 'Full payment',
-        'ods_fee' => 'ODS fee',
-        'transport_fare' => 'Transport fare',
+        'full' => messages.fullPayment,
+        'ods_fee' => messages.odsFee,
+        'transport_fare' => messages.transportFare,
         _ => stage,
       };
 }
@@ -97,13 +98,15 @@ class ManualPaymentDeliveryRef {
 
 class ManualPaymentUserRef {
   final int id;
-  final String name;
+  final String? _name;
+  String get name => _name ?? messages.unknown;
 
-  const ManualPaymentUserRef({required this.id, required this.name});
+  const ManualPaymentUserRef({required this.id, required String? name})
+      : _name = name;
 
   factory ManualPaymentUserRef.fromJson(Map<String, dynamic> json) =>
       ManualPaymentUserRef(
         id: asInt(json['id']),
-        name: (json['name'] as String?) ?? 'Unknown',
+        name: json['name'] as String?,
       );
 }

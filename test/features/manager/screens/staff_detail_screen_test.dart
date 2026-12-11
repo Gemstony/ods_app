@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
 import 'package:ods_app/core/network/api_result.dart';
@@ -61,6 +62,7 @@ Widget _wrap(StaffRepository repo) => ProviderScope(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   testWidgets('renders staff info', (tester) async {
     _useLargeViewport(tester);
@@ -69,13 +71,12 @@ void main() {
 
     expect(find.text('Test Staff'), findsWidgets);
     expect(find.text('staff@ods.test'), findsOneWidget);
-    expect(find.text('receiver'), findsOneWidget);
+    expect(find.text('Receiver'), findsOneWidget);
   });
 
   testWidgets('active user shows Suspend button', (tester) async {
     _useLargeViewport(tester);
-    await tester
-        .pumpWidget(_wrap(_FakeRepo(user: _user(status: 'active'))));
+    await tester.pumpWidget(_wrap(_FakeRepo(user: _user(status: 'active'))));
     await tester.pumpAndSettle();
 
     expect(find.text('Suspend account'), findsOneWidget);
@@ -84,8 +85,7 @@ void main() {
 
   testWidgets('suspended user shows Reactivate button', (tester) async {
     _useLargeViewport(tester);
-    await tester
-        .pumpWidget(_wrap(_FakeRepo(user: _user(status: 'suspended'))));
+    await tester.pumpWidget(_wrap(_FakeRepo(user: _user(status: 'suspended'))));
     await tester.pumpAndSettle();
 
     expect(find.text('Reactivate account'), findsOneWidget);

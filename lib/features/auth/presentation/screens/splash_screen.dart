@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +66,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 child: Image.asset(
                   'assets/images/logo.png',
                   fit: BoxFit.contain,
-                  semanticLabel: 'ODS logo',
+                  semanticLabel: context.l10n.odsLogo,
                 ),
               ),
               const SizedBox(height: 16),
@@ -79,9 +80,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                AppConfig.appTagline,
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+              Text(
+                context.l10n.tagline,
+                style: const TextStyle(color: Colors.white70, fontSize: 14),
               ),
             ],
           ),

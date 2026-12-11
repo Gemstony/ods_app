@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,9 +26,9 @@ class ReceiverHistoryTab extends ConsumerWidget {
     final async = ref.watch(receiverHistoryProvider);
 
     return async.when(
-      loading: () => const LoadingView(message: 'Loading history…'),
+      loading: () => LoadingView(message: context.l10n.loadingHistory),
       error: (_, __) => ErrorView(
-        message: 'Could not load history.',
+        message: context.l10n.couldNotLoadHistory,
         onRetry: () => ref.invalidate(receiverHistoryProvider),
       ),
       data: (_) => _buildContent(context, ref),
@@ -124,13 +125,13 @@ class _FilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _chip('All', null),
+            _chip(context.l10n.all, null),
             const SizedBox(width: 6),
-            _chip('Picked up', DeliveryStatus.picked_up),
+            _chip(context.l10n.pickedUp, DeliveryStatus.picked_up),
             const SizedBox(width: 6),
-            _chip('Dispatched', DeliveryStatus.dispatched),
+            _chip(context.l10n.dispatched, DeliveryStatus.dispatched),
             const SizedBox(width: 6),
-            _chip('Delivered', DeliveryStatus.delivered),
+            _chip(context.l10n.delivered, DeliveryStatus.delivered),
           ],
         ),
       ),
@@ -183,10 +184,10 @@ class _ActionTimestampTrailing extends StatelessWidget {
   }
 
   static String _actionLabel(DeliveryStatus status) => switch (status) {
-        DeliveryStatus.picked_up => 'Released',
-        DeliveryStatus.dispatched => 'Dispatched',
-        DeliveryStatus.delivered => 'Delivered',
-        _ => 'Updated',
+        DeliveryStatus.picked_up => messages.released,
+        DeliveryStatus.dispatched => messages.dispatched,
+        DeliveryStatus.delivered => messages.delivered,
+        _ => messages.updated,
       };
 
   static DateTime? _actionTime(Delivery d) => switch (d.status) {
@@ -200,10 +201,10 @@ class _ActionTimestampTrailing extends StatelessWidget {
   static String _relativeTime(DateTime? dt) {
     if (dt == null) return '—';
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return messages.justNow;
+    if (diff.inMinutes < 60) return messages.mAgo(diff.inMinutes);
+    if (diff.inHours < 24) return messages.hAgo(diff.inHours);
+    if (diff.inDays < 7) return messages.dAgo(diff.inDays);
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 }
@@ -232,14 +233,13 @@ class _NoHistoryState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No handovers yet',
+          context.l10n.noHandoversYet,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Packages you release and regional deliveries you dispatch '
-          'will appear here.',
+          context.l10n.packagesYouReleaseAndRegionalDeliveriesYouDispatchWill,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
@@ -269,7 +269,7 @@ class _FilterEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No handovers match your filter',
+          context.l10n.noHandoversMatchYourFilter,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
@@ -277,7 +277,7 @@ class _FilterEmptyState extends StatelessWidget {
         TextButton.icon(
           onPressed: onClear,
           icon: const Icon(Icons.clear_rounded, size: 18),
-          label: const Text('Clear filter'),
+          label: Text(context.l10n.clearFilter),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,7 +142,7 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
         ref.invalidate(ownerPricingConfigProvider);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pricing configuration saved.')),
+          SnackBar(content: Text(messages.pricingConfigurationSaved)),
         );
       },
       onFailure: (failure) {
@@ -160,11 +161,11 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
     final configAsync = ref.watch(ownerPricingConfigProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pricing configuration')),
+      appBar: AppBar(title: Text(context.l10n.pricingConfiguration)),
       body: configAsync.when(
         loading: () => const LoadingView(),
         error: (_, __) => ErrorView(
-          message: 'Could not load pricing config.',
+          message: context.l10n.couldNotLoadPricingConfig,
           onRetry: () => ref.invalidate(ownerPricingConfigProvider),
         ),
         data: (config) {
@@ -177,57 +178,57 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
                 padding: const EdgeInsets.all(AppSpacing.screenH),
                 children: [
                   _section(
-                    'Local delivery',
-                    'Same-day deliveries within the branch\'s service area.',
+                    context.l10n.localDelivery,
+                    context.l10n.sameDayDeliveriesWithinTheBranchSServiceArea,
                     [
-                      _numField('local_rate_per_km', 'Rate per km', 'TZS',
+                      _numField('local_rate_per_km', context.l10n.ratePerKm, 'TZS',
                           decimal: true),
-                      _numField('local_minimum_fee', 'Minimum fee', 'TZS'),
+                      _numField('local_minimum_fee', context.l10n.minimumFee, 'TZS'),
                       _numField('local_rounding_increment',
-                          'Rounding increment', 'TZS',
+                          context.l10n.roundingIncrement, 'TZS',
                           integer: true,
-                          hint: 'Round up to the next increment'),
+                          hint: context.l10n.roundUpToTheNextIncrement),
                     ],
                   ),
                   _section(
-                    'Regional delivery',
-                    'Set the ODS regional fee. Bus/cargo fare is paid separately to the transport provider outside the app.',
+                    context.l10n.regionalDelivery,
+                    context.l10n.setTheOdsRegionalFeeBusCargoFareIs,
                     [
-                      _numField('regional_base_fee', 'ODS fee base', 'TZS'),
-                      _numField('regional_minimum_fee', 'Minimum fee', 'TZS'),
+                      _numField('regional_base_fee', context.l10n.odsFeeBase, 'TZS'),
+                      _numField('regional_minimum_fee', context.l10n.minimumFee, 'TZS'),
                       _numField('regional_rounding_increment',
-                          'Rounding increment', 'TZS',
+                          context.l10n.roundingIncrement, 'TZS',
                           integer: true),
                     ],
                   ),
                   _section(
-                    'Compensation',
-                    'Rider earning percentages and dispatcher pay model.',
+                    context.l10n.compensation,
+                    context.l10n.riderEarningPercentagesAndDispatcherPayModel,
                     [
-                      _numField('rider_baseline_percent', 'Rider baseline', '%',
+                      _numField('rider_baseline_percent', context.l10n.riderBaseline, '%',
                           decimal: true),
-                      _numField('rider_bonus_percent', 'Rider bonus', '%',
+                      _numField('rider_bonus_percent', context.l10n.riderBonus, '%',
                           decimal: true,
-                          hint: 'Additional-order bonus on top of baseline'),
+                          hint: context.l10n.additionalOrderBonusOnTopOfBaseline),
                       _dispatcherModelField(),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.flatPerPackage)
                         _numField('dispatcher_flat_fee',
-                            'Dispatcher fee per package', 'TZS'),
+                            context.l10n.dispatcherFeePerPackage, 'TZS'),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.shiftAllowance)
                         _numField('dispatcher_shift_allowance',
-                            'Shift allowance', 'TZS'),
+                            context.l10n.shiftAllowance, 'TZS'),
                       if (_dispatcherModel ==
                           DispatcherCompensationModel.percentOfFee)
                         _numField(
-                            'dispatcher_percent', 'Dispatcher percent', '%',
+                            'dispatcher_percent', context.l10n.dispatcherPercent, '%',
                             decimal: true),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
-                    label: 'Save changes',
+                    label: context.l10n.saveChanges,
                     onPressed: _submitting ? null : () => _onSave(config),
                     isLoading: _submitting,
                   ),
@@ -305,12 +306,12 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
       ],
       validator: (v) {
         final text = v?.trim() ?? '';
-        if (text.isEmpty) return '$label is required.';
+        if (text.isEmpty) return context.l10n.isRequired(label);
         final parsed = integer ? int.tryParse(text) : double.tryParse(text);
-        if (parsed == null) return 'Enter a valid number.';
-        if (parsed < 0) return 'Must be non-negative.';
+        if (parsed == null) return context.l10n.enterAValidNumber;
+        if (parsed < 0) return context.l10n.mustBeNonNegative;
         if (meta['max'] != null && parsed > meta['max']!) {
-          return 'Must be at most ${meta['max']}.';
+          return context.l10n.mustBeAtMost(meta['max']!);
         }
         return null;
       },
@@ -330,7 +331,7 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Dispatcher compensation model',
+          context.l10n.dispatcherCompensationModel,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -339,18 +340,18 @@ class _PricingConfigScreenState extends ConsumerState<PricingConfigScreen> {
         DropdownButtonFormField<DispatcherCompensationModel>(
           initialValue: _dispatcherModel,
           decoration: const InputDecoration(),
-          items: const [
+          items: [
             DropdownMenuItem(
               value: DispatcherCompensationModel.flatPerPackage,
-              child: Text('Fixed amount per package'),
+              child: Text(context.l10n.fixedAmountPerPackage),
             ),
             DropdownMenuItem(
               value: DispatcherCompensationModel.shiftAllowance,
-              child: Text('Shift allowance'),
+              child: Text(context.l10n.shiftAllowance),
             ),
             DropdownMenuItem(
               value: DispatcherCompensationModel.percentOfFee,
-              child: Text('Percentage of fee'),
+              child: Text(context.l10n.percentageOfFee),
             ),
           ],
           onChanged: _submitting

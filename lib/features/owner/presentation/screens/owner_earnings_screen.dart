@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +17,7 @@ class OwnerEarningsScreen extends ConsumerWidget {
     final filter = ref.watch(earningsFilterProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Earnings')),
+      appBar: AppBar(title: Text(context.l10n.earnings)),
       body: Column(
         children: [
           _FilterBar(
@@ -30,16 +31,16 @@ class OwnerEarningsScreen extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: async.when(
-              loading: () => const LoadingView(message: 'Loading earnings…'),
+              loading: () => LoadingView(message: context.l10n.loadingEarnings),
               error: (_, __) => ErrorView(
-                message: 'Could not load earnings.',
+                message: context.l10n.couldNotLoadEarnings,
                 onRetry: () => ref.invalidate(ownerEarningsProvider),
               ),
               data: (entries) {
                 if (entries.isEmpty) {
-                  return const EmptyView(
-                    title: 'No earnings',
-                    subtitle: 'Compensation awards will appear here.',
+                  return EmptyView(
+                    title: context.l10n.noEarnings,
+                    subtitle: context.l10n.compensationAwardsWillAppearHere,
                     icon: Icons.attach_money_outlined,
                   );
                 }
@@ -105,7 +106,7 @@ class _FilterBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _chip('All', filter.statuses.isEmpty, onClear),
+                _chip(context.l10n.all, filter.statuses.isEmpty, onClear),
                 const SizedBox(width: 6),
                 for (final s in _statuses) ...[
                   _chip(_label(s), filter.statuses.contains(s), () {
@@ -123,7 +124,7 @@ class _FilterBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _chip('All types', filter.types.isEmpty, () => onTypes([])),
+                _chip(context.l10n.allTypes, filter.types.isEmpty, () => onTypes([])),
                 const SizedBox(width: 6),
                 for (final t in _types) ...[
                   _chip(_typeLabel(t), filter.types.contains(t), () {
@@ -152,14 +153,14 @@ class _FilterBar extends StatelessWidget {
   }
 
   static String _label(String s) =>
-      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+      messages.codeLabel(s);
 
   static String _typeLabel(String t) => switch (t) {
-        'rider_baseline' => 'Baseline',
-        'rider_bonus' => 'Bonus',
-        'dispatcher_flat' => 'Disp. flat',
-        'dispatcher_percent' => 'Disp. %',
-        'adjustment' => 'Adjust.',
+        'rider_baseline' => messages.baseline,
+        'rider_bonus' => messages.bonus,
+        'dispatcher_flat' => messages.dispFlat,
+        'dispatcher_percent' => messages.disp,
+        'adjustment' => messages.adjust,
         _ => t,
       };
 }

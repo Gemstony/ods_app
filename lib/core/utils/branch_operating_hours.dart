@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:ods_app/l10n/messages.dart';
 import '../../data/models/branch.dart';
 
 /// Frontend view of a branch's configured request schedule.
@@ -8,14 +9,14 @@ import '../../data/models/branch.dart';
 /// using UTC plus three hours keeps availability consistent even if a device's
 /// local timezone is configured differently.
 class BranchOperatingHours {
-  static const days = <(String, String)>[
-    ('monday', 'Monday'),
-    ('tuesday', 'Tuesday'),
-    ('wednesday', 'Wednesday'),
-    ('thursday', 'Thursday'),
-    ('friday', 'Friday'),
-    ('saturday', 'Saturday'),
-    ('sunday', 'Sunday'),
+  static List<(String, String)> get days => <(String, String)>[
+    ('monday', messages.monday),
+    ('tuesday', messages.tuesday),
+    ('wednesday', messages.wednesday),
+    ('thursday', messages.thursday),
+    ('friday', messages.friday),
+    ('saturday', messages.saturday),
+    ('sunday', messages.sunday),
   ];
 
   static DateTime tanzaniaNow() =>
@@ -47,25 +48,25 @@ class BranchOperatingHours {
 
   static String hoursForDay(Branch? branch, String day) {
     final hours = _dayHours(branch?.operatingHours?[day]);
-    if (hours == null || !_isActive(hours)) return 'Closed';
+    if (hours == null || !_isActive(hours)) return messages.closed;
 
     final open = hours['open'];
     final close = hours['close'];
-    if (_minutes(open) == null || _minutes(close) == null) return 'Closed';
+    if (_minutes(open) == null || _minutes(close) == null) return messages.closed;
     return '$open - $close';
   }
 
   static String statusMessage(Branch? branch, {DateTime? now}) {
-    if (branch == null) return 'Office schedule is unavailable.';
+    if (branch == null) return messages.officeScheduleIsUnavailable;
     if (!isConfigured(branch)) {
-      return 'No schedule is set. Requests are currently unrestricted.';
+      return messages.noScheduleIsSetRequestsAreCurrentlyUnrestricted;
     }
 
     final time = now ?? tanzaniaNow();
     if (acceptsRequests(branch, now: time)) {
       final key = days[time.weekday - 1].$1;
       final hours = _dayHours(branch.operatingHours?[key])!;
-      return 'Requests are available now until ${hours['close']}.';
+      return messages.requestsAreAvailableNowUntil(hours['close']);
     }
 
     final todayKey = days[time.weekday - 1].$1;
@@ -73,7 +74,7 @@ class BranchOperatingHours {
     if (today != null && _isActive(today)) {
       final opensAt = _minutes(today['open']);
       if (opensAt != null && time.hour * 60 + time.minute < opensAt) {
-        return 'Requests open today at ${today['open']}.';
+        return messages.requestsOpenTodayAt(today['open']);
       }
     }
 
@@ -83,11 +84,11 @@ class BranchOperatingHours {
       final hours = _dayHours(branch.operatingHours?[key]);
       if (hours != null && _isActive(hours)) {
         final label = days[day.weekday - 1].$2;
-        return 'Requests next open $label at ${hours['open']}.';
+        return messages.requestsNextOpenAt(label, hours['open']);
       }
     }
 
-    return 'This office is closed all week. Requests are unavailable.';
+    return messages.thisOfficeIsClosedAllWeekRequestsAreUnavailable;
   }
 
   /// Uses the same nearest-active-branch policy as the delivery API for

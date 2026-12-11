@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/features/manager/presentation/providers/manager_dashboard_providers.dart';
@@ -23,12 +24,12 @@ class StaffDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: userAsync.maybeWhen(
           data: (u) => Text(u.name),
-          orElse: () => const Text('Staff member'),
+          orElse: () => Text(context.l10n.staffMember),
         ),
         actions: [
           if (userAsync.hasValue)
             IconButton(
-              tooltip: 'Edit',
+              tooltip: context.l10n.edit,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _openEdit(context, userAsync.value!),
             ),
@@ -37,7 +38,7 @@ class StaffDetailScreen extends ConsumerWidget {
       body: userAsync.when(
         loading: () => const LoadingView(),
         error: (_, __) => ErrorView(
-          message: 'Could not load staff member.',
+          message: context.l10n.couldNotLoadStaffMember,
           onRetry: () => ref.invalidate(managerStaffDetailProvider(staffId)),
         ),
         data: (user) => _Content(user: user),
@@ -83,14 +84,14 @@ class _InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      _kv(context, 'Email', user.email),
-      _kv(context, 'Phone', user.phone),
-      _kv(context, 'Role', user.role),
+      _kv(context, context.l10n.email, user.email),
+      _kv(context, context.l10n.phone, user.phone),
+      _kv(context, context.l10n.role, context.l10n.codeLabel(user.role)),
       Row(
         children: [
           Expanded(
             child: Text(
-              'Status',
+              context.l10n.status,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -102,8 +103,10 @@ class _InfoCard extends StatelessWidget {
       if (user.role == 'receiver')
         _kv(
           context,
-          'Dispatcher',
-          user.dispatcherEnabled ? 'Enabled' : 'Not enabled',
+          context.l10n.dispatcherRole,
+          user.dispatcherEnabled
+              ? context.l10n.enabled
+              : context.l10n.notEnabled,
         ),
     ]);
   }
@@ -151,7 +154,7 @@ class _RiderCard extends StatelessWidget {
           const Icon(Icons.delivery_dining, color: AppColors.primary, size: 18),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            'Rider details',
+            context.l10n.riderDetails,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -159,17 +162,18 @@ class _RiderCard extends StatelessWidget {
         ],
       ),
       const SizedBox(height: AppSpacing.xs),
-      _kv(context, 'NIDA', user.nida ?? '—'),
-      _kv(context, 'Sex', user.sex ?? '—'),
+      _kv(context, context.l10n.nida, user.nida ?? '—'),
+      _kv(context, context.l10n.sex, context.l10n.codeLabel(user.sex ?? '—')),
       _kv(
         context,
-        'Date of birth',
+        context.l10n.dateOfBirth,
         user.dateOfBirth?.toIso8601String().split('T').first ?? '—',
       ),
-      _kv(context, 'Vehicle', user.vehicleType ?? '—'),
-      _kv(context, 'Color', user.vehicleColor ?? '—'),
-      _kv(context, 'Ownership', user.vehicleOwnership ?? '—'),
-      _kv(context, 'Plate', user.plateNumber ?? '—'),
+      _kv(context, context.l10n.vehicle, user.vehicleType ?? '—'),
+      _kv(context, context.l10n.color, user.vehicleColor ?? '—'),
+      _kv(context, context.l10n.ownership,
+          context.l10n.codeLabel(user.vehicleOwnership ?? '—')),
+      _kv(context, context.l10n.plate, user.plateNumber ?? '—'),
     ]);
   }
 
@@ -212,21 +216,21 @@ class _ActionsCard extends ConsumerWidget {
     return _SurfaceCard(children: [
       if (user.status == 'active')
         AppButton(
-          label: 'Suspend account',
+          label: context.l10n.suspendAccount,
           onPressed: () => _changeStatus(context, ref, 'suspended'),
           variant: AppButtonVariant.secondary,
           icon: Icons.pause_circle_outline,
         )
       else
         AppButton(
-          label: 'Reactivate account',
+          label: context.l10n.reactivateAccount,
           onPressed: () => _changeStatus(context, ref, 'active'),
           variant: AppButtonVariant.secondary,
           icon: Icons.play_circle_outline,
         ),
       const SizedBox(height: AppSpacing.sm),
       AppButton(
-        label: 'Reset password',
+        label: context.l10n.resetPassword,
         onPressed: () => _resetPassword(context, ref),
         variant: AppButtonVariant.text,
         icon: Icons.lock_reset,
@@ -258,21 +262,21 @@ class _ActionsCard extends ConsumerWidget {
   }
 
   Future<bool?> _confirmStatusChange(BuildContext context, String status) {
-    final label = status == 'suspended' ? 'Suspend' : 'Reactivate';
+    final label =
+        status == 'suspended' ? context.l10n.suspend : context.l10n.reactivate;
     return showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: Text('$label ${user.name}?'),
+        title: Text(context.l10n.confirmUserAction(label, user.name)),
         content: Text(
           status == 'suspended'
-              ? 'Their active sessions will be revoked immediately. '
-                  'They will need to be reactivated to sign in.'
-              : 'They will be able to sign in again.',
+              ? context.l10n.theirActiveSessionsWillBeRevokedImmediatelyTheyWill
+              : context.l10n.theyWillBeAbleToSignInAgain,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(d).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(d).pop(true),
@@ -301,7 +305,7 @@ class _ActionsCard extends ConsumerWidget {
 
     result.fold(
       onSuccess: (_) => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset. Share it securely.')),
+        SnackBar(content: Text(context.l10n.passwordResetShareItSecurely)),
       ),
       onFailure: (failure) => _showError(context, failure.message),
     );
@@ -342,11 +346,11 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
     final p = _password.text;
     final c = _confirm.text;
     if (p.length < 8) {
-      setState(() => _error = 'Password must be at least 8 characters.');
+      setState(() => _error = context.l10n.passwordMustBeAtLeast8Characters);
       return;
     }
     if (p != c) {
-      setState(() => _error = 'Passwords do not match.');
+      setState(() => _error = context.l10n.passwordsDoNotMatch);
       return;
     }
     Navigator.of(context).pop((p, c));
@@ -355,20 +359,21 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Reset password'),
+      title: Text(context.l10n.resetPassword),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _password,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'New password'),
+            decoration: InputDecoration(labelText: context.l10n.newPassword),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _confirm,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Confirm password'),
+            decoration:
+                InputDecoration(labelText: context.l10n.confirmPassword),
           ),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -379,9 +384,9 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Reset')),
+        FilledButton(onPressed: _submit, child: Text(context.l10n.reset)),
       ],
     );
   }
@@ -396,9 +401,9 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, type) = switch (status) {
-      'active' => ('Active', StatusType.success),
-      'suspended' => ('Suspended', StatusType.error),
-      'deactivated' => ('Deactivated', StatusType.neutral),
+      'active' => (context.l10n.active, StatusType.success),
+      'suspended' => (context.l10n.suspended, StatusType.error),
+      'deactivated' => (context.l10n.deactivated, StatusType.neutral),
       _ => (status, StatusType.neutral),
     };
     return StatusChip(label: label, type: type, isCompact: true);

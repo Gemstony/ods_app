@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'app_exception.dart';
 
 /// Categories of user-facing failures.
@@ -52,8 +53,7 @@ class Failure {
       case AppExceptionType.network:
         return Failure(
           type: FailureType.network,
-          message: 'Unable to reach the server. '
-              'Please check your internet connection and try again.',
+          message: messages.unableToReachTheServerPleaseCheckYourInternet,
           code: e.code,
         );
 
@@ -62,7 +62,7 @@ class Failure {
         // Never surface raw 5xx messages — they can leak internals.
         return Failure(
           type: FailureType.server,
-          message: 'Something went wrong on our side. Please try again.',
+          message: messages.somethingWentWrongOnOurSidePleaseTryAgain,
           code: e.code,
         );
 
@@ -72,14 +72,14 @@ class Failure {
           type: FailureType.client,
           message: e.message.isNotEmpty
               ? e.message
-              : 'The request could not be completed.',
+              : messages.theRequestCouldNotBeCompleted,
           code: e.code,
         );
 
       case AppExceptionType.auth:
         return Failure(
           type: FailureType.auth,
-          message: 'Your session has expired. Please sign in again.',
+          message: messages.yourSessionHasExpiredPleaseSignInAgain,
           code: e.code,
         );
 
@@ -88,7 +88,7 @@ class Failure {
           type: FailureType.validation,
           message: e.message.isNotEmpty
               ? e.message
-              : 'Please check your input and try again.',
+              : messages.pleaseCheckYourInputAndTryAgain,
           code: e.code,
           fieldErrors: e.fieldErrors,
         );
@@ -98,14 +98,14 @@ class Failure {
           type: FailureType.notFound,
           message: e.message.isNotEmpty
               ? e.message
-              : 'The requested item could not be found.',
+              : messages.theRequestedItemCouldNotBeFound,
           code: e.code,
         );
 
       case AppExceptionType.cancelled:
         return Failure(
           type: FailureType.cancelled,
-          message: 'The request was cancelled.',
+          message: messages.theRequestWasCancelled,
           code: e.code,
         );
 
@@ -113,7 +113,7 @@ class Failure {
       case AppExceptionType.unknown:
         return Failure(
           type: FailureType.unknown,
-          message: 'Something unexpected happened. Please try again.',
+          message: messages.somethingUnexpectedHappenedPleaseTryAgain,
           code: e.code,
         );
     }
@@ -134,25 +134,25 @@ class Failure {
       );
 
   factory Failure.validation({
-    String message = 'Please check your input and try again.',
+    String? message,
     Map<String, List<String>> fieldErrors = const {},
     String? code,
   }) =>
       Failure(
         type: FailureType.validation,
-        message: message,
+        message: message ?? messages.pleaseCheckYourInputAndTryAgain,
         fieldErrors: fieldErrors,
         code: code,
       );
 
   factory Failure.notFound({String? message}) => Failure(
         type: FailureType.notFound,
-        message: message ?? 'The requested item could not be found.',
+        message: message ?? messages.theRequestedItemCouldNotBeFound,
       );
 
   factory Failure.unknown({String? message}) => Failure(
         type: FailureType.unknown,
-        message: message ?? 'Something unexpected happened. Please try again.',
+        message: message ?? messages.somethingUnexpectedHappenedPleaseTryAgain,
       );
 
   // ─── Helpers ─────────────────────────────────────────────────────

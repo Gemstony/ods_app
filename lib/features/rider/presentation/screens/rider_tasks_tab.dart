@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +29,9 @@ class _RiderTasksTabState extends ConsumerState<RiderTasksTab> {
     final tasksAsync = ref.watch(riderTasksProvider);
 
     return tasksAsync.when(
-      loading: () => const LoadingView(message: 'Loading your tasks…'),
+      loading: () => LoadingView(message: context.l10n.loadingYourTasks),
       error: (_, __) => ErrorView(
-        message: 'Could not load your tasks.',
+        message: context.l10n.couldNotLoadYourTasks,
         onRetry: () => ref.invalidate(riderTasksProvider),
       ),
       data: (_) => _buildContent(context),
@@ -154,15 +155,15 @@ class _FilterBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _statusChip('All', null),
+                _statusChip(context.l10n.all, null),
                 const SizedBox(width: 6),
-                _statusChip('Assigned', DeliveryStatus.assigned),
+                _statusChip(context.l10n.assigned, DeliveryStatus.assigned),
                 const SizedBox(width: 6),
-                _statusChip('Accepted', DeliveryStatus.accepted),
+                _statusChip(context.l10n.accepted, DeliveryStatus.accepted),
                 const SizedBox(width: 6),
-                _statusChip('Picked up', DeliveryStatus.picked_up),
+                _statusChip(context.l10n.pickedUp, DeliveryStatus.picked_up),
                 const SizedBox(width: 6),
-                _statusChip('Delivered', DeliveryStatus.delivered),
+                _statusChip(context.l10n.delivered, DeliveryStatus.delivered),
               ],
             ),
           ),
@@ -171,7 +172,7 @@ class _FilterBar extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Service:',
+                context.l10n.serviceLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -184,22 +185,22 @@ class _FilterBar extends StatelessWidget {
                   value: filter.serviceType,
                   isDense: true,
                   onChanged: onServiceTypeChanged,
-                  items: const [
+                  items: [
                     DropdownMenuItem<ServiceType?>(
                       value: null,
-                      child: Text('All', style: TextStyle(fontSize: 12)),
+                      child: Text(context.l10n.all, style: TextStyle(fontSize: 12)),
                     ),
                     DropdownMenuItem<ServiceType?>(
                       value: ServiceType.receive,
-                      child: Text('Receive', style: TextStyle(fontSize: 12)),
+                      child: Text(context.l10n.receive, style: TextStyle(fontSize: 12)),
                     ),
                     DropdownMenuItem<ServiceType?>(
                       value: ServiceType.send,
-                      child: Text('Send', style: TextStyle(fontSize: 12)),
+                      child: Text(context.l10n.send, style: TextStyle(fontSize: 12)),
                     ),
                     DropdownMenuItem<ServiceType?>(
                       value: ServiceType.regional,
-                      child: Text('Regional', style: TextStyle(fontSize: 12)),
+                      child: Text(context.l10n.regional, style: TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),
@@ -251,13 +252,13 @@ class _NoTasksState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No tasks yet',
+          context.l10n.noTasksYet,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'New tasks will appear here when a delivery is assigned to you.',
+          context.l10n.newTasksWillAppearHereWhenADeliveryIs,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
@@ -289,13 +290,13 @@ class _FilterEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No tasks match your filter',
+          context.l10n.noTasksMatchYourFilter,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Try a different status or service type.',
+          context.l10n.tryADifferentStatusOrServiceType,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
@@ -303,7 +304,7 @@ class _FilterEmptyState extends StatelessWidget {
         TextButton.icon(
           onPressed: onClear,
           icon: const Icon(Icons.clear_rounded, size: 18),
-          label: const Text('Clear filters'),
+          label: Text(context.l10n.clearFilters),
         ),
       ],
     );

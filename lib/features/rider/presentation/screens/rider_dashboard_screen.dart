@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/role_dashboard_scaffold.dart';
@@ -26,32 +27,32 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
-      title: 'Delivery Agent',
+      title: context.l10n.deliveryAgent,
       selectedIndexNotifier: _selectedTabIndex,
       tabs: [
         // Home (8.2)
         RoleDashboardTab(
-          label: 'Home',
+          label: context.l10n.home,
           icon: Icons.home_rounded,
           body: RiderHomeTab(
             onActiveTaskTap: () => _selectedTabIndex.value = _activeTabIndex,
           ),
         ),
         // Tasks (8.3)
-        const RoleDashboardTab(
-          label: 'Tasks',
+        RoleDashboardTab(
+          label: context.l10n.tasks,
           icon: Icons.assignment_rounded,
           body: RiderTasksTab(),
         ),
         // Active (8.4)
-        const RoleDashboardTab(
-          label: 'Active',
+        RoleDashboardTab(
+          label: context.l10n.active,
           icon: Icons.delivery_dining_rounded,
           body: RiderActiveTab(),
         ),
         // Profile (8.6)
-        const RoleDashboardTab(
-          label: 'Profile',
+        RoleDashboardTab(
+          label: context.l10n.profile,
           icon: Icons.person_rounded,
           body: RiderProfileTab(),
         ),

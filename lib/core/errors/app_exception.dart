@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 /// Categories of low-level errors the app can encounter.
 ///
 /// Every thrown [AppException] carries one of these so that higher layers
@@ -61,28 +62,28 @@ class AppException implements Exception {
   // ─── Factories per category ──────────────────────────────────────
 
   factory AppException.network({
-    String message = 'Network request failed',
+    String? message,
     String? code,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.network,
-        message: message,
+        message: message ?? messages.networkRequestFailed,
         code: code,
         cause: cause,
         stackTrace: stackTrace,
       );
 
   factory AppException.server({
-    String message = 'Server error',
+    String? message,
     String? code,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.server,
-        message: message,
+        message: message ?? messages.serverError,
         code: code,
         cause: cause,
         stackTrace: stackTrace,
@@ -103,14 +104,14 @@ class AppException implements Exception {
       );
 
   factory AppException.auth({
-    String message = 'Authentication required',
+    String? message,
     String? code,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.auth,
-        message: message,
+        message: message ?? messages.authenticationRequired,
         code: code,
         cause: cause,
         stackTrace: stackTrace,
@@ -133,63 +134,63 @@ class AppException implements Exception {
       );
 
   factory AppException.notFound({
-    String message = 'Resource not found',
+    String? message,
     String? code,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.notFound,
-        message: message,
+        message: message ?? messages.resourceNotFound,
         code: code,
         cause: cause,
         stackTrace: stackTrace,
       );
 
   factory AppException.parsing({
-    String message = 'Failed to parse response',
+    String? message,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.parsing,
-        message: message,
+        message: message ?? messages.failedToParseResponse,
         cause: cause,
         stackTrace: stackTrace,
       );
 
   factory AppException.storage({
-    String message = 'Storage operation failed',
+    String? message,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.storage,
-        message: message,
+        message: message ?? messages.storageOperationFailed,
         cause: cause,
         stackTrace: stackTrace,
       );
 
   factory AppException.cancelled({
-    String message = 'Request was cancelled',
+    String? message,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.cancelled,
-        message: message,
+        message: message ?? messages.requestWasCancelled,
         cause: cause,
         stackTrace: stackTrace,
       );
 
   factory AppException.unknown({
-    String message = 'An unexpected error occurred',
+    String? message,
     Object? cause,
     StackTrace? stackTrace,
   }) =>
       AppException(
         type: AppExceptionType.unknown,
-        message: message,
+        message: message ?? messages.anUnexpectedErrorOccurred,
         cause: cause,
         stackTrace: stackTrace,
       );

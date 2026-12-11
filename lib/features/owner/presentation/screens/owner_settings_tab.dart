@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,7 +126,7 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
         ref.invalidate(ownerSettingsProvider);
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(const SnackBar(content: Text('Settings saved.')));
+          ..showSnackBar(SnackBar(content: Text(messages.settingsSaved)));
       },
       onFailure: (failure) {
         ScaffoldMessenger.of(context)
@@ -175,9 +176,9 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
         ),
         Expanded(
           child: settingsAsync.when(
-            loading: () => const LoadingView(message: 'Loading settings…'),
+            loading: () => LoadingView(message: context.l10n.loadingSettings),
             error: (_, __) => ErrorView(
-              message: 'Could not load settings.',
+              message: context.l10n.couldNotLoadSettings,
               onRetry: () => ref.invalidate(ownerSettingsProvider),
             ),
             data: (grouped) {
@@ -291,7 +292,7 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
             children: [
               Expanded(
                 child: Text(
-                  '$count unsaved change${count == 1 ? '' : 's'}',
+                  context.l10n.unsavedChanges(count),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -299,13 +300,13 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
               ),
               TextButton(
                 onPressed: _saving ? null : _onDiscard,
-                child: const Text('Discard'),
+                child: Text(context.l10n.discard),
               ),
               const SizedBox(width: AppSpacing.xs),
               SizedBox(
                 width: 120,
                 child: AppButton(
-                  label: 'Save',
+                  label: context.l10n.save,
                   onPressed: _saving ? null : _onSave,
                   isLoading: _saving,
                   size: AppButtonSize.small,
@@ -372,14 +373,14 @@ class _MyProfileCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'My profile',
+                      context.l10n.myProfile,
                       style: text.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      'View your account, edit details or change password',
+                      context.l10n.viewYourAccountEditDetailsOrChangePassword,
                       style: text.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -441,7 +442,7 @@ class _PricingConfigCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pricing configuration',
+                      context.l10n.pricingConfiguration,
                       style: text.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -449,10 +450,8 @@ class _PricingConfigCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       config == null
-                          ? 'Tap to edit'
-                          : 'TZS ${config!.localRatePerKm.toStringAsFixed(0)}/km · '
-                              'Rider ${config!.riderBaselinePercent.toStringAsFixed(0)}%'
-                              '+${config!.riderBonusPercent.toStringAsFixed(0)}%',
+                          ? context.l10n.tapToEdit
+                          : context.l10n.tzsKmRider(config!.localRatePerKm.toStringAsFixed(0), config!.riderBaselinePercent.toStringAsFixed(0), config!.riderBonusPercent.toStringAsFixed(0)),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),

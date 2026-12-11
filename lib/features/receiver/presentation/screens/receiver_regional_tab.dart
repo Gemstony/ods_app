@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,9 +54,9 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
         : ref.watch(receiverRegionalProvider);
 
     return async.when(
-      loading: () => const LoadingView(message: 'Loading regional deliveries…'),
+      loading: () => LoadingView(message: context.l10n.loadingRegionalDeliveries),
       error: (_, __) => ErrorView(
-        message: 'Could not load regional deliveries.',
+        message: context.l10n.couldNotLoadRegionalDeliveries,
         onRetry: _invalidateRegional,
       ),
       data: (_) => _buildContent(context),
@@ -170,7 +171,7 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
     result.fold(
       onSuccess: (_) {
         _invalidateRegional();
-        _showSnackbar('Dispatcher assigned. Ready to dispatch.');
+        _showSnackbar(messages.dispatcherAssignedReadyToDispatch);
       },
       onFailure: (f) => _showSnackbar(f.message),
     );
@@ -217,8 +218,8 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
         _invalidateRegional();
         final ticketNum = d.dispatcherTicket?.ticketNumber ?? 'created';
         final message = ticketNum == 'created' || ticketNum.isEmpty
-            ? 'Dispatched via ${form.providerName}.'
-            : 'Dispatched via ${form.providerName}. Ticket $ticketNum.';
+            ? messages.dispatchedVia(form.providerName)
+            : messages.dispatchedViaTicket(form.providerName, ticketNum);
         _showSnackbar(message);
       },
       onFailure: (f) => _showSnackbar(f.message),
@@ -227,23 +228,22 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
 
   // ─── Confirm arrival flow (9.5) ───────────────────────────
   Future<void> _onConfirmArrivalTap(Delivery delivery) async {
-    final destination = delivery.destinationRegion ?? 'the destination';
+    final destination = delivery.destinationRegion ?? messages.theDestination;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Confirm arrival?'),
+        title: Text(messages.confirmArrivalLabel),
         content: Text(
-          'Only confirm after the recipient or the bus/cargo provider has '
-          'acknowledged that ${delivery.trackingId} reached $destination.',
+          messages.confirmArrivalInstructions(delivery.trackingId, destination),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(messages.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Confirm'),
+            child: Text(messages.confirm),
           ),
         ],
       ),
@@ -265,7 +265,7 @@ class _ReceiverRegionalTabState extends ConsumerState<ReceiverRegionalTab> {
       onSuccess: (_) {
         _invalidateRegional();
         ref.invalidate(receiverHistoryProvider);
-        _showSnackbar('Arrival confirmed. Delivery complete.');
+        _showSnackbar(messages.arrivalConfirmedDeliveryComplete);
       },
       onFailure: (f) => _showSnackbar(f.message),
     );
@@ -303,15 +303,15 @@ class _FilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _chip('All', null),
+            _chip(context.l10n.all, null),
             const SizedBox(width: 6),
-            _chip('Paid', DeliveryStatus.paid),
+            _chip(context.l10n.paid, DeliveryStatus.paid),
             const SizedBox(width: 6),
-            _chip('Batched', DeliveryStatus.batched),
+            _chip(context.l10n.batched, DeliveryStatus.batched),
             const SizedBox(width: 6),
-            _chip('Assigned', DeliveryStatus.assigned),
+            _chip(context.l10n.assigned, DeliveryStatus.assigned),
             const SizedBox(width: 6),
-            _chip('Dispatched', DeliveryStatus.dispatched),
+            _chip(context.l10n.dispatched, DeliveryStatus.dispatched),
           ],
         ),
       ),
@@ -366,19 +366,19 @@ class _RegionalDeliveryCard extends StatelessWidget {
           DeliveryStatus.batched,
           DeliveryStatus.assigned,
         }.contains(delivery.status)) {
-      actionLabel = 'Dispatch via provider';
+      actionLabel = context.l10n.dispatchViaProvider;
       actionIcon = Icons.local_shipping_rounded;
       actionCallback = onDispatch;
     } else if (!managerMode && delivery.status == DeliveryStatus.batched) {
-      actionLabel = 'Assign to me';
+      actionLabel = context.l10n.assignToMe;
       actionIcon = Icons.how_to_reg_rounded;
       actionCallback = onAssign;
     } else if (delivery.status == DeliveryStatus.assigned) {
-      actionLabel = 'Dispatch via provider';
+      actionLabel = context.l10n.dispatchViaProvider;
       actionIcon = Icons.local_shipping_rounded;
       actionCallback = onDispatch;
     } else if (delivery.status == DeliveryStatus.dispatched) {
-      actionLabel = 'Confirm arrival';
+      actionLabel = context.l10n.confirmArrival;
       actionIcon = Icons.check_circle_rounded;
       actionCallback = onConfirmArrival;
     }
@@ -442,8 +442,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xxs),
                       _InfoRow(
                         icon: Icons.payments_outlined,
-                        value: 'Est. transport fare: ${delivery.currency} '
-                            '${delivery.busCargoFare!.toStringAsFixed(0)}',
+                        value: context.l10n.estTransportFare(delivery.currency, delivery.busCargoFare!.toStringAsFixed(0)),
                       ),
                     ],
                     if (ticket != null) ...[
@@ -455,7 +454,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Text(
-                          'View full details',
+                          context.l10n.viewFullDetails,
                           style: text.labelMedium?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -503,7 +502,7 @@ class _RegionalDeliveryCard extends StatelessWidget {
     if (delivery.destinationBusStop != null) {
       parts.add(delivery.destinationBusStop!);
     }
-    final value = parts.isEmpty ? 'Regional destination' : parts.join(' · ');
+    final value = parts.isEmpty ? context.l10n.regionalDestination : parts.join(' · ');
     return Row(
       children: [
         Icon(
@@ -598,7 +597,7 @@ class _TicketBlock extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Transport fare: ${ticket.transportFareLabel}',
+            context.l10n.transportFareLabel(ticket.transportFareLabel),
             style: text.bodySmall?.copyWith(
               color: AppColors.onSurfaceMuted,
               fontWeight: FontWeight.w600,
@@ -640,7 +639,7 @@ class _ActionButton extends StatelessWidget {
               )
             : Icon(icon, size: 18),
         label: Text(
-          isBusy ? 'Please wait…' : label,
+          isBusy ? context.l10n.pleaseWait : label,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         style: ElevatedButton.styleFrom(
@@ -748,7 +747,7 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Dispatch ${widget.delivery.trackingId}'),
+      title: Text(context.l10n.dispatchLabel(widget.delivery.trackingId)),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -759,23 +758,23 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
               children: [
                 TextFormField(
                   controller: _providerName,
-                  decoration: const InputDecoration(
-                    labelText: 'Provider name',
-                    hintText: 'e.g. Kilimanjaro Express',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.providerName,
+                    hintText: context.l10n.eGKilimanjaroExpress,
                   ),
                   validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Required' : null,
+                      (v ?? '').trim().isEmpty ? context.l10n.labelRequired : null,
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: _providerType,
-                  decoration: const InputDecoration(
-                    labelText: 'Provider type',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.providerType,
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'bus', child: Text('Bus')),
-                    DropdownMenuItem(value: 'cargo', child: Text('Cargo')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                  items: [
+                    DropdownMenuItem(value: 'bus', child: Text(context.l10n.bus)),
+                    DropdownMenuItem(value: 'cargo', child: Text(context.l10n.cargo)),
+                    DropdownMenuItem(value: 'other', child: Text(context.l10n.otherOption)),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _providerType = v);
@@ -784,17 +783,17 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _ticketNumber,
-                  decoration: const InputDecoration(
-                    labelText: 'Ticket number (optional)',
-                    hintText: 'e.g. TKT-1234',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.ticketNumberOptional,
+                    hintText: context.l10n.eGTkt1234,
                   ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   key: const Key('route-from-dropdown'),
                   initialValue: _routeFrom,
-                  decoration: const InputDecoration(
-                    labelText: 'Route from',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.routeFrom,
                   ),
                   items: _routeFromOptions
                       .map(
@@ -813,33 +812,33 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _routeTo,
-                  decoration: const InputDecoration(
-                    labelText: 'Route to',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.routeTo,
                   ),
                   validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Required' : null,
+                      (v ?? '').trim().isEmpty ? context.l10n.labelRequired : null,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _fare,
-                  decoration: const InputDecoration(
-                    labelText: 'Transport fare (optional)',
-                    hintText: 'Leave blank to use estimate',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.transportFareOptional,
+                    hintText: context.l10n.leaveBlankToUseEstimate,
                   ),
                   keyboardType: TextInputType.number,
                   validator: (v) {
                     final t = (v ?? '').trim();
                     if (t.isEmpty) return null;
                     final n = double.tryParse(t);
-                    if (n == null || n < 0) return 'Enter a valid number';
+                    if (n == null || n < 0) return context.l10n.enterAValidNumberLabel;
                     return null;
                   },
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _notes,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.notesOptional,
                   ),
                   maxLines: 2,
                 ),
@@ -851,11 +850,11 @@ class _DispatchFormDialogState extends State<_DispatchFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: const Text('Dispatch'),
+          child: Text(context.l10n.dispatch),
         ),
       ],
     );
@@ -889,14 +888,13 @@ class _DispatcherGateMessage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Dispatcher access required',
+              context.l10n.dispatcherAccessRequired,
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Ask your branch manager to enable Regional Dispatcher '
-              'privileges on your account to manage regional dispatch.',
+              context.l10n.askYourBranchManagerToEnableRegionalDispatcherPrivileges,
               style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
               textAlign: TextAlign.center,
             ),
@@ -931,13 +929,13 @@ class _NoRegionalState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No regional deliveries',
+          context.l10n.noRegionalDeliveries,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Regional deliveries ready for dispatch will appear here.',
+          context.l10n.regionalDeliveriesReadyForDispatchWillAppearHere,
           style: text.bodyMedium?.copyWith(color: AppColors.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
@@ -967,7 +965,7 @@ class _FilterEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'No deliveries match your filter',
+          context.l10n.noDeliveriesMatchYourFilter,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
@@ -975,7 +973,7 @@ class _FilterEmptyState extends StatelessWidget {
         TextButton.icon(
           onPressed: onClear,
           icon: const Icon(Icons.clear_rounded, size: 18),
-          label: const Text('Clear filter'),
+          label: Text(context.l10n.clearFilter),
         ),
       ],
     );

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:ods_app/data/models/delivery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -18,11 +20,11 @@ class OwnerPaymentDetailScreen extends ConsumerWidget {
     final async = ref.watch(ownerPaymentDetailProvider(paymentId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payment Detail')),
+      appBar: AppBar(title: Text(context.l10n.paymentDetail)),
       body: async.when(
-        loading: () => const LoadingView(message: 'Loading…'),
+        loading: () => LoadingView(message: context.l10n.loading),
         error: (_, __) => ErrorView(
-          message: 'Could not load payment.',
+          message: context.l10n.couldNotLoadPayment,
           onRetry: () => ref.invalidate(ownerPaymentDetailProvider(paymentId)),
         ),
         data: (detail) => RefreshIndicator(
@@ -90,44 +92,28 @@ class _HeaderCard extends StatelessWidget {
         ],
       ),
       const SizedBox(height: AppSpacing.sm),
-      _kv(context, 'Amount', p.amountLabel),
-      _kv(context, 'Stage', p.stageLabel),
-      _kv(context, 'Method', p.methodLabel),
+      _kv(context, context.l10n.amount, p.amountLabel),
+      _kv(context, context.l10n.stage, p.stageLabel),
+      _kv(context, context.l10n.method, p.methodLabel),
       if (p.providerReference != null)
-        _kv(context, 'Provider ref', p.providerReference!),
+        _kv(context, context.l10n.providerRef, p.providerReference!),
       if (p.failureReason != null)
-        _kv(context, 'Failure', p.failureReason!, danger: true),
+        _kv(context, context.l10n.failure, p.failureReason!, danger: true),
       if (detail.entry.initiator != null)
-        _kv(context, 'Initiated by', detail.entry.initiator!.name),
+        _kv(context, context.l10n.initiatedBy, detail.entry.initiator!.name),
       _kv(
         context,
-        'Created',
+        context.l10n.created,
         _formatDate(p.createdAt ?? p.initiatedAt),
       ),
-      if (p.paidAt != null) _kv(context, 'Paid at', _formatDate(p.paidAt!)),
+      if (p.paidAt != null) _kv(context, context.l10n.paidAt, _formatDate(p.paidAt!)),
       if (p.failedAt != null)
-        _kv(context, 'Failed at', _formatDate(p.failedAt!)),
+        _kv(context, context.l10n.failedAt, _formatDate(p.failedAt!)),
     ]);
   }
 
   static String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year} · '
-        '${dt.hour.toString().padLeft(2, '0')}:'
-        '${dt.minute.toString().padLeft(2, '0')}';
+    return messages.formatDateTime(dt, separator: true);
   }
 }
 
@@ -139,13 +125,13 @@ class _DeliveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = detail.entry.delivery!;
     return _Card(children: [
-      _title(context, Icons.local_shipping_rounded, 'Delivery'),
+      _title(context, Icons.local_shipping_rounded, context.l10n.delivery),
       const SizedBox(height: AppSpacing.sm),
-      _kv(context, 'Tracking', d.trackingId),
-      _kv(context, 'Status', d.status),
-      if (d.serviceType != null) _kv(context, 'Service', d.serviceType!),
+      _kv(context, context.l10n.tracking, d.trackingId),
+      _kv(context, context.l10n.status, DeliveryStatus.fromString(d.status).displayLabel),
+      if (d.serviceType != null) _kv(context, context.l10n.service, ServiceType.fromString(d.serviceType!).displayLabel),
       if (d.totalAmount != null)
-        _kv(context, 'Total', 'TZS ${d.totalAmount!.toStringAsFixed(0)}'),
+        _kv(context, context.l10n.total, context.l10n.tzs(d.totalAmount!.toStringAsFixed(0))),
     ]);
   }
 }
@@ -158,7 +144,7 @@ class _TransactionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Card(children: [
       _title(
-          context, Icons.history_rounded, 'Transactions (${entries.length})'),
+          context, Icons.history_rounded, context.l10n.transactions(entries.length)),
       const SizedBox(height: AppSpacing.xs),
       for (final e in entries) ...[
         _TxRow(entry: e),
@@ -195,7 +181,7 @@ class _TxRow extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                entry.status,
+                context.l10n.codeLabel(entry.status),
                 style: text.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: entry.status == 'success'
@@ -240,7 +226,7 @@ class _CallbacksCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(children: [
-      _title(context, Icons.webhook_rounded, 'Webhooks (${entries.length})'),
+      _title(context, Icons.webhook_rounded, context.l10n.webhooks(entries.length)),
       const SizedBox(height: AppSpacing.xs),
       for (final c in entries) ...[
         _CallbackRow(entry: c),
@@ -280,7 +266,7 @@ class _CallbackRow extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                entry.eventType ?? 'unknown',
+                entry.eventType ?? context.l10n.unknown,
                 style: text.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -320,7 +306,7 @@ class _ApiLogsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Card(children: [
       _title(context, Icons.api_rounded,
-          'ClickPesa API Calls (${entries.length})'),
+          context.l10n.clickpesaApiCalls(entries.length)),
       const SizedBox(height: AppSpacing.xs),
       for (final log in entries) ...[
         _ApiLogRow(entry: log),
@@ -380,7 +366,7 @@ class _ApiLogRow extends StatelessWidget {
           Row(
             children: [
               Text(
-                entry.responseStatus?.toString() ?? 'network',
+                entry.responseStatus?.toString() ?? context.l10n.network,
                 style: text.bodySmall?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w700,

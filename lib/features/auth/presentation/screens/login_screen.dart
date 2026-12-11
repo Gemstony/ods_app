@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,7 @@ import '../../../../data/models/auth/auth_login_result.dart';
 import '../../../../data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/widgets/language_selector.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -134,6 +136,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: LanguageSelector(),
+              ),
               const SizedBox(height: AppSpacing.xl),
 
               // ─── Brand ────────────────────────────────────────
@@ -143,18 +149,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   width: 112,
                   height: 121,
                   fit: BoxFit.contain,
-                  semanticLabel: 'ODS logo',
+                  semanticLabel: context.l10n.odsLogo,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Welcome to ODS',
+                context.l10n.welcomeToOds,
                 textAlign: TextAlign.center,
                 style: text.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                AppConfig.appTagline,
+                context.l10n.tagline,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
@@ -172,8 +178,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   children: [
                     AppTextField(
                       controller: _emailController,
-                      label: 'Email',
-                      hint: 'you@example.com',
+                      label: context.l10n.email,
+                      hint: context.l10n.youExampleCom,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       prefixIcon: Icons.mail_outline_rounded,
@@ -184,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       controller: _passwordController,
-                      label: 'Password',
+                      label: context.l10n.password,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
                       prefixIcon: Icons.lock_outline_rounded,
@@ -196,13 +202,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     AppButton(
-                      label: 'Sign in',
+                      label: context.l10n.signIn,
                       onPressed: _onSubmit,
                       isLoading: _submitting,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     AppButton(
-                      label: 'Forgot password?',
+                      label: context.l10n.forgotPasswordLabel,
                       onPressed: _submitting
                           ? null
                           : () => context.go(RouteNames.forgotPassword),
@@ -218,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Don't have an account?",
+                    context.l10n.donTHaveAnAccount,
                     style: text.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
@@ -227,7 +233,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     onPressed: _submitting
                         ? null
                         : () => context.go(RouteNames.register),
-                    child: const Text('Sign up'),
+                    child: Text(context.l10n.signUp),
                   ),
                 ],
               ),

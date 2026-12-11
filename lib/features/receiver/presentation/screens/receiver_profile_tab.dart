@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +32,7 @@ class ReceiverProfileTab extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Text(
-              'Not signed in.',
+              context.l10n.notSignedIn,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -112,10 +113,10 @@ class _HeaderCard extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const _Badge(label: 'Receiver', color: AppColors.primary),
+                    _Badge(label: context.l10n.receiver, color: AppColors.primary),
                     if (user.dispatcherEnabled)
-                      const _Badge(
-                        label: 'Dispatcher',
+                      _Badge(
+                        label: context.l10n.dispatcherRole,
                         color: AppColors.info,
                       ),
                     StatusChip(
@@ -142,15 +143,15 @@ class _HeaderCard extends StatelessWidget {
   static String _statusLabel(String status) {
     switch (status) {
       case 'active':
-        return 'Active';
+        return messages.active;
       case 'pending':
-        return 'Pending approval';
+        return messages.pendingApproval;
       case 'suspended':
-        return 'Suspended';
+        return messages.suspended;
       case 'deactivated':
-        return 'Deactivated';
+        return messages.deactivated;
       default:
-        return status.isEmpty ? 'Unknown' : status;
+        return status.isEmpty ? messages.unknown : status;
     }
   }
 
@@ -195,14 +196,14 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.contact_mail_outlined,
-        title: 'Contact',
+        title: context.l10n.contact,
       ),
       const SizedBox(height: AppSpacing.sm),
       _kv(
         context,
-        'Email',
+        context.l10n.email,
         user.email,
         trailing: user.emailVerifiedAt != null
             ? const Icon(
@@ -216,7 +217,7 @@ class _ContactCard extends StatelessWidget {
                 color: AppColors.warning,
               ),
       ),
-      _kv(context, 'Phone', user.phone),
+      _kv(context, context.l10n.phone, user.phone),
     ]);
   }
 }
@@ -233,42 +234,28 @@ class _AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final branch = user.branch;
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.account_circle_outlined,
-        title: 'Account',
+        title: context.l10n.account,
       ),
       const SizedBox(height: AppSpacing.sm),
       _kv(
         context,
-        'Member since',
+        context.l10n.memberSince,
         user.createdAt == null ? '—' : _formatDate(user.createdAt!),
       ),
       _kv(
         context,
-        'Branch',
+        context.l10n.branch,
         branch == null
-            ? 'No branch assigned'
+            ? context.l10n.noBranchAssigned
             : '${branch.name} · ${branch.code}',
       ),
     ]);
   }
 
   static String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
+    return messages.formatDate(dt);
   }
 }
 
@@ -285,13 +272,13 @@ class _VersionFooter extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '${AppConfig.appName} · ${AppConfig.appTagline}',
+          '${AppConfig.appName} · ${context.l10n.tagline}',
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(color: AppColors.onSurfaceSubtle),
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Version ${AppConfig.appVersion}',
+          context.l10n.version(AppConfig.appVersion),
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(color: AppColors.onSurfaceSubtle),
         ),

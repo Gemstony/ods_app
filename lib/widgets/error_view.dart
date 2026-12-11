@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -20,7 +21,7 @@ class ErrorView extends StatelessWidget {
   final VoidCallback? onRetry;
 
   /// Override the default retry button label.
-  final String retryLabel;
+  final String? retryLabel;
 
   /// Override the default error icon.
   final IconData? icon;
@@ -30,7 +31,7 @@ class ErrorView extends StatelessWidget {
     required this.message,
     this.title,
     this.onRetry,
-    this.retryLabel = 'Try again',
+    this.retryLabel,
     this.icon,
   });
 
@@ -74,7 +75,7 @@ class ErrorView extends StatelessWidget {
               SizedBox(
                 width: 180,
                 child: AppButton(
-                  label: retryLabel,
+                  label: retryLabel ?? context.l10n.tryAgain,
                   onPressed: onRetry,
                   variant: AppButtonVariant.secondary,
                 ),

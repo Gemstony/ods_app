@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,7 +36,7 @@ class DistributorProfileTab extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Text(
-              'Not signed in.',
+              context.l10n.notSignedIn,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -143,22 +144,22 @@ class _HeaderCard extends StatelessWidget {
   }
 
   static String _roleLabel(String role) {
-    if (role.isEmpty) return 'User';
-    return role[0].toUpperCase() + role.substring(1);
+    if (role.isEmpty) return messages.user;
+    return messages.codeLabel(role);
   }
 
   static String _statusLabel(String status) {
     switch (status) {
       case 'active':
-        return 'Active';
+        return messages.active;
       case 'pending':
-        return 'Pending approval';
+        return messages.pendingApproval;
       case 'suspended':
-        return 'Suspended';
+        return messages.suspended;
       case 'deactivated':
-        return 'Deactivated';
+        return messages.deactivated;
       default:
-        return status.isEmpty ? 'Unknown' : status;
+        return status.isEmpty ? messages.unknown : status;
     }
   }
 
@@ -203,13 +204,13 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.contact_mail_outlined,
-        title: 'Contact',
+        title: context.l10n.contact,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _kv(context, 'Email', user.email, trailing: _verifiedOrPending(user)),
-      _kv(context, 'Phone', user.phone),
+      _kv(context, context.l10n.email, user.email, trailing: _verifiedOrPending(user)),
+      _kv(context, context.l10n.phone, user.phone),
     ]);
   }
 
@@ -244,49 +245,35 @@ class _AccountDetailsCard extends StatelessWidget {
     final createdAt = user.createdAt;
 
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.badge_outlined,
-        title: 'Account',
+        title: context.l10n.account,
       ),
       const SizedBox(height: AppSpacing.sm),
       _kv(
         context,
-        'Distributor ID',
+        context.l10n.distributorId,
         (distributorId == null || distributorId.isEmpty)
-            ? 'Not assigned yet'
+            ? context.l10n.notAssignedYet
             : distributorId,
       ),
       _kv(
         context,
-        'Member since',
+        context.l10n.memberSince,
         createdAt == null ? '—' : _formatDate(createdAt),
       ),
       _kv(
         context,
-        'Branch',
+        context.l10n.branch,
         branch == null
-            ? 'No branch assigned'
+            ? context.l10n.noBranchAssigned
             : '${branch.name} · ${branch.code}',
       ),
     ]);
   }
 
   static String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
+    return messages.formatDate(dt);
   }
 }
 
@@ -303,7 +290,7 @@ class _VersionFooter extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '${AppConfig.appName} · ${AppConfig.appTagline}',
+          '${AppConfig.appName} · ${context.l10n.tagline}',
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
@@ -311,7 +298,7 @@ class _VersionFooter extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Version ${AppConfig.appVersion}',
+          context.l10n.version(AppConfig.appVersion),
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,

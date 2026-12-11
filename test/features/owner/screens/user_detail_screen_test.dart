@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/errors/failure.dart';
 import 'package:ods_app/core/network/api_result.dart';
@@ -37,7 +38,8 @@ class _FakeRepo extends UserRepository {
   @override
   Future<ApiResult<AuthUser>> get(int id) async {
     if (user == null) {
-      return ApiFailure(const Failure(type: FailureType.notFound, message: 'Not found'));
+      return ApiFailure(
+          const Failure(type: FailureType.notFound, message: 'Not found'));
     }
     return ApiSuccess(user!);
   }
@@ -58,6 +60,7 @@ Widget _wrap(UserRepository repo) => ProviderScope(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   testWidgets('renders user info', (tester) async {
     await tester.pumpWidget(_wrap(_FakeRepo(user: _user())));
@@ -65,11 +68,10 @@ void main() {
 
     expect(find.text('Test User'), findsWidgets);
     expect(find.text('t@ods.test'), findsOneWidget);
-    expect(find.text('manager'), findsOneWidget);
+    expect(find.text('Manager'), findsOneWidget);
   });
 
-  testWidgets('active user shows Suspend and Reset password',
-      (tester) async {
+  testWidgets('active user shows Suspend and Reset password', (tester) async {
     await tester.pumpWidget(_wrap(_FakeRepo(user: _user(status: 'active'))));
     await tester.pumpAndSettle();
 

@@ -1,4 +1,6 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:ods_app/data/models/delivery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -17,7 +19,7 @@ class OwnerPaymentsScreen extends ConsumerWidget {
     final filter = ref.watch(paymentsFilterProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payments')),
+      appBar: AppBar(title: Text(context.l10n.payments)),
       body: Column(
         children: [
           _FilterBar(
@@ -29,16 +31,16 @@ class OwnerPaymentsScreen extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: async.when(
-              loading: () => const LoadingView(message: 'Loading payments…'),
+              loading: () => LoadingView(message: context.l10n.loadingPayments),
               error: (_, __) => ErrorView(
-                message: 'Could not load payments.',
+                message: context.l10n.couldNotLoadPayments,
                 onRetry: () => ref.invalidate(ownerPaymentsProvider),
               ),
               data: (entries) {
                 if (entries.isEmpty) {
-                  return const EmptyView(
-                    title: 'No payments',
-                    subtitle: 'Payment records will appear here.',
+                  return EmptyView(
+                    title: context.l10n.noPayments,
+                    subtitle: context.l10n.paymentRecordsWillAppearHere,
                     icon: Icons.payments_outlined,
                   );
                 }
@@ -98,7 +100,7 @@ class _FilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _chip('All', filter.statuses.isEmpty, () => onClear()),
+            _chip(context.l10n.all, filter.statuses.isEmpty, () => onClear()),
             const SizedBox(width: 6),
             for (final s in _statuses) ...[
               _chip(
@@ -129,7 +131,7 @@ class _FilterBar extends StatelessWidget {
   }
 
   static String _label(String s) =>
-      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+      messages.codeLabel(s);
 }
 
 class _PaymentRow extends StatelessWidget {
@@ -207,7 +209,7 @@ class _PaymentRow extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      '${entry.delivery!.trackingId} · ${entry.delivery!.status}',
+                      '${entry.delivery!.trackingId} · ${DeliveryStatus.fromString(entry.delivery!.status).displayLabel}',
                       style: text.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),

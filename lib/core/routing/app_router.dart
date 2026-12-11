@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -76,12 +77,12 @@ class AppRouter {
         ),
       ],
       errorBuilder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('Page not found')),
+        appBar: AppBar(title: Text(context.l10n.pageNotFound)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'No route for "${state.uri}".',
+              context.l10n.noRouteFor(state.uri),
               textAlign: TextAlign.center,
             ),
           ),

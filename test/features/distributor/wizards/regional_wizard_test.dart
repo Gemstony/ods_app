@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/network/api_result.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
@@ -246,6 +247,7 @@ Future<void> _goToStep(WidgetTester tester, int targetStep) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   // ─── Test 1: Step 1 (Branch) renders ────────────────────────
   testWidgets('renders step 1 (Branch) initially', (tester) async {

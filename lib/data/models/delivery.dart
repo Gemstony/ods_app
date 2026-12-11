@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 import 'delivery_item.dart';
 import 'dispatcher_ticket.dart';
@@ -18,9 +19,9 @@ enum ServiceType {
   bool get isLocal => this != ServiceType.regional;
 
   String get displayLabel => switch (this) {
-        ServiceType.receive => 'Receive',
-        ServiceType.send => 'Send',
-        ServiceType.regional => 'Regional',
+        ServiceType.receive => messages.receive,
+        ServiceType.send => messages.send,
+        ServiceType.regional => messages.regional,
       };
 }
 
@@ -67,18 +68,18 @@ enum DeliveryStatus {
   bool get isInTransit => this == picked_up || this == dispatched;
 
   String get displayLabel => switch (this) {
-        DeliveryStatus.pending_payment => 'Awaiting payment',
-        DeliveryStatus.paid => 'Ready for pickup',
-        DeliveryStatus.batched => 'Batching',
-        DeliveryStatus.assigned => 'Rider assigned',
-        DeliveryStatus.accepted => 'Rider on the way',
-        DeliveryStatus.picked_up => 'Picked up',
-        DeliveryStatus.dispatched => 'Dispatched',
-        DeliveryStatus.delivered => 'Delivered',
-        DeliveryStatus.cancelled => 'Cancelled',
-        DeliveryStatus.failed => 'Failed',
-        DeliveryStatus.expired => 'Expired',
-        DeliveryStatus.unknown => 'Unknown',
+        DeliveryStatus.pending_payment => messages.awaitingPayment,
+        DeliveryStatus.paid => messages.readyForPickup,
+        DeliveryStatus.batched => messages.batching,
+        DeliveryStatus.assigned => messages.riderAssigned,
+        DeliveryStatus.accepted => messages.riderOnTheWay,
+        DeliveryStatus.picked_up => messages.pickedUp,
+        DeliveryStatus.dispatched => messages.dispatched,
+        DeliveryStatus.delivered => messages.delivered,
+        DeliveryStatus.cancelled => messages.cancelled,
+        DeliveryStatus.failed => messages.failed,
+        DeliveryStatus.expired => messages.expired,
+        DeliveryStatus.unknown => messages.unknown,
       };
 }
 
@@ -404,8 +405,7 @@ class Delivery {
 
   String get feeSummaryLabel {
     if (isRegional && busCargoFare != null && odsDeliveryFee != null) {
-      return '$currency ${odsDeliveryFee!.toStringAsFixed(0)} + '
-          '${busCargoFare!.toStringAsFixed(0)} transport';
+      return messages.transport(currency, odsDeliveryFee!.toStringAsFixed(0), busCargoFare!.toStringAsFixed(0));
     }
     return totalAmountLabel;
   }

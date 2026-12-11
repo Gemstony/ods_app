@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// Detailed financial overview for the Owner's Finance tab.
@@ -51,16 +52,23 @@ class FinanceSummary {
   /// Convenience for tests + empty states.
   factory FinanceSummary.empty() => const FinanceSummary(
         revenue: RevenueSummary(
-          todayTsh: 0, thisWeekTsh: 0, thisMonthTsh: 0, allTimeTsh: 0,
+          todayTsh: 0,
+          thisWeekTsh: 0,
+          thisMonthTsh: 0,
+          allTimeTsh: 0,
         ),
         payables: PayablesSummary(
-          riderPendingTsh: 0, riderApprovedTsh: 0,
-          dispatcherPendingTsh: 0, dispatcherApprovedTsh: 0,
+          riderPendingTsh: 0,
+          riderApprovedTsh: 0,
+          dispatcherPendingTsh: 0,
+          dispatcherApprovedTsh: 0,
           transportFareOwedTsh: 0,
         ),
         payouts: PayoutsSummary(
-          thisMonthCount: 0, thisMonthTsh: 0,
-          pendingCount: 0, pendingTsh: 0,
+          thisMonthCount: 0,
+          thisMonthTsh: 0,
+          pendingCount: 0,
+          pendingTsh: 0,
         ),
         transportPaid: TransportPaidSummary(thisMonthTsh: 0),
         expenses: ExpensesSummary(thisMonthTsh: 0, allTimeTsh: 0),
@@ -132,8 +140,7 @@ class PayablesSummary {
   double get totalRiderTsh => riderPendingTsh + riderApprovedTsh;
 
   /// Dispatcher earnings owed (pending + approved, not yet paid out).
-  double get totalDispatcherTsh =>
-      dispatcherPendingTsh + dispatcherApprovedTsh;
+  double get totalDispatcherTsh => dispatcherPendingTsh + dispatcherApprovedTsh;
 }
 
 class PayoutsSummary {
@@ -170,7 +177,8 @@ class ExpensesSummary {
   final double allTimeTsh;
   const ExpensesSummary({required this.thisMonthTsh, required this.allTimeTsh});
 
-  factory ExpensesSummary.fromJson(Map<String, dynamic> json) => ExpensesSummary(
+  factory ExpensesSummary.fromJson(Map<String, dynamic> json) =>
+      ExpensesSummary(
         thisMonthTsh: asDouble(json['this_month_tsh'] ?? 0),
         allTimeTsh: asDouble(json['all_time_tsh'] ?? 0),
       );
@@ -193,16 +201,14 @@ class ReconciliationSummary {
 
   factory ReconciliationSummary.fromJson(Map<String, dynamic> json) =>
       ReconciliationSummary(
-        revenueThisMonthTsh:
-            asDouble(json['revenue_this_month_tsh'] ?? 0),
+        revenueThisMonthTsh: asDouble(json['revenue_this_month_tsh'] ?? 0),
         minusPayoutsThisMonthTsh:
             asDouble(json['minus_payouts_this_month_tsh'] ?? 0),
         minusTransportPaidThisMonthTsh:
             asDouble(json['minus_transport_paid_this_month_tsh'] ?? 0),
         minusExpensesThisMonthTsh:
             asDouble(json['minus_expenses_this_month_tsh'] ?? 0),
-        operatingSurplusTsh:
-            asDouble(json['operating_surplus_tsh'] ?? 0),
+        operatingSurplusTsh: asDouble(json['operating_surplus_tsh'] ?? 0),
       );
 
   bool get isPositive => operatingSurplusTsh >= 0;
@@ -210,7 +216,8 @@ class ReconciliationSummary {
 
 class RecentPayout {
   final int id;
-  final String userName;
+  final String? _userName;
+  String get userName => _userName ?? messages.unknown;
   final double amount;
   final String currency;
   final String status;
@@ -220,18 +227,18 @@ class RecentPayout {
 
   const RecentPayout({
     required this.id,
-    required this.userName,
+    required String? userName,
     required this.amount,
     required this.currency,
     required this.status,
     required this.reference,
     this.requestedAt,
     this.processedAt,
-  });
+  }) : _userName = userName;
 
   factory RecentPayout.fromJson(Map<String, dynamic> json) => RecentPayout(
         id: asInt(json['id'] ?? 0),
-        userName: (json['user_name'] as String?) ?? 'Unknown',
+        userName: json['user_name'] as String?,
         amount: asDouble(json['amount'] ?? 0),
         currency: (json['currency'] as String?) ?? 'TZS',
         status: (json['status'] as String?) ?? 'unknown',

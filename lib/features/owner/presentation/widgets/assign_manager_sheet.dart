@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/features/owner/presentation/providers/owner_branch_providers.dart';
@@ -105,14 +106,14 @@ class _AssignManagerSheetState extends ConsumerState<_AssignManagerSheet> {
               ),
             ),
             Text(
-              'Assign branch manager',
+              context.l10n.assignBranchManager,
               style: text.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Only active Managers not currently assigned are shown.',
+              context.l10n.onlyActiveManagersNotCurrentlyAssignedAreShown,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -125,7 +126,7 @@ class _AssignManagerSheetState extends ConsumerState<_AssignManagerSheet> {
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (_, __) => ErrorView(
-                  message: 'Could not load managers.',
+                  message: context.l10n.couldNotLoadManagers,
                   onRetry: () => ref.invalidate(availableManagersProvider),
                 ),
                 data: (managers) {
@@ -134,12 +135,12 @@ class _AssignManagerSheetState extends ConsumerState<_AssignManagerSheet> {
                       .toList(growable: false);
 
                   if (candidates.isEmpty) {
-                    return const Padding(
+                    return Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
                       child: EmptyView(
-                        title: 'No available managers',
+                        title: context.l10n.noAvailableManagers,
                         subtitle:
-                            'Create a Manager from the Users tab to assign.',
+                            context.l10n.createAManagerFromTheUsersTabToAssign,
                         icon: Icons.people_outline,
                       ),
                     );
@@ -162,7 +163,7 @@ class _AssignManagerSheetState extends ConsumerState<_AssignManagerSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'Assign',
+              label: context.l10n.assign,
               onPressed: _selectedUserId == null ? null : _confirm,
               isLoading: _submitting,
             ),

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,11 +18,11 @@ class OwnerProfileScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My profile')),
+      appBar: AppBar(title: Text(context.l10n.myProfile)),
       body: user == null
           ? Center(
               child: Text(
-                'Your profile information is unavailable.',
+                context.l10n.yourProfileInformationIsUnavailable,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
@@ -35,15 +36,15 @@ class OwnerProfileScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                   _ProfileSection(
                     icon: Icons.contact_mail_outlined,
-                    title: 'Contact',
+                    title: context.l10n.contact,
                     children: [
-                      _ProfileDetail(label: 'Email', value: user.email),
-                      _ProfileDetail(label: 'Phone', value: user.phone),
+                      _ProfileDetail(label: context.l10n.email, value: user.email),
+                      _ProfileDetail(label: context.l10n.phone, value: user.phone),
                       _ProfileDetail(
-                        label: 'Email status',
+                        label: context.l10n.emailStatus,
                         value: user.emailVerifiedAt == null
-                            ? 'Not verified'
-                            : 'Verified',
+                            ? context.l10n.notVerified
+                            : context.l10n.verified,
                         valueColor: user.emailVerifiedAt == null
                             ? AppColors.warning
                             : AppColors.success,
@@ -53,15 +54,15 @@ class OwnerProfileScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                   _ProfileSection(
                     icon: Icons.badge_outlined,
-                    title: 'Account',
+                    title: context.l10n.account,
                     children: [
-                      _ProfileDetail(label: 'Account ID', value: '#${user.id}'),
+                      _ProfileDetail(label: context.l10n.accountId, value: '#${user.id}'),
                       _ProfileDetail(
-                        label: 'Role',
+                        label: context.l10n.role,
                         value: _roleLabel(user.role),
                       ),
                       _ProfileDetail(
-                        label: 'Member since',
+                        label: context.l10n.memberSince,
                         value: _formatDate(user.createdAt),
                       ),
                     ],
@@ -78,12 +79,12 @@ class OwnerProfileScreen extends ConsumerWidget {
   }
 
   static String _roleLabel(String role) {
-    if (role.isEmpty) return 'User';
-    return role[0].toUpperCase() + role.substring(1);
+    if (role.isEmpty) return messages.user;
+    return messages.codeLabel(role);
   }
 
   static String _formatDate(DateTime? date) {
-    if (date == null) return 'Not available';
+    if (date == null) return messages.notAvailable;
     final local = date.toLocal();
     return '${local.day}/${local.month}/${local.year}';
   }
@@ -162,15 +163,15 @@ class _OwnerIdentityCard extends StatelessWidget {
   static String _statusLabel(String status) {
     switch (status) {
       case 'active':
-        return 'Active';
+        return messages.active;
       case 'pending':
-        return 'Pending';
+        return messages.pending;
       case 'suspended':
-        return 'Suspended';
+        return messages.suspended;
       case 'deactivated':
-        return 'Deactivated';
+        return messages.deactivated;
       default:
-        return status.isEmpty ? 'Unknown' : status;
+        return status.isEmpty ? messages.unknown : status;
     }
   }
 }

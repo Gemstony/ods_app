@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/features/owner/presentation/providers/owner_branch_providers.dart';
@@ -16,9 +17,9 @@ class OwnerBranchesTab extends ConsumerWidget {
     final branchesAsync = ref.watch(ownerBranchesProvider);
 
     return branchesAsync.when(
-      loading: () => const LoadingView(message: 'Loading branches…'),
+      loading: () => LoadingView(message: context.l10n.loadingBranches),
       error: (e, _) => ErrorView(
-        message: 'Could not load branches. Please try again.',
+        message: context.l10n.couldNotLoadBranchesPleaseTryAgain,
         onRetry: () => ref.invalidate(ownerBranchesProvider),
       ),
       data: (branches) {
@@ -71,13 +72,13 @@ class _EmptyBranches extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyView(
-      title: 'No branches yet',
-      subtitle: 'Add your first branch to start receiving deliveries.',
+      title: context.l10n.noBranchesYet,
+      subtitle: context.l10n.addYourFirstBranchToStartReceivingDeliveries,
       icon: Icons.store_rounded,
       action: SizedBox(
         width: 200,
         child: AppButton(
-          label: 'Add first branch',
+          label: context.l10n.addFirstBranch,
           onPressed: onCreate,
           icon: Icons.add,
         ),
@@ -128,7 +129,7 @@ class _BranchCard extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   StatusChip(
-                    label: branch.isActive ? 'Active' : 'Inactive',
+                    label: branch.isActive ? context.l10n.active : context.l10n.inactive,
                     type: branch.isActive
                         ? StatusType.success
                         : StatusType.neutral,

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,7 +61,7 @@ class _RegionalFareStepState extends ConsumerState<RegionalFareStep> {
     result.fold(
       onSuccess: (preview) => setState(() {
         _odsFeeController.text =
-            'TZS ${preview.odsDeliveryFee.toStringAsFixed(0)}';
+            messages.tzs(preview.odsDeliveryFee.toStringAsFixed(0));
         _loadingOdsFee = false;
       }),
       onFailure: (failure) => setState(() {
@@ -80,15 +81,14 @@ class _RegionalFareStepState extends ConsumerState<RegionalFareStep> {
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Text(
-                'Transport fare',
+                context.l10n.transportFare,
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                'Transport charges vary by bus or cargo provider. Agree '
-                'the fare directly with them and pay outside the app.',
+                context.l10n.transportChargesVaryByBusOrCargoProviderAgree,
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -106,12 +106,12 @@ class _RegionalFareStepState extends ConsumerState<RegionalFareStep> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Could not load the ODS fee: ${_odsFeeError!.message}',
+                      context.l10n.couldNotLoadTheOdsFee(_odsFeeError!.message),
                       style: text.bodyMedium?.copyWith(color: AppColors.error),
                     ),
                     TextButton(
                       onPressed: _loadOdsFee,
-                      child: const Text('Retry'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                 )
@@ -119,11 +119,11 @@ class _RegionalFareStepState extends ConsumerState<RegionalFareStep> {
                 TextFormField(
                   controller: _odsFeeController,
                   readOnly: true,
-                  decoration: const InputDecoration(
-                    labelText: 'ODS delivery fee (TZS)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.odsDeliveryFeeTzs,
                     prefixIcon: Icon(Icons.payments_outlined),
                     helperText:
-                        'Set by the manager. This is the amount paid in the app.',
+                        context.l10n.setByTheManagerThisIsTheAmountPaid,
                   ),
                 ),
               const SizedBox(height: AppSpacing.md),
@@ -132,7 +132,7 @@ class _RegionalFareStepState extends ConsumerState<RegionalFareStep> {
         ),
         WizardBottomBar(
           onBack: widget.onBack,
-          nextLabel: 'Review',
+          nextLabel: context.l10n.review,
           onNext: _loadingOdsFee || _odsFeeError != null
               ? null
               : widget.onSubmitted,
@@ -165,7 +165,7 @@ class _TwoChargeBanner extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'Two separate charges',
+                context.l10n.twoSeparateCharges,
                 style: text.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
@@ -175,10 +175,7 @@ class _TwoChargeBanner extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Regional delivery has two charges:\n'
-            '• ODS delivery fee — set by the manager and paid in this app\n'
-            '• Bus/cargo fare varies by provider. Agree the amount and pay '
-            'the transport provider directly outside the app.',
+            context.l10n.regionalDeliveryHasTwoChargesOdsDeliveryFeeSet,
             style: text.bodySmall?.copyWith(
               color: AppColors.onSurface,
               height: 1.5,

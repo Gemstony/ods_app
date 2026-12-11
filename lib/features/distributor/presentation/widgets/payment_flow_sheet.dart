@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -122,7 +123,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Pay for delivery',
+                  context.l10n.payForDelivery,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -178,7 +179,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Total due',
+                  context.l10n.totalDue,
                   style: text.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -196,7 +197,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'USSD prompt will be sent to:',
+          context.l10n.ussdPromptWillBeSentTo,
           style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -204,22 +205,22 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
           controller: _phoneController,
           keyboardType: TextInputType.phone,
           inputFormatters: tanzaniaPhoneInputFormatters,
-          decoration: const InputDecoration(
-            hintText: '0712 345 678 or 255712345678',
+          decoration: InputDecoration(
+            hintText: context.l10n.label0712345678Or255712345678,
             prefixIcon: Icon(Icons.phone_rounded),
             border: OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Send USSD prompt',
+          label: context.l10n.sendUssdPrompt,
           icon: Icons.sms_rounded,
           onPressed: _onSubmit,
         ),
         const SizedBox(height: AppSpacing.sm),
         Center(
           child: Text(
-            '— or —',
+            context.l10n.or,
             style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
           ),
         ),
@@ -227,7 +228,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         OutlinedButton.icon(
           onPressed: _onManualTap,
           icon: const Icon(Icons.storefront_rounded, size: 18),
-          label: const Text('Pay at branch (cash)'),
+          label: Text(context.l10n.payAtBranchCash),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
             side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
@@ -237,7 +238,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
       ],
     );
@@ -290,8 +291,8 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
     if (state is PaymentFlowAwaitingApproval) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text('Still awaiting manager approval.'),
+        ..showSnackBar(SnackBar(
+          content: Text(messages.stillAwaitingManagerApproval),
         ));
     }
   }
@@ -328,7 +329,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               const Icon(Icons.sms_rounded, size: 40, color: AppColors.info),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Check your phone',
+                context.l10n.checkYourPhone,
                 style: text.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -337,7 +338,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 payment.ussd?.message ??
-                    'Enter your PIN on the USSD prompt to confirm payment.',
+                    context.l10n.enterYourPinOnTheUssdPromptToConfirm,
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -357,7 +358,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
-                'Waiting for confirmation…',
+                context.l10n.waitingForConfirmation,
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -367,7 +368,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Refresh status',
+          label: context.l10n.refreshStatus,
           icon: Icons.refresh_rounded,
           onPressed: () => ref
               .read(paymentFlowProvider(widget.delivery.id).notifier)
@@ -376,7 +377,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Reference: ${payment.reference}',
+          context.l10n.reference(payment.reference),
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
@@ -386,7 +387,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close (payment will still complete)'),
+          child: Text(context.l10n.closePaymentWillStillComplete),
         ),
       ],
     );
@@ -411,7 +412,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
                   size: 48, color: AppColors.warning),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Awaiting approval',
+                context.l10n.awaitingApproval,
                 style: text.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -419,10 +420,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Your ${payment.methodLabel.toLowerCase()} payment of '
-                '${payment.amountLabel} has been recorded. '
-                'The branch manager needs to approve it before the '
-                'delivery can proceed.',
+                context.l10n.manualPaymentRecorded(payment.methodLabel.toLowerCase(), payment.amountLabel),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -433,7 +431,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'Reference: ${payment.reference}',
+          context.l10n.reference(payment.reference),
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
@@ -442,7 +440,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Check status',
+          label: context.l10n.checkStatus,
           icon: Icons.refresh_rounded,
           onPressed: _onCheckStatusTap,
           variant: AppButtonVariant.secondary,
@@ -450,7 +448,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.l10n.close),
         ),
       ],
     );
@@ -465,7 +463,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
             size: 64, color: AppColors.success),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'Payment received',
+          context.l10n.paymentReceived,
           style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
@@ -491,7 +489,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const Icon(Icons.cancel_rounded, size: 48, color: AppColors.error),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'Payment failed',
+          context.l10n.paymentFailed,
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           textAlign: TextAlign.center,
         ),
@@ -505,7 +503,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ],
         const SizedBox(height: AppSpacing.lg),
         AppButton(
-          label: 'Try again',
+          label: context.l10n.tryAgain,
           icon: Icons.refresh_rounded,
           onPressed: () => ref
               .read(paymentFlowProvider(widget.delivery.id).notifier)
@@ -514,7 +512,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.l10n.close),
         ),
       ],
     );
@@ -536,7 +534,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppButton(
-          label: 'Refresh status',
+          label: context.l10n.refreshStatus,
           icon: Icons.refresh_rounded,
           onPressed: () => ref
               .read(paymentFlowProvider(widget.delivery.id).notifier)
@@ -545,7 +543,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.l10n.close),
         ),
       ],
     );
@@ -584,21 +582,19 @@ class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return AlertDialog(
-      title: const Text('Pay at branch?'),
+      title: Text(context.l10n.payAtBranch),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Record a manual payment of ${widget.amountLabel} for this '
-              'delivery. The branch manager will approve it once they '
-              'confirm receipt.',
+              context.l10n.recordManualPaymentPrompt(widget.amountLabel),
               style: text.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Method',
+              context.l10n.method,
               style: text.bodySmall?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.onSurfaceMuted,
@@ -609,12 +605,12 @@ class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Cash'),
+                  label: Text(context.l10n.cash),
                   selected: _method == 'cash',
                   onSelected: (_) => setState(() => _method = 'cash'),
                 ),
                 ChoiceChip(
-                  label: const Text('Manual / other'),
+                  label: Text(context.l10n.manualOther),
                   selected: _method == 'manual',
                   onSelected: (_) => setState(() => _method = 'manual'),
                 ),
@@ -624,9 +620,9 @@ class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
             TextField(
               controller: _notesController,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                hintText: 'e.g. paid at branch reception',
+              decoration: InputDecoration(
+                labelText: context.l10n.notesOptional,
+                hintText: context.l10n.eGPaidAtBranchReception,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -636,7 +632,7 @@ class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -646,7 +642,7 @@ class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
               notes: notes.isEmpty ? null : notes,
             ));
           },
-          child: const Text('Record'),
+          child: Text(context.l10n.record),
         ),
       ],
     );

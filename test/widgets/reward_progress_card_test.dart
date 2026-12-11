@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/data/models/reward.dart';
 import 'package:ods_app/widgets/reward_progress_card.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      home: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: child)),
+      home: Scaffold(
+          body: Padding(padding: const EdgeInsets.all(16), child: child)),
     );
 
 Reward _reward({
@@ -27,6 +29,7 @@ Reward _reward({
 }
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'en');
   testWidgets('shows both tier titles', (tester) async {
     await tester.pumpWidget(_wrap(
       RewardProgressCard(reward: _reward()),

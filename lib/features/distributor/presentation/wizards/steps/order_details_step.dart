@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,8 +123,8 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
     if (items.isEmpty) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text('Add at least one valid item.'),
+        ..showSnackBar(SnackBar(
+          content: Text(context.l10n.addAtLeastOneValidItem),
         ));
       return;
     }
@@ -163,23 +164,23 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
               children: [
                 // ─── Mode toggle ─────────────────────────────
                 Text(
-                  'How did you place this order?',
+                  context.l10n.howDidYouPlaceThisOrder,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: 'exgo',
-                      label: Text('M-Commerce'),
+                      label: Text(context.l10n.mCommerce),
                       icon: Icon(Icons.cloud_outlined),
                     ),
                     if (_showWhatsAppOrderOption)
                       ButtonSegment(
                         value: 'whatsapp',
-                        label: Text('WhatsApp'),
+                        label: Text(context.l10n.whatsapp),
                         icon: Icon(Icons.chat_outlined),
                       ),
                   ],
@@ -200,7 +201,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
 
                   // ─── Contact phone ─────────────────────────
                   Text(
-                    'Pickup contact phone',
+                    context.l10n.pickupContactPhone,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -208,13 +209,13 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                   const SizedBox(height: AppSpacing.xs),
                   AppTextField(
                     controller: _phoneController,
-                    label: 'Phone',
-                    hint: '0712 345 678',
+                    label: context.l10n.phone,
+                    hint: context.l10n.phoneNumberExample,
                     keyboardType: TextInputType.phone,
                     inputFormatters: tanzaniaPhoneInputFormatters,
                     prefixIcon: Icons.phone_outlined,
                     helperText:
-                        'Used by the branch and rider to reach you at pickup.',
+                        context.l10n.usedByTheBranchAndRiderToReachYou,
                     validator: (v) => Validators.phone(v),
                   ),
                 ],
@@ -223,7 +224,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
           ),
           WizardBottomBar(
             onBack: widget.onBack,
-            nextLabel: 'Next',
+            nextLabel: context.l10n.next,
             onNext: _submit,
           ),
         ],
@@ -240,7 +241,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
           children: [
             Expanded(
               child: Text(
-                'EXGO Order IDs',
+                context.l10n.exgoOrderIds,
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -249,14 +250,13 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
             TextButton.icon(
               onPressed: _addExgoRow,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add another'),
+              label: Text(context.l10n.addAnother),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Enter one order ID per row. Add multiple if this delivery '
-          'includes more than one order.',
+          context.l10n.enterOneOrderIdPerRowAddMultipleIf,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceMuted,
           ),
@@ -271,14 +271,14 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                 Expanded(
                   child: AppTextField(
                     controller: _exgoControllers[i],
-                    label: 'Order ID ${i + 1}',
-                    hint: 'EXGO-12345',
+                    label: context.l10n.orderId(i + 1),
+                    hint: context.l10n.exgo12345,
                     prefixIcon: Icons.receipt_long_outlined,
                     textInputAction: TextInputAction.next,
                     validator: (v) {
                       final s = v?.trim() ?? '';
                       if (s.isEmpty && _exgoControllers.length == 1) {
-                        return 'Enter an order ID.';
+                        return context.l10n.enterAnOrderId;
                       }
                       return null;
                     },
@@ -286,7 +286,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                 ),
                 if (_exgoControllers.length > 1)
                   IconButton(
-                    tooltip: 'Remove',
+                    tooltip: context.l10n.remove,
                     onPressed: () => _removeExgoRow(i),
                     icon: const Icon(
                       Icons.remove_circle_outline,
@@ -309,7 +309,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
           children: [
             Expanded(
               child: Text(
-                'Products',
+                context.l10n.products,
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -318,13 +318,13 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
             TextButton.icon(
               onPressed: _addWhatsappRow,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add product'),
+              label: Text(context.l10n.addProduct),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Enter each product with its code and quantity.',
+          context.l10n.enterEachProductWithItsCodeAndQuantity,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceMuted,
           ),
@@ -345,7 +345,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                   Row(
                     children: [
                       Text(
-                        'Product ${i + 1}',
+                        context.l10n.product(i + 1),
                         style: text.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: AppColors.onSurfaceMuted,
@@ -354,7 +354,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                       const Spacer(),
                       if (_whatsappRows.length > 1)
                         IconButton(
-                          tooltip: 'Remove',
+                          tooltip: context.l10n.remove,
                           onPressed: () => _removeWhatsappRow(i),
                           icon: const Icon(
                             Icons.remove_circle_outline,
@@ -365,11 +365,11 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                   ),
                   AppTextField(
                     controller: _whatsappRows[i].name,
-                    label: 'Product name',
-                    hint: 'Salmon Oil',
+                    label: context.l10n.productName,
+                    hint: context.l10n.salmonOil,
                     validator: (v) {
                       final s = v?.trim() ?? '';
-                      return s.isEmpty ? 'Product name is required.' : null;
+                      return s.isEmpty ? context.l10n.productNameIsRequired : null;
                     },
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -378,12 +378,12 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                       Expanded(
                         child: AppTextField(
                           controller: _whatsappRows[i].code,
-                          label: 'Product code',
-                          hint: 'SLM-001',
+                          label: context.l10n.productCode,
+                          hint: context.l10n.slm001,
                           validator: (v) {
                             final s = v?.trim() ?? '';
                             return s.isEmpty
-                                ? 'Product code is required.'
+                                ? context.l10n.productCodeIsRequired
                                 : null;
                           },
                         ),
@@ -393,7 +393,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                         width: 90,
                         child: AppTextField(
                           controller: _whatsappRows[i].quantity,
-                          label: 'Qty',
+                          label: context.l10n.qty,
                           hint: '1',
                           keyboardType: TextInputType.number,
                           inputFormatters: [
@@ -402,7 +402,7 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                           validator: (v) {
                             final n = int.tryParse(v?.trim() ?? '');
                             if (n == null || n < 1) {
-                              return 'Qty?';
+                              return context.l10n.qtyLabel;
                             }
                             return null;
                           },

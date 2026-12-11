@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// Status of a payout batch (money leaving ODS).
@@ -26,12 +27,12 @@ enum PayoutStatus {
       this == paid || this == failed || this == cancelled;
 
   String get displayLabel => switch (this) {
-        PayoutStatus.pending => 'Pending',
-        PayoutStatus.processing => 'Processing',
-        PayoutStatus.paid => 'Paid',
-        PayoutStatus.failed => 'Failed',
-        PayoutStatus.cancelled => 'Cancelled',
-        PayoutStatus.unknown => 'Unknown',
+        PayoutStatus.pending => messages.pending,
+        PayoutStatus.processing => messages.processing,
+        PayoutStatus.paid => messages.paid,
+        PayoutStatus.failed => messages.failed,
+        PayoutStatus.cancelled => messages.cancelled,
+        PayoutStatus.unknown => messages.unknown,
       };
 }
 
@@ -49,9 +50,9 @@ enum PayoutMethod {
   }
 
   String get displayLabel => switch (this) {
-        PayoutMethod.mobile => 'Mobile money',
-        PayoutMethod.bank => 'Bank transfer',
-        PayoutMethod.cash => 'Cash',
+        PayoutMethod.mobile => messages.mobileMoney,
+        PayoutMethod.bank => messages.bankTransfer,
+        PayoutMethod.cash => messages.cash,
       };
 }
 

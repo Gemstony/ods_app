@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// A historical manager-assignment row for a branch.
@@ -8,7 +9,8 @@ import '../../core/utils/json_helpers.dart';
 class BranchManagerAssignment {
   final int id;
   final int userId;
-  final String userName;
+  final String? _userName;
+  String get userName => _userName ?? messages.unknown;
   final String userEmail;
   final DateTime? assignedAt;
   final int? assignedById;
@@ -21,7 +23,7 @@ class BranchManagerAssignment {
   const BranchManagerAssignment({
     required this.id,
     required this.userId,
-    required this.userName,
+    required String? userName,
     required this.userEmail,
     required this.isActive,
     this.assignedAt,
@@ -30,7 +32,7 @@ class BranchManagerAssignment {
     this.unassignedAt,
     this.unassignedById,
     this.unassignedByName,
-  });
+  }) : _userName = userName;
 
   factory BranchManagerAssignment.fromJson(Map<String, dynamic> json) {
     final user = asMap(json['user']) ?? const {};
@@ -40,11 +42,10 @@ class BranchManagerAssignment {
     return BranchManagerAssignment(
       id: asInt(json['id'] ?? 0),
       userId: asInt(user['id'] ?? 0),
-      userName: (user['name'] as String?) ?? 'Unknown',
+      userName: user['name'] as String?,
       userEmail: (user['email'] as String?) ?? '',
       assignedAt: parseDate(json['assigned_at']),
-      assignedById:
-          assignedBy == null ? null : asInt(assignedBy['id'] ?? 0),
+      assignedById: assignedBy == null ? null : asInt(assignedBy['id'] ?? 0),
       assignedByName: assignedBy?['name'] as String?,
       unassignedAt: parseDate(json['unassigned_at']),
       unassignedById:

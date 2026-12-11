@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,9 +89,9 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
     if (!BranchOperatingHours.acceptsRequests(widget.branch)) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(const SnackBar(
+        ..showSnackBar(SnackBar(
           content:
-              Text('This branch is currently closed for delivery requests.'),
+              Text(messages.thisBranchIsCurrentlyClosedForDeliveryRequests),
           backgroundColor: AppColors.error,
         ));
       setState(() {});
@@ -147,7 +148,7 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
           ),
         Expanded(
           child: _loadingPreview
-              ? const LoadingView(message: 'Computing delivery fee…')
+              ? LoadingView(message: context.l10n.computingDeliveryFee)
               : _previewError != null
                   ? ErrorView(
                       message: _previewError!.message,
@@ -165,7 +166,7 @@ class _ReceiveReviewStepState extends ConsumerState<ReceiveReviewStep> {
         ),
         WizardBottomBar(
           onBack: _submitting ? null : widget.onBack,
-          nextLabel: 'Submit & pay',
+          nextLabel: context.l10n.submitPay,
           onNext:
               _preview == null || _submitting || !officeOpen ? null : _submit,
           isLoading: _submitting,
@@ -202,7 +203,7 @@ class _ReviewContent extends StatelessWidget {
       children: [
         // ─── Pickup ─────────────────────────────────────────
         _Surface(
-          title: 'Pickup',
+          title: context.l10n.pickup,
           icon: Icons.store_outlined,
           children: [
             Text(
@@ -240,7 +241,7 @@ class _ReviewContent extends StatelessWidget {
 
         // ─── Destination ───────────────────────────────────
         _Surface(
-          title: 'Deliver to',
+          title: context.l10n.deliverTo,
           icon: Icons.location_on_outlined,
           children: [
             Text(
@@ -262,7 +263,7 @@ class _ReviewContent extends StatelessWidget {
 
         // ─── Items ─────────────────────────────────────────
         _Surface(
-          title: 'Items (${items.length})',
+          title: context.l10n.items(items.length),
           icon: Icons.inventory_2_outlined,
           children: [
             for (final item in items)
@@ -282,30 +283,30 @@ class _ReviewContent extends StatelessWidget {
 
         // ─── Price breakdown ───────────────────────────────
         _Surface(
-          title: 'Price',
+          title: context.l10n.price,
           icon: Icons.payments_outlined,
           children: [
             _PriceRow(
-              label: 'ODS delivery fee',
-              value: 'TZS ${preview.odsDeliveryFee.toStringAsFixed(0)}',
+              label: context.l10n.odsDeliveryFee,
+              value: context.l10n.tzs(preview.odsDeliveryFee.toStringAsFixed(0)),
             ),
             if (preview.hasDiscount) ...[
               const SizedBox(height: AppSpacing.xxs),
               _PriceRow(
-                label: preview.discountReason ?? 'Discount',
+                label: preview.discountReason ?? context.l10n.discount,
                 value: '-TZS ${preview.discountAmount.toStringAsFixed(0)}',
                 isDiscount: true,
               ),
             ],
             const Divider(height: AppSpacing.lg),
             _PriceRow(
-              label: 'Total',
+              label: context.l10n.total,
               value: preview.totalLabel,
               isBold: true,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'You will be redirected to payment after submitting.',
+              context.l10n.youWillBeRedirectedToPaymentAfterSubmitting,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),

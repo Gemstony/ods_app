@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -38,9 +39,9 @@ class AppUpdateRequiredScreen extends StatelessWidget {
 
   void _showLinkError(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-            'The Play Store link is unavailable. Contact the administrator.'),
+            context.l10n.thePlayStoreLinkIsUnavailableContactTheAdministrator),
       ),
     );
   }
@@ -76,7 +77,7 @@ class AppUpdateRequiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'Update required',
+                        context.l10n.updateRequired,
                         textAlign: TextAlign.center,
                         style: text.headlineSmall?.copyWith(
                           color: AppColors.onSurface,
@@ -85,7 +86,7 @@ class AppUpdateRequiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Install version $minimumVersion or later to continue using ODS.',
+                        context.l10n.installVersionOrLaterToContinueUsingOds(minimumVersion),
                         textAlign: TextAlign.center,
                         style: text.bodyLarge?.copyWith(
                           color: AppColors.onSurfaceMuted,
@@ -94,7 +95,7 @@ class AppUpdateRequiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       AppButton(
-                        label: 'Update on Google Play',
+                        label: context.l10n.updateOnGooglePlay,
                         onPressed: () => _openPlayStore(context),
                         icon: Icons.shop_rounded,
                       ),
@@ -117,7 +118,7 @@ class AppUpdateRequiredScreen extends StatelessWidget {
                   ),
                   textStyle: Theme.of(context).textTheme.labelSmall,
                 ),
-                child: const Text('Owner sign in'),
+                child: Text(context.l10n.ownerSignIn),
               ),
             ),
           ],

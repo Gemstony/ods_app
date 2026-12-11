@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/role_dashboard_scaffold.dart';
@@ -11,23 +12,23 @@ class ReceiverDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
-      title: 'Receiver',
-      tabs: const [
+      title: context.l10n.receiver,
+      tabs: [
         // Packages (Phase 9.2)
         RoleDashboardTab(
-          label: 'Packages',
+          label: context.l10n.packages,
           icon: Icons.inventory_2_rounded,
           body: ReceiverPackagesTab(),
         ),
         // History (Phase 9.4)
         RoleDashboardTab(
-          label: 'History',
+          label: context.l10n.history,
           icon: Icons.history_rounded,
           body: ReceiverHistoryTab(),
         ),
         // Profile (Phase 9.4)
         RoleDashboardTab(
-          label: 'Profile',
+          label: context.l10n.profile,
           icon: Icons.person_rounded,
           body: ReceiverProfileTab(),
         ),

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,9 +88,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Forgot password'),
+        title: Text(context.l10n.forgotPassword),
         leading: IconButton(
-          tooltip: 'Back to sign in',
+          tooltip: context.l10n.backToSignIn,
           icon: const Icon(Icons.arrow_back),
           onPressed: _submitting ? null : () => context.go(RouteNames.login),
         ),
@@ -110,15 +111,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Reset your password',
+                  context.l10n.resetYourPassword,
                   textAlign: TextAlign.center,
                   style: textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Enter the email address on your ODS account. If it matches, '
-                  'we will send a verification code to the phone registered to '
-                  'that account.',
+                  context.l10n.enterTheEmailAddressOnYourOdsAccountIf,
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
@@ -127,8 +126,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   controller: _emailController,
-                  label: 'Email',
-                  hint: 'name@example.com',
+                  label: context.l10n.email,
+                  hint: context.l10n.nameExampleCom,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.done,
                   prefixIcon: Icons.email_outlined,
@@ -139,15 +138,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppButton(
-                  label: 'Send verification code',
+                  label: context.l10n.sendVerificationCode,
                   onPressed: _submitting ? null : _requestCode,
                   isLoading: _submitting,
                   icon: Icons.send_rounded,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Wait 5 minutes between requests (up to 5 codes in 12 hours). '
-                  'A code expires after 15 minutes.',
+                  context.l10n.wait5MinutesBetweenRequestsUpTo5Codes,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceSubtle,

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/data/models/branch_input.dart';
@@ -24,12 +25,12 @@ class BranchDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: branchAsync.maybeWhen(
           data: (b) => Text(b.name),
-          orElse: () => const Text('Branch'),
+          orElse: () => Text(context.l10n.branch),
         ),
         actions: [
           if (branchAsync.hasValue)
             IconButton(
-              tooltip: 'Edit',
+              tooltip: context.l10n.edit,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _openEdit(context, branchAsync.value!),
             ),
@@ -38,7 +39,7 @@ class BranchDetailScreen extends ConsumerWidget {
       body: branchAsync.when(
         loading: () => const LoadingView(),
         error: (_, __) => ErrorView(
-          message: 'Could not load branch.',
+          message: context.l10n.couldNotLoadBranch,
           onRetry: () => ref.invalidate(ownerBranchProvider(branchId)),
         ),
         data: (branch) => _BranchDetailContent(branch: branch),
@@ -89,26 +90,26 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SurfaceCard(
       children: [
-        _kv(context, 'Code', branch.code),
-        _kv(context, 'Address', branch.address),
-        _kv(context, 'GPS', branch.coordinates),
+        _kv(context, context.l10n.code, branch.code),
+        _kv(context, context.l10n.address, branch.address),
+        _kv(context, context.l10n.gps, branch.coordinates),
         _kv(
           context,
-          'Hours',
-          branch.operatingHours == null ? 'Not set' : 'Set',
+          context.l10n.hours,
+          branch.operatingHours == null ? context.l10n.notSet : context.l10n.labelSet,
         ),
         Row(
           children: [
             Expanded(
               child: Text(
-                'Status',
+                context.l10n.status,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
               ),
             ),
             StatusChip(
-              label: branch.isActive ? 'Active' : 'Inactive',
+              label: branch.isActive ? context.l10n.active : context.l10n.inactive,
               type: branch.isActive ? StatusType.success : StatusType.neutral,
               isCompact: true,
             ),
@@ -172,7 +173,7 @@ class _ManagerSection extends ConsumerWidget {
                 color: AppColors.primary, size: 18),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              'Branch manager',
+              context.l10n.branchManager,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -185,14 +186,14 @@ class _ManagerSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'No manager assigned',
+                  context.l10n.noManagerAssigned,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
                 ),
               ),
               AppButton(
-                label: 'Assign',
+                label: context.l10n.assign,
                 onPressed: () => showAssignManagerSheet(
                   context,
                   branchId: branch.id,
@@ -245,7 +246,7 @@ class _ManagerSection extends ConsumerWidget {
                   branchId: branch.id,
                   currentManagerUserId: current.userId,
                 ),
-                child: const Text('Change'),
+                child: Text(context.l10n.change),
               ),
             ],
           ),
@@ -275,7 +276,7 @@ class _HistorySection extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Text(
-                'Assignment history',
+                context.l10n.assignmentHistory,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -302,7 +303,7 @@ class _HistoryRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final started = _fmt(assignment.assignedAt);
     final ended = assignment.unassignedAt == null
-        ? 'Present'
+        ? context.l10n.present
         : _fmt(assignment.unassignedAt);
 
     return Padding(
@@ -346,21 +347,7 @@ class _HistoryRow extends StatelessWidget {
 
   String _fmt(DateTime? d) {
     if (d == null) return '—';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+    return messages.formatDate(d);
   }
 }
 
@@ -375,7 +362,7 @@ class _ActionsCard extends ConsumerWidget {
     return _SurfaceCard(
       children: [
         AppButton(
-          label: branch.isActive ? 'Deactivate branch' : 'Reactivate branch',
+          label: branch.isActive ? context.l10n.deactivateBranch : context.l10n.reactivateBranch,
           onPressed: () => _toggleStatus(context, ref),
           variant: AppButtonVariant.secondary,
           icon: branch.isActive
@@ -391,22 +378,21 @@ class _ActionsCard extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          branch.isActive ? 'Deactivate branch?' : 'Reactivate branch?',
+          branch.isActive ? context.l10n.deactivateBranchLabel : context.l10n.reactivateBranchLabel,
         ),
         content: Text(
           branch.isActive
-              ? 'Deactivated branches stop appearing in pickup selection. '
-                  'Existing deliveries are unaffected. You can reactivate at any time.'
-              : 'Reactivated branches appear in pickup selection again.',
+              ? context.l10n.deactivatedBranchesStopAppearingInPickupSelectionExistingDeliveries
+              : context.l10n.reactivatedBranchesAppearInPickupSelectionAgain,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(branch.isActive ? 'Deactivate' : 'Reactivate'),
+            child: Text(branch.isActive ? context.l10n.deactivate : context.l10n.reactivate),
           ),
         ],
       ),

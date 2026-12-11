@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,7 @@ class _OwnerReconciliationScreenState
     final lastAsync = ref.watch(reconciliationLastRunProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reconciliation')),
+      appBar: AppBar(title: Text(context.l10n.reconciliation)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenH),
         children: [
@@ -91,7 +92,7 @@ class _LastRunCard extends StatelessWidget {
               const Icon(Icons.history_rounded,
                   size: 16, color: AppColors.primary),
               const SizedBox(width: AppSpacing.xs),
-              Text('Last run',
+              Text(context.l10n.lastRun,
                   style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   )),
@@ -99,15 +100,15 @@ class _LastRunCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           lastAsync.when(
-            loading: () => const Text('Loading…'),
+            loading: () => Text(context.l10n.loading),
             error: (_, __) => Text(
-              'Could not load last run.',
+              context.l10n.couldNotLoadLastRun,
               style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
             ),
             data: (last) {
               if (!last.hasRun) {
                 return Text(
-                  'No reconciliation has run yet.',
+                  context.l10n.noReconciliationHasRunYet,
                   style: text.bodySmall?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -118,7 +119,7 @@ class _LastRunCard extends StatelessWidget {
                 children: [
                   if (last.ranAt != null)
                     Text(
-                      'Ran ${_format(last.ranAt!)}',
+                      context.l10n.ran(_format(last.ranAt!)),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -140,23 +141,7 @@ class _LastRunCard extends StatelessWidget {
   }
 
   static String _format(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year} '
-        '${dt.hour.toString().padLeft(2, '0')}:'
-        '${dt.minute.toString().padLeft(2, '0')}';
+    return messages.formatDateTime(dt);
   }
 }
 
@@ -193,7 +178,7 @@ class _RunFormCard extends StatelessWidget {
               const Icon(Icons.sync_rounded,
                   size: 16, color: AppColors.warning),
               const SizedBox(width: AppSpacing.xs),
-              Text('Run reconciliation',
+              Text(context.l10n.runReconciliation,
                   style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   )),
@@ -202,15 +187,15 @@ class _RunFormCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<int>(
             value: sinceDays,
-            decoration: const InputDecoration(
-              labelText: 'Look back',
+            decoration: InputDecoration(
+              labelText: context.l10n.lookBack,
               isDense: true,
               border: OutlineInputBorder(),
             ),
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('Last 24 hours')),
-              DropdownMenuItem(value: 7, child: Text('Last 7 days')),
-              DropdownMenuItem(value: 30, child: Text('Last 30 days')),
+            items: [
+              DropdownMenuItem(value: 1, child: Text(context.l10n.last24Hours)),
+              DropdownMenuItem(value: 7, child: Text(context.l10n.last7Days)),
+              DropdownMenuItem(value: 30, child: Text(context.l10n.last30Days)),
             ],
             onChanged: (v) {
               if (v != null) onDaysChanged(v);
@@ -219,9 +204,9 @@ class _RunFormCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('Dry run', style: text.bodyMedium),
+            title: Text(context.l10n.dryRun, style: text.bodyMedium),
             subtitle: Text(
-              'Report only — do not apply changes.',
+              context.l10n.reportOnlyDoNotApplyChanges,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -231,7 +216,7 @@ class _RunFormCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: dryRun ? 'Run (dry run)' : 'Run reconciliation',
+            label: dryRun ? context.l10n.runDryRun : context.l10n.runReconciliation,
             icon: Icons.play_arrow_rounded,
             onPressed: onRun,
           ),
@@ -298,7 +283,7 @@ class _ReportCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                report.dryRun ? 'Dry run result' : 'Result',
+                report.dryRun ? context.l10n.dryRunResult : context.l10n.result,
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -312,19 +297,19 @@ class _ReportCard extends StatelessWidget {
               style: text.bodySmall?.copyWith(color: AppColors.error),
             )
           else ...[
-            _row('Local scanned', '${report.localScanned}'),
-            _row('Provider fetched', '${report.providerFetched}'),
-            _row('Reconciled', '${report.summary.reconciledCount}',
+            _row(context.l10n.localScanned, '${report.localScanned}'),
+            _row(context.l10n.providerFetched, '${report.providerFetched}'),
+            _row(context.l10n.reconciled, '${report.summary.reconciledCount}',
                 color: report.summary.reconciledCount > 0
                     ? AppColors.success
                     : null),
-            _row('Drift (needs attention)', '${report.summary.driftCount}',
+            _row(context.l10n.driftNeedsAttention, '${report.summary.driftCount}',
                 color:
                     report.summary.driftCount > 0 ? AppColors.warning : null),
-            _row('Orphans', '${report.summary.orphansCount}',
+            _row(context.l10n.orphans, '${report.summary.orphansCount}',
                 color:
                     report.summary.orphansCount > 0 ? AppColors.warning : null),
-            _row('Unchanged', '${report.summary.unchangedCount}'),
+            _row(context.l10n.unchanged, '${report.summary.unchangedCount}'),
           ],
         ],
       ),

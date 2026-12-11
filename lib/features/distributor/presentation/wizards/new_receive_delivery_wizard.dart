@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:ods_app/data/models/delivery.dart';
 
@@ -30,7 +31,7 @@ class NewReceiveDeliveryWizard extends StatefulWidget {
 
 class _NewReceiveDeliveryWizardState
     extends State<NewReceiveDeliveryWizard> {
-  static const _labels = ['Branch', 'Order', 'Location', 'Review'];
+  static List<String> get _labels => [messages.branch, messages.order, messages.location, messages.review];
 
   int _step = 0;
 
@@ -90,7 +91,7 @@ class _NewReceiveDeliveryWizardState
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('New delivery · ${_labels[_step]}'),
+          title: Text(context.l10n.newDeliveryLabel(_labels[_step])),
           leading: IconButton(
             icon: Icon(_step == 0 ? Icons.close : Icons.arrow_back),
             onPressed: _onBack,
@@ -173,7 +174,7 @@ class _WizardProgress extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Step ${step + 1} of $total',
+                context.l10n.stepOf(step + 1, total),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                   fontWeight: FontWeight.w600,

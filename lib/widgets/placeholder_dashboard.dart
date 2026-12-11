@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,7 +35,7 @@ class PlaceholderDashboard extends StatelessWidget {
         title: Text(title),
         actions: [
           IconButton(
-            tooltip: 'Back to login',
+            tooltip: context.l10n.backToLogin,
             icon: const Icon(Icons.logout),
             onPressed: () => context.go(RouteNames.login),
           ),
@@ -54,7 +55,7 @@ class PlaceholderDashboard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  '$roleLabel panel',
+                  context.l10n.panel(roleLabel),
                   style: text.headlineSmall,
                   textAlign: TextAlign.center,
                 ),

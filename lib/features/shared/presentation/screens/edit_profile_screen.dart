@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,7 +73,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ref.read(sessionProvider.notifier).updateUser(updated);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated.')),
+          SnackBar(content: Text(messages.profileUpdated)),
         );
       },
       onFailure: _handleFailure,
@@ -103,7 +104,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: Text(context.l10n.editProfile)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -112,8 +113,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Text(
-                'Update your name and phone number. Your email cannot be '
-                'changed here — contact support if you need to update it.',
+                context.l10n.updateYourNameAndPhoneNumberYourEmailCannot,
                 style: text.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -123,7 +123,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               // Email — read-only
               AppTextField(
                 controller: TextEditingController(text: widget.user.email),
-                label: 'Email',
+                label: context.l10n.email,
                 prefixIcon: Icons.mail_outline_rounded,
                 enabled: false,
               ),
@@ -131,21 +131,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
               AppTextField(
                 controller: _nameController,
-                label: 'Full name',
+                label: context.l10n.fullName,
                 prefixIcon: Icons.person_outline_rounded,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
                     _serverErrors['name'] ??
-                    Validators.required(v, label: 'Your full name') ??
-                    Validators.minLength(v, 2, label: 'Your name'),
+                    Validators.required(v, label: context.l10n.yourFullName) ??
+                    Validators.minLength(v, 2, label: context.l10n.yourName),
               ),
               const SizedBox(height: AppSpacing.sm),
 
               AppTextField(
                 controller: _phoneController,
-                label: 'Phone',
-                hint: '0712 345 678',
+                label: context.l10n.phone,
+                hint: context.l10n.phoneNumberExample,
                 keyboardType: TextInputType.phone,
                 inputFormatters: tanzaniaPhoneInputFormatters,
                 prefixIcon: Icons.phone_outlined,
@@ -157,7 +157,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               AppButton(
-                label: 'Save changes',
+                label: context.l10n.saveChanges,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),

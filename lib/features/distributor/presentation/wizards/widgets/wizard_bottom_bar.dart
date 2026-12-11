@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -8,7 +9,7 @@ import '../../../../../widgets/widgets.dart';
 ///
 /// Left = back/cancel (secondary). Right = next/submit (primary, wider).
 class WizardBottomBar extends StatelessWidget {
-  final String backLabel;
+  final String? backLabel;
   final VoidCallback? onBack;
   final String nextLabel;
   final VoidCallback? onNext;
@@ -16,7 +17,7 @@ class WizardBottomBar extends StatelessWidget {
 
   const WizardBottomBar({
     super.key,
-    this.backLabel = 'Back',
+    this.backLabel,
     required this.onBack,
     required this.nextLabel,
     required this.onNext,
@@ -38,7 +39,7 @@ class WizardBottomBar extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: backLabel,
+                  label: backLabel ?? context.l10n.back,
                   onPressed: isLoading ? null : onBack,
                   variant: AppButtonVariant.secondary,
                 ),

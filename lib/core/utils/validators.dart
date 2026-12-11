@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 /// Stateless validators for user input. Return `null` on success, or a
 /// user-facing error string on failure — the exact signature Flutter's
 /// `TextFormField.validator` expects.
@@ -31,9 +32,9 @@ class Validators {
   );
   // ─── Text ────────────────────────────────────────────────────────
 
-  static String? required(String? value, {String label = 'This field'}) {
+  static String? required(String? value, {String? label}) {
     if (value == null || value.trim().isEmpty) {
-      return '$label is required.';
+      return messages.isRequired(label ?? messages.thisField);
     }
     return null;
   }
@@ -41,7 +42,7 @@ class Validators {
   static String? minLength(String? value, int min, {String? label}) {
     final v = value?.trim() ?? '';
     if (v.length < min) {
-      return '${label ?? 'This field'} must be at least $min characters.';
+      return messages.mustBeAtLeastCharacters(label ?? messages.thisField, min);
     }
     return null;
   }
@@ -49,7 +50,7 @@ class Validators {
   static String? maxLength(String? value, int max, {String? label}) {
     final v = value?.trim() ?? '';
     if (v.length > max) {
-      return '${label ?? 'This field'} must be at most $max characters.';
+      return messages.mustBeAtMostCharacters(label ?? messages.thisField, max);
     }
     return null;
   }
@@ -58,42 +59,42 @@ class Validators {
 
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required.';
+      return messages.emailIsRequired;
     }
     if (!_email.hasMatch(value.trim())) {
-      return 'Enter a valid email address.';
+      return messages.enterAValidEmailAddress;
     }
     return null;
   }
 
   static String? phone(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Phone number is required.';
+      return messages.phoneNumberIsRequired;
     }
     // Strip spaces and dashes for friendlier input.
     final normalized = value.replaceAll(RegExp(r'[\s\-]'), '');
     if (!_tzPhone.hasMatch(normalized)) {
-      return 'Enter a valid Tanzania phone number (e.g. 0712 345 678).';
+      return messages.enterAValidTanzaniaPhoneNumberEG0712;
     }
     return null;
   }
 
   static String? nida(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'NIDA number is required.';
+      return messages.nidaNumberIsRequired;
     }
     if (!_nida.hasMatch(value.trim())) {
-      return 'NIDA number must be exactly 20 digits.';
+      return messages.nidaNumberMustBeExactly20Digits;
     }
     return null;
   }
 
   static String? plateNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Plate number is required.';
+      return messages.plateNumberIsRequired;
     }
     if (!_plateTz.hasMatch(value.trim())) {
-      return 'Enter a valid plate number (e.g. ABC123 or T123ABC).';
+      return messages.enterAValidPlateNumberEGAbc123Or;
     }
     return null;
   }
@@ -102,17 +103,17 @@ class Validators {
 
   static String? password(String? value, {int minLength = 8}) {
     if (value == null || value.isEmpty) {
-      return 'Password is required.';
+      return messages.passwordIsRequired;
     }
     if (value.length < minLength) {
-      return 'Password must be at least $minLength characters.';
+      return messages.passwordMustBeAtLeastCharacters(minLength);
     }
     return null;
   }
 
   static String? confirmPassword(String? value, String? original) {
     if (value != original) {
-      return 'Passwords do not match.';
+      return messages.passwordsDoNotMatch;
     }
     return null;
   }

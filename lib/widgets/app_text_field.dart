@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -99,7 +100,7 @@ class _AppTextFieldState extends State<AppTextField> {
             : Icon(widget.prefixIcon, color: AppColors.onSurfaceMuted),
         suffixIcon: hasToggle
             ? IconButton(
-                tooltip: _obscure ? 'Show password' : 'Hide password',
+                tooltip: _obscure ? context.l10n.showPassword : context.l10n.hidePassword,
                 onPressed: _toggleObscure,
                 icon: Icon(
                   _obscure ? Icons.visibility_off : Icons.visibility,

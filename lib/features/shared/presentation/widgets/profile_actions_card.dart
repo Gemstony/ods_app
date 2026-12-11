@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../screens/change_password_screen.dart';
 import '../screens/edit_profile_screen.dart';
+import 'language_selector.dart';
 
 /// Card with the two self-service account actions every role's Profile
 /// tab exposes: "Edit profile" and "Change password".
@@ -30,10 +32,15 @@ class ProfileActionsCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LanguageSelector(),
+          ),
+          const Divider(height: AppSpacing.lg),
           _ActionTile(
             icon: Icons.edit_outlined,
-            title: 'Edit profile',
-            subtitle: 'Update your name and phone number',
+            title: context.l10n.editProfile,
+            subtitle: context.l10n.updateYourNameAndPhoneNumber,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => EditProfileScreen(user: user),
@@ -43,8 +50,8 @@ class ProfileActionsCard extends ConsumerWidget {
           const Divider(height: AppSpacing.lg),
           _ActionTile(
             icon: Icons.lock_outline_rounded,
-            title: 'Change password',
-            subtitle: 'Update your sign-in password',
+            title: context.l10n.changePassword,
+            subtitle: context.l10n.updateYourSignInPassword,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => const ChangePasswordScreen(),

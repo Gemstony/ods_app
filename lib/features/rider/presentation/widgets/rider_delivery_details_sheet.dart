@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -109,7 +110,7 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              '${delivery.serviceType.displayLabel} delivery',
+                              context.l10n.deliveryLabel(delivery.serviceType.displayLabel),
                               style: text.bodySmall?.copyWith(
                                 color: AppColors.onSurfaceMuted,
                               ),
@@ -126,7 +127,7 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
 
                 // ─── Pickup endpoint ───────────────────────────
                 _EndpointSection(
-                  title: 'Pickup',
+                  title: context.l10n.pickup,
                   icon: Icons.warehouse_outlined,
                   accent: AppColors.primary,
                   address: _pickupAddress(),
@@ -134,15 +135,15 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                   longitude: delivery.pickupLongitude,
                   contactName: delivery.distributorName,
                   contactPhone: _pickupContactPhone(),
-                  contactRoleLabel: 'Distributor',
-                  navigateLabel: 'Navigate to pickup',
-                  emptyLabel: 'Pickup location not recorded',
+                  contactRoleLabel: context.l10n.distributor,
+                  navigateLabel: context.l10n.navigateToPickup,
+                  emptyLabel: context.l10n.pickupLocationNotRecorded,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
                 // ─── Drop-off endpoint ─────────────────────────
                 _EndpointSection(
-                  title: 'Drop-off',
+                  title: context.l10n.dropOff,
                   icon: Icons.place_outlined,
                   accent: AppColors.accent,
                   address: _destinationAddress(),
@@ -151,8 +152,8 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                   contactName: _dropOffContactName(),
                   contactPhone: _dropOffContactPhone(),
                   contactRoleLabel: _dropOffContactRole(),
-                  navigateLabel: 'Navigate to drop-off',
-                  emptyLabel: 'Destination not recorded',
+                  navigateLabel: context.l10n.navigateToDropOff,
+                  emptyLabel: context.l10n.destinationNotRecorded,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -163,7 +164,7 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
                 // ─── Notes ────────────────────────────────────
                 if (delivery.notes != null &&
                     delivery.notes!.trim().isNotEmpty) ...[
-                  const _SectionLabel(label: 'Notes'),
+                  _SectionLabel(label: context.l10n.notes),
                   const SizedBox(height: AppSpacing.xs),
                   Container(
                     width: double.infinity,
@@ -241,8 +242,8 @@ class RiderDeliveryDetailsSheet extends StatelessWidget {
   String _dropOffContactRole() {
     return _nonEmpty(delivery.recipientName) != null ||
             _nonEmpty(delivery.recipientPhone) != null
-        ? 'Recipient'
-        : 'Distributor';
+        ? messages.recipient
+        : messages.distributor;
   }
 
   String? _nonEmpty(String? value) {
@@ -339,7 +340,7 @@ class _EndpointSection extends StatelessWidget {
 
           if (_hasLocation)
             Text(
-              address ?? 'Pinned location',
+              address ?? context.l10n.pinnedLocation,
               style: text.bodyMedium?.copyWith(
                 color: AppColors.onSurface,
                 fontWeight: FontWeight.w600,
@@ -416,7 +417,7 @@ class _EndpointSection extends StatelessWidget {
                   Expanded(
                     child: _EndpointAction(
                       icon: Icons.call_rounded,
-                      label: 'Call',
+                      label: context.l10n.call,
                       onTap: () => _call(context, contactPhone!),
                     ),
                   ),
@@ -448,7 +449,7 @@ class _EndpointSection extends StatelessWidget {
     );
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open Google Maps.')),
+        SnackBar(content: Text(context.l10n.couldNotOpenGoogleMaps)),
       );
     }
   }
@@ -457,7 +458,7 @@ class _EndpointSection extends StatelessWidget {
     final ok = await launchPhoneCall(phone);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the dialer.')),
+        SnackBar(content: Text(context.l10n.couldNotOpenTheDialer)),
       );
     }
   }
@@ -534,7 +535,7 @@ class _PackageSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionLabel(label: 'Package (${items.length})'),
+        _SectionLabel(label: context.l10n.packageLabel(items.length)),
         const SizedBox(height: AppSpacing.xs),
         Container(
           decoration: BoxDecoration(
@@ -613,10 +614,10 @@ class _MetaRow extends StatelessWidget {
           icon: Icons.straighten_rounded,
           label: '${delivery.distanceKm!.toStringAsFixed(1)} km',
         ),
-      if (delivery.packageAge != null)
+      if (delivery.hoursAtBranch != null)
         _MetaChip(
           icon: Icons.schedule_rounded,
-          label: '${delivery.packageAge} at branch',
+          label: context.l10n.hAtBranch(delivery.hoursAtBranch!),
         ),
       _MetaChip(
         icon: Icons.payments_outlined,

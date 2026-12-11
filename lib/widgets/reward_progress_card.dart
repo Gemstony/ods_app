@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -55,7 +56,7 @@ class RewardProgressCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'Reward progress',
+                context.l10n.rewardProgress,
                 style: text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.onSurface,
@@ -65,21 +66,21 @@ class RewardProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           _TierRow(
-            title: 'Tier 1 · ${tier1DiscountPercent.toStringAsFixed(0)}% off',
+            title: context.l10n.tier1Off(tier1DiscountPercent.toStringAsFixed(0)),
             current: reward.monthlyCount,
             threshold: tier1Threshold,
             isAvailable: reward.isTier1Usable,
             expiresAt: reward.tier1ExpiresAt,
-            helperLabel: 'this month',
+            helperLabel: context.l10n.thisMonthLabel,
           ),
           const SizedBox(height: AppSpacing.md),
           _TierRow(
-            title: 'Tier 2 · Free delivery',
+            title: context.l10n.tier2FreeDelivery,
             current: reward.rollingCount,
             threshold: tier2Threshold,
             isAvailable: reward.isTier2Usable,
             expiresAt: reward.tier2ExpiresAt,
-            helperLabel: 'in rolling window',
+            helperLabel: context.l10n.inRollingWindow,
           ),
         ],
       ),
@@ -135,8 +136,8 @@ class _TierRow extends StatelessWidget {
                   color: AppColors.success,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
-                child: const Text(
-                  'AVAILABLE',
+                child: Text(
+                  context.l10n.availableLabelText,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -172,14 +173,14 @@ class _TierRow extends StatelessWidget {
             const Spacer(),
             if (isAvailable && expiresAt != null)
               Text(
-                'Expires ${_formatDate(expiresAt!)}',
+                context.l10n.expires(_formatDate(expiresAt!)),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.warning,
                 ),
               )
             else if (!isAvailable)
               Text(
-                '$remaining more $helperLabel',
+                context.l10n.more(remaining, helperLabel),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -191,20 +192,6 @@ class _TierRow extends StatelessWidget {
   }
 
   String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]}';
+    return messages.formatMonthDay(dt);
   }
 }

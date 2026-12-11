@@ -11,6 +11,7 @@ import 'package:ods_app/data/repositories/auth_repository.dart';
 import 'package:ods_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:ods_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:ods_app/features/owner/presentation/screens/owner_dashboard_screen.dart';
+import 'package:ods_app/features/owner/presentation/screens/owner_profile_screen.dart';
 import 'package:ods_app/shared/providers/app_availability_provider.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/data/models/dashboard_kpis.dart';
@@ -37,7 +38,8 @@ const _testAppAvailability = AppAvailabilitySettings(
 /// `SecureStorage.read()` — a platform channel that hangs in a widget test
 /// (no handler registered). The splash's `Future.wait([restore, 1500ms])`
 /// would then never resolve, and we'd never leave `/splash`.
-Future<void> _pumpApp(WidgetTester tester) async {
+Future<void> _pumpApp(WidgetTester tester,
+    {InMemorySecureStorage? storage}) async {
   AppConfig.initialize();
   await tester.pumpWidget(
     // KeyedSubtree with a UniqueKey forces Flutter to build a fresh
@@ -49,7 +51,8 @@ Future<void> _pumpApp(WidgetTester tester) async {
       key: UniqueKey(),
       child: OdsApp(
         overrides: [
-          secureStorageProvider.overrideWithValue(InMemorySecureStorage()),
+          secureStorageProvider
+              .overrideWithValue(storage ?? InMemorySecureStorage()),
           appAvailabilitySettingsProvider
               .overrideWith((ref) async => _testAppAvailability),
         ],
@@ -175,13 +178,13 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.text('Zero Distance Services'), findsOneWidget);
+    expect(find.text('Huduma Bila Umbali'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text('Welcome to ODS'), findsOneWidget);
+    expect(find.text('Karibu ODS'), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
   });
 
@@ -189,8 +192,8 @@ void main() {
   testWidgets('login screen renders the auth form', (tester) async {
     await _bootToLogin(tester);
 
-    expect(find.widgetWithText(ElevatedButton, 'Sign in'), findsOneWidget);
-    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Ingia'), findsOneWidget);
+    expect(find.text('Umesahau nenosiri?'), findsOneWidget);
 
     // Dev-only artifacts removed in 3.3 must not reappear.
     expect(find.text('Test API connection'), findsNothing);
@@ -221,7 +224,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text('Page not found'), findsNothing);
+    expect(find.text('Ukurasa haukupatikana'), findsNothing);
   });
 
   // ─── Unknown route — signed in ───────────────────────────────────
@@ -237,7 +240,70 @@ void main() {
     goRouter.go('/this-route-does-not-exist');
     await tester.pumpAndSettle();
 
-    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.text('Ukurasa haukupatikana'), findsOneWidget);
     expect(find.textContaining('this-route-does-not-exist'), findsOneWidget);
+  });
+
+  testWidgets('language changes in place and survives a fresh app tree',
+      (tester) async {
+    final storage = InMemorySecureStorage();
+    await _pumpApp(tester, storage: storage);
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextFormField).first, 'tester@example.com');
+    await tester.tap(find.byTooltip('Lugha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to ODS'), findsOneWidget);
+    expect(find.text('tester@example.com'), findsOneWidget);
+
+    await _pumpApp(tester, storage: storage);
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to ODS'), findsOneWidget);
+    await tester.tap(find.byTooltip('Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kiswahili'));
+    await tester.pumpAndSettle();
+    expect(find.text('Karibu ODS'), findsOneWidget);
+  });
+
+  testWidgets('invalid saved language falls back to Kiswahili', (tester) async {
+    final storage = InMemorySecureStorage();
+    await storage.write('ods_language', 'fr');
+    await _pumpApp(tester, storage: storage);
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Karibu ODS'), findsOneWidget);
+  });
+
+  testWidgets(
+      'changing language in profile also updates the dashboard underneath',
+      (tester) async {
+    await _bootToSignedInOwner(tester);
+    final context = tester.element(find.byType(OwnerDashboardScreen));
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => const OwnerProfileScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Wasifu wangu'), findsOneWidget);
+    final selector = find.byTooltip('Lugha');
+    await tester.scrollUntilVisible(selector, 250,
+        scrollable: find.byType(Scrollable).last);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('My profile'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Test Owner'), -250,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.text('Test Owner'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Branches'), findsWidgets);
+    expect(find.byType(OwnerDashboardScreen), findsOneWidget);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// Response shape of `POST /distributor/deliveries/{id}/verification/issue`.
@@ -113,10 +114,10 @@ class IssuedCode {
 
   String get expiryLabel {
     final at = expiresAt;
-    if (at == null) return 'No expiry set';
+    if (at == null) return messages.noExpirySet;
     final diff = at.difference(DateTime.now());
-    if (diff.inHours <= 0) return 'Expires soon';
-    if (diff.inHours < 24) return 'Expires in ${diff.inHours}h';
-    return 'Expires in ${diff.inDays}d';
+    if (diff.inHours <= 0) return messages.expiresSoon;
+    if (diff.inHours < 24) return messages.expiresInH(diff.inHours);
+    return messages.expiresInD(diff.inDays);
   }
 }

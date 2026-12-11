@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,7 +37,7 @@ class RiderProfileTab extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Text(
-              'Not signed in.',
+              context.l10n.notSignedIn,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -133,7 +134,7 @@ class _HeaderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxs),
                 Row(
                   children: [
-                    const _RoleBadge(label: 'Delivery Agent'),
+                    _RoleBadge(label: context.l10n.deliveryAgent),
                     const SizedBox(width: AppSpacing.xs),
                     StatusChip(
                       label: _statusLabel(user.status),
@@ -159,15 +160,15 @@ class _HeaderCard extends StatelessWidget {
   static String _statusLabel(String status) {
     switch (status) {
       case 'active':
-        return 'Active';
+        return messages.active;
       case 'pending':
-        return 'Pending approval';
+        return messages.pendingApproval;
       case 'suspended':
-        return 'Suspended';
+        return messages.suspended;
       case 'deactivated':
-        return 'Deactivated';
+        return messages.deactivated;
       default:
-        return status.isEmpty ? 'Unknown' : status;
+        return status.isEmpty ? messages.unknown : status;
     }
   }
 
@@ -211,14 +212,14 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.contact_mail_outlined,
-        title: 'Contact',
+        title: context.l10n.contact,
       ),
       const SizedBox(height: AppSpacing.sm),
       _kv(
         context,
-        'Email',
+        context.l10n.email,
         user.email,
         trailing: user.emailVerifiedAt != null
             ? const Icon(
@@ -232,7 +233,7 @@ class _ContactCard extends StatelessWidget {
                 color: AppColors.warning,
               ),
       ),
-      _kv(context, 'Phone', user.phone),
+      _kv(context, context.l10n.phone, user.phone),
     ]);
   }
 }
@@ -248,22 +249,22 @@ class _PersonalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.badge_outlined,
-        title: 'Personal details',
+        title: context.l10n.personalDetails,
       ),
       const SizedBox(height: AppSpacing.sm),
-      if (user.nida != null) _kv(context, 'NIDA', user.nida!),
-      if (user.sex != null) _kv(context, 'Sex', _sexLabel(user.sex!)),
+      if (user.nida != null) _kv(context, context.l10n.nida, user.nida!),
+      if (user.sex != null) _kv(context, context.l10n.sex, _sexLabel(user.sex!)),
       if (user.dateOfBirth != null)
-        _kv(context, 'Date of birth', _formatDate(user.dateOfBirth!)),
+        _kv(context, context.l10n.dateOfBirth, _formatDate(user.dateOfBirth!)),
     ]);
   }
 
   static String _sexLabel(String v) => switch (v) {
-        'male' => 'Male',
-        'female' => 'Female',
-        'other' => 'Other',
+        'male' => messages.male,
+        'female' => messages.female,
+        'other' => messages.otherOption,
         _ => v,
       };
 }
@@ -279,24 +280,24 @@ class _VehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.two_wheeler_rounded,
-        title: 'Vehicle',
+        title: context.l10n.vehicle,
       ),
       const SizedBox(height: AppSpacing.sm),
-      if (user.vehicleType != null) _kv(context, 'Type', user.vehicleType!),
-      if (user.vehicleColor != null) _kv(context, 'Color', user.vehicleColor!),
+      if (user.vehicleType != null) _kv(context, context.l10n.type, user.vehicleType!),
+      if (user.vehicleColor != null) _kv(context, context.l10n.color, user.vehicleColor!),
       if (user.vehicleOwnership != null)
-        _kv(context, 'Ownership', _ownershipLabel(user.vehicleOwnership!)),
+        _kv(context, context.l10n.ownership, _ownershipLabel(user.vehicleOwnership!)),
       if (user.plateNumber != null)
-        _kv(context, 'Plate number', user.plateNumber!),
+        _kv(context, context.l10n.plateNumber, user.plateNumber!),
     ]);
   }
 
   static String _ownershipLabel(String v) => switch (v) {
-        'owned' => 'Owned',
-        'rented' => 'Rented',
-        'company' => 'Company',
+        'owned' => messages.owned,
+        'rented' => messages.rented,
+        'company' => messages.company,
         _ => v,
       };
 }
@@ -313,21 +314,21 @@ class _AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final branch = user.branch;
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.account_circle_outlined,
-        title: 'Account',
+        title: context.l10n.account,
       ),
       const SizedBox(height: AppSpacing.sm),
       _kv(
         context,
-        'Member since',
+        context.l10n.memberSince,
         user.createdAt == null ? '—' : _formatDate(user.createdAt!),
       ),
       _kv(
         context,
-        'Branch',
+        context.l10n.branch,
         branch == null
-            ? 'No branch assigned'
+            ? context.l10n.noBranchAssigned
             : '${branch.name} · ${branch.code}',
       ),
     ]);
@@ -347,7 +348,7 @@ class _VersionFooter extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '${AppConfig.appName} · ${AppConfig.appTagline}',
+          '${AppConfig.appName} · ${context.l10n.tagline}',
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
@@ -355,7 +356,7 @@ class _VersionFooter extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Version ${AppConfig.appVersion}',
+          context.l10n.version(AppConfig.appVersion),
           textAlign: TextAlign.center,
           style: text.bodySmall?.copyWith(
             color: AppColors.onSurfaceSubtle,
@@ -463,19 +464,5 @@ Widget _kv(
 // ─────────────────────────────────────────────────────────────
 
 String _formatDate(DateTime dt) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
+  return messages.formatDate(dt);
 }

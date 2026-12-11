@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// A single line item within a delivery.
@@ -89,6 +90,6 @@ class DeliveryItem {
     if (isExgoReference) {
       return 'EXGO $exgoOrderId';
     }
-    return 'Item #$id';
+    return messages.item(id);
   }
 }

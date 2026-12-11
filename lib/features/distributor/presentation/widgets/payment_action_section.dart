@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -42,20 +43,19 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
     try {
       final latestDelivery = await widget.onCheckStatus();
       if (latestDelivery == null) {
-        message = 'Unable to check payment status. Please try again.';
+        message = messages.unableToCheckPaymentStatusPleaseTryAgain;
       } else if (latestDelivery.status != DeliveryStatus.pending_payment) {
         message = latestDelivery.status == DeliveryStatus.paid
-            ? 'Payment approved. Your delivery is ready for processing.'
-            : 'Payment status updated: '
-                '${latestDelivery.status.displayLabel}.';
+            ? messages.paymentApprovedYourDeliveryIsReadyForProcessing
+            : messages.paymentStatusUpdated(latestDelivery.status.displayLabel);
       } else if (latestDelivery.manualPaymentPending) {
-        message = 'Payment is still awaiting manager approval.';
+        message = messages.paymentIsStillAwaitingManagerApproval;
       } else {
         message =
-            'No manual payment is awaiting approval. You may retry payment.';
+            messages.noManualPaymentIsAwaitingApprovalYouMayRetry;
       }
     } catch (_) {
-      message = 'Unable to check payment status. Please try again.';
+      message = messages.unableToCheckPaymentStatusPleaseTryAgain;
     } finally {
       if (mounted) setState(() => _checkingStatus = false);
     }
@@ -92,8 +92,8 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 isManualPaymentPending
-                    ? 'Manual payment pending'
-                    : 'Payment required',
+                    ? context.l10n.manualPaymentPending
+                    : context.l10n.paymentRequired,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -103,9 +103,8 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             isManualPaymentPending
-                ? 'Your manual payment request is waiting for approval. Check '
-                    'its status instead of submitting another payment.'
-                : 'Complete payment to unlock this delivery for processing.',
+                ? context.l10n.yourManualPaymentRequestIsWaitingForApprovalCheck
+                : context.l10n.completePaymentToUnlockThisDeliveryForProcessing,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -114,9 +113,9 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
           AppButton(
             label: isManualPaymentPending
                 ? _checkingStatus
-                    ? 'Checking status…'
-                    : 'Check payment status'
-                : 'Pay ${delivery.totalAmountLabel}',
+                    ? context.l10n.checkingStatus
+                    : context.l10n.checkPaymentStatus
+                : context.l10n.pay(delivery.totalAmountLabel),
             icon: isManualPaymentPending
                 ? Icons.refresh_rounded
                 : Icons.payment_rounded,
@@ -140,7 +139,7 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
           if (_checkingStatus) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Checking payment status...',
+              context.l10n.checkingPaymentStatus,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceMuted,

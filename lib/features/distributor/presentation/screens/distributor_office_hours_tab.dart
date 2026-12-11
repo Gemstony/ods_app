@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,18 +54,18 @@ class _DistributorOfficeHoursTabState
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const LoadingView(message: 'Loading office hours…');
+      return LoadingView(message: context.l10n.loadingOfficeHours);
     }
     if (_failure != null) {
       return ErrorView(
-        message: 'Could not load office hours.',
+        message: context.l10n.couldNotLoadOfficeHours,
         onRetry: _loadBranches,
       );
     }
     if (_branches.isEmpty) {
-      return const EmptyView(
-        title: 'No active offices',
-        subtitle: 'There are no active pickup branches to show.',
+      return EmptyView(
+        title: context.l10n.noActiveOffices,
+        subtitle: context.l10n.thereAreNoActivePickupBranchesToShow,
         icon: Icons.schedule_outlined,
       );
     }
@@ -76,14 +77,14 @@ class _DistributorOfficeHoursTabState
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Text(
-            'Office hours',
+            context.l10n.officeHours,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Check each active branch before starting a delivery. Times are shown in Tanzania local time.',
+            context.l10n.checkEachActiveBranchBeforeStartingADeliveryTimes,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),

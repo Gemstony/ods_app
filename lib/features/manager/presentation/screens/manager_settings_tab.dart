@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,12 +27,12 @@ class ManagerSettingsTab extends ConsumerWidget {
     final pricing = ref.watch(managerDeliveryPricingProvider);
 
     if (branch.isLoading || settings.isLoading || pricing.isLoading) {
-      return const LoadingView(message: 'Loading manager settings…');
+      return LoadingView(message: context.l10n.loadingManagerSettings);
     }
 
     if (branch.hasError || settings.hasError || pricing.hasError) {
       return ErrorView(
-        message: 'Could not load manager settings.',
+        message: context.l10n.couldNotLoadManagerSettings,
         onRetry: () {
           ref.invalidate(managerBranchProvider);
           ref.invalidate(managerOperationalSettingsProvider);
@@ -66,60 +67,60 @@ class _ManagerSettingsContent extends ConsumerStatefulWidget {
 
 class _ManagerSettingsContentState
     extends ConsumerState<_ManagerSettingsContent> {
-  static const _days = [
-    ('monday', 'Monday'),
-    ('tuesday', 'Tuesday'),
-    ('wednesday', 'Wednesday'),
-    ('thursday', 'Thursday'),
-    ('friday', 'Friday'),
-    ('saturday', 'Saturday'),
-    ('sunday', 'Sunday'),
+  static List<(String, String)> get _days => [
+    ('monday', messages.monday),
+    ('tuesday', messages.tuesday),
+    ('wednesday', messages.wednesday),
+    ('thursday', messages.thursday),
+    ('friday', messages.friday),
+    ('saturday', messages.saturday),
+    ('sunday', messages.sunday),
   ];
 
-  static const _operationalFields = [
+  static List<_NumericFieldSpec> get _operationalFields => [
     _NumericFieldSpec(
       keyName: 'batching.window_minutes',
-      label: 'Batching window',
-      unit: 'minutes',
+      label: messages.batchingWindow,
+      unit: messages.minutes,
       min: 1,
       max: 120,
       integer: true,
     ),
     _NumericFieldSpec(
       keyName: 'batching.early_closure_minutes',
-      label: 'Early closure',
-      unit: 'minutes',
+      label: messages.earlyClosure,
+      unit: messages.minutes,
       min: 0,
       max: 60,
       integer: true,
     ),
     _NumericFieldSpec(
       keyName: 'batching.max_batch_size',
-      label: 'Maximum batch size',
+      label: messages.maximumBatchSize,
       min: 1,
       max: 100,
       integer: true,
     ),
     _NumericFieldSpec(
       keyName: 'location.pickup_radius_km',
-      label: 'Pickup radius',
-      unit: 'km',
+      label: messages.pickupRadius,
+      unit: messages.km,
       min: 0,
       max: 500,
       integer: false,
     ),
     _NumericFieldSpec(
       keyName: 'location.location_freshness_minutes',
-      label: 'Location freshness',
-      unit: 'minutes',
+      label: messages.locationFreshness,
+      unit: messages.minutes,
       min: 0,
       max: 120,
       integer: true,
     ),
     _NumericFieldSpec(
       keyName: 'location.assignment_timeout_minutes',
-      label: 'Assignment timeout',
-      unit: 'minutes',
+      label: messages.assignmentTimeout,
+      unit: messages.minutes,
       min: 1,
       max: 60,
       integer: true,
@@ -234,7 +235,7 @@ class _ManagerSettingsContentState
       if (hours['active'] == true &&
           _minutes(hours['open'] as String) >=
               _minutes(hours['close'] as String)) {
-        _showMessage('$label closing time must be later than opening time.');
+        _showMessage(messages.closingTimeMustBeLaterThanOpeningTime(label));
         return;
       }
     }
@@ -258,7 +259,7 @@ class _ManagerSettingsContentState
           _officeHoursDirty = false;
         });
         ref.invalidate(managerBranchProvider);
-        _showMessage('Office hours saved.');
+        _showMessage(messages.officeHoursSaved);
       },
       onFailure: (failure) => _showFailure(failure),
     );
@@ -278,7 +279,7 @@ class _ManagerSettingsContentState
       final value = spec.integer ? int.tryParse(text) : double.tryParse(text);
       if (value == null || value < spec.min || value > spec.max) {
         _showMessage(
-          '${spec.label} must be between ${spec.min} and ${spec.max}.',
+          messages.mustBeBetweenAnd(spec.label, spec.min, spec.max),
         );
         return;
       }
@@ -295,7 +296,7 @@ class _ManagerSettingsContentState
     result.fold(
       onSuccess: (_) {
         ref.invalidate(managerOperationalSettingsProvider);
-        _showMessage('Batching and location settings saved.');
+        _showMessage(messages.batchingAndLocationSettingsSaved);
       },
       onFailure: (failure) => _showFailure(failure),
     );
@@ -316,26 +317,26 @@ class _ManagerSettingsContentState
         int.tryParse(_pricingControllers['regional_rounding_increment']!.text);
 
     if (rate == null || rate < 0 || rate > 100000) {
-      _showMessage('Local rate must be between 0 and 100,000 TZS.');
+      _showMessage(messages.localRateMustBeBetween0And100000);
       return;
     }
     if (localMinimum == null || localMinimum < 0 || localMinimum > 1000000) {
-      _showMessage('Local minimum fee must be between 0 and 1,000,000 TZS.');
+      _showMessage(messages.localMinimumFeeMustBeBetween0And1);
       return;
     }
     if (localRounding == null || localRounding < 1 || localRounding > 10000) {
-      _showMessage('Local rounding increment must be between 1 and 10,000.');
+      _showMessage(messages.localRoundingIncrementMustBeBetween1And10);
       return;
     }
     if (regionalBase == null || regionalBase < 0 || regionalBase > 1000000) {
-      _showMessage('ODS base fee must be between 0 and 1,000,000 TZS.');
+      _showMessage(messages.odsBaseFeeMustBeBetween0And1);
       return;
     }
     if (regionalMinimum == null ||
         regionalMinimum < 0 ||
         regionalMinimum > 1000000) {
       _showMessage(
-        'Regional minimum fee must be between 0 and 1,000,000 TZS.',
+        messages.regionalMinimumFeeMustBeBetween0And1,
       );
       return;
     }
@@ -343,7 +344,7 @@ class _ManagerSettingsContentState
         regionalRounding < 1 ||
         regionalRounding > 10000) {
       _showMessage(
-        'Regional rounding increment must be between 1 and 10,000.',
+        messages.regionalRoundingIncrementMustBeBetween1And10,
       );
       return;
     }
@@ -365,7 +366,7 @@ class _ManagerSettingsContentState
     result.fold(
       onSuccess: (_) {
         ref.invalidate(managerDeliveryPricingProvider);
-        _showMessage('Local and regional delivery pricing saved.');
+        _showMessage(messages.localAndRegionalDeliveryPricingSaved);
       },
       onFailure: (failure) => _showFailure(failure),
     );
@@ -403,13 +404,13 @@ class _ManagerSettingsContentState
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Staff')),
+          appBar: AppBar(title: Text(context.l10n.staff)),
           body: const ManagerStaffTab(),
           floatingActionButton: FloatingActionButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const StaffFormScreen()),
             ),
-            tooltip: 'Add staff',
+            tooltip: context.l10n.addStaff,
             child: const Icon(Icons.add),
           ),
         ),
@@ -421,7 +422,7 @@ class _ManagerSettingsContentState
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Branch profile')),
+          appBar: AppBar(title: Text(context.l10n.branchProfile)),
           body: const ManagerProfileTab(),
         ),
       ),
@@ -449,14 +450,14 @@ class _ManagerSettingsContentState
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Text(
-            'Settings',
+            context.l10n.settings,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Manage branch hours, delivery operations, and pricing.',
+            context.l10n.manageBranchHoursDeliveryOperationsAndPricing,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
@@ -484,7 +485,7 @@ class _ManagerSettingsContentState
           child: OutlinedButton.icon(
             onPressed: _openStaff,
             icon: const Icon(Icons.badge_outlined),
-            label: const Text('Staff'),
+            label: Text(context.l10n.staff),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -492,7 +493,7 @@ class _ManagerSettingsContentState
           child: OutlinedButton.icon(
             onPressed: _openProfile,
             icon: const Icon(Icons.person_outline_rounded),
-            label: const Text('Profile'),
+            label: Text(context.l10n.profile),
           ),
         ),
       ],
@@ -502,10 +503,10 @@ class _ManagerSettingsContentState
   Widget _officeHoursCard() {
     final isConfigured = _branch.operatingHours?.isNotEmpty ?? false;
     return _SettingsCard(
-      title: 'Office active days and hours',
+      title: context.l10n.officeActiveDaysAndHours,
       description: isConfigured
-          ? 'Times use Tanzania local time. Distributor requests are accepted only during these hours.'
-          : 'Times use Tanzania local time. Requests remain unrestricted until you save an office schedule.',
+          ? context.l10n.timesUseTanzaniaLocalTimeDistributorRequestsAreAccepted
+          : context.l10n.timesUseTanzaniaLocalTimeRequestsRemainUnrestrictedUntil,
       icon: Icons.schedule_rounded,
       children: [
         for (final (day, label) in _days) ...[
@@ -516,7 +517,7 @@ class _ManagerSettingsContentState
         Align(
           alignment: Alignment.centerRight,
           child: AppButton(
-            label: 'Save office hours',
+            label: context.l10n.saveOfficeHours,
             onPressed: _savingOfficeHours || !_officeHoursDirty
                 ? null
                 : _saveOfficeHours,
@@ -561,17 +562,17 @@ class _ManagerSettingsContentState
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _pickTime(day, 'open'),
-                    child: Text('Opens ${hours['open']}'),
+                    child: Text(context.l10n.opens(hours['open'])),
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                  child: Text('to'),
+                  child: Text(context.l10n.to),
                 ),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _pickTime(day, 'close'),
-                    child: Text('Closes ${hours['close']}'),
+                    child: Text(context.l10n.closes(hours['close'])),
                   ),
                 ),
               ],
@@ -583,15 +584,15 @@ class _ManagerSettingsContentState
 
   Widget _batchingCard() {
     return _SettingsCard(
-      title: 'Batching',
-      description: 'Shared batching configuration for all branches.',
+      title: context.l10n.batching,
+      description: context.l10n.sharedBatchingConfigurationForAllBranches,
       icon: Icons.inventory_2_outlined,
       children: [
         Material(
           color: AppColors.surface,
           child: SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Batching enabled'),
+            title: Text(context.l10n.batchingEnabled),
             value: _batchingEnabled,
             onChanged: (value) => setState(() => _batchingEnabled = value),
           ),
@@ -608,7 +609,7 @@ class _ManagerSettingsContentState
         Align(
           alignment: Alignment.centerRight,
           child: AppButton(
-            label: 'Save batching',
+            label: context.l10n.saveBatching,
             onPressed: _savingOperational
                 ? null
                 : () => _saveOperationalSettings(batching: true),
@@ -622,8 +623,8 @@ class _ManagerSettingsContentState
 
   Widget _locationCard() {
     return _SettingsCard(
-      title: 'Location',
-      description: 'Shared rider-matching and location-freshness settings.',
+      title: context.l10n.location,
+      description: context.l10n.sharedRiderMatchingAndLocationFreshnessSettings,
       icon: Icons.location_on_outlined,
       children: [
         for (final spec in _operationalFields.where(
@@ -638,7 +639,7 @@ class _ManagerSettingsContentState
         Align(
           alignment: Alignment.centerRight,
           child: AppButton(
-            label: 'Save location',
+            label: context.l10n.saveLocation,
             onPressed: _savingOperational
                 ? null
                 : () => _saveOperationalSettings(batching: false),
@@ -652,12 +653,12 @@ class _ManagerSettingsContentState
 
   Widget _pricingCard() {
     return _SettingsCard(
-      title: 'Delivery pricing',
-      description: 'Shared rates for all new local and regional deliveries.',
+      title: context.l10n.deliveryPricing,
+      description: context.l10n.sharedRatesForAllNewLocalAndRegionalDeliveries,
       icon: Icons.payments_outlined,
       children: [
         Text(
-          'Local delivery',
+          context.l10n.localDelivery,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -665,34 +666,32 @@ class _ManagerSettingsContentState
         const SizedBox(height: AppSpacing.sm),
         _numberField(
           controller: _pricingControllers['local_rate_per_km']!,
-          label: 'Rate per km',
+          label: context.l10n.ratePerKm,
           unit: 'TZS',
           integer: false,
         ),
         _numberField(
           controller: _pricingControllers['local_minimum_fee']!,
-          label: 'Minimum fee',
+          label: context.l10n.minimumFee,
           unit: 'TZS',
           integer: false,
         ),
         _numberField(
           controller: _pricingControllers['local_rounding_increment']!,
-          label: 'Rounding increment',
+          label: context.l10n.roundingIncrement,
           unit: 'TZS',
           integer: true,
         ),
         const Divider(height: AppSpacing.lg),
         Text(
-          'Regional delivery',
+          context.l10n.regionalDelivery,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'The ODS fee defaults to TZS 2,000. The minimum and rounding '
-          'settings below affect the final amount. Bus/cargo transport is '
-          'paid separately to the provider outside the app.',
+          context.l10n.regionalPricingExplanation,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -700,26 +699,26 @@ class _ManagerSettingsContentState
         const SizedBox(height: AppSpacing.sm),
         _numberField(
           controller: _pricingControllers['regional_base_fee']!,
-          label: 'ODS fee base',
+          label: context.l10n.odsFeeBase,
           unit: 'TZS',
           integer: false,
         ),
         _numberField(
           controller: _pricingControllers['regional_minimum_fee']!,
-          label: 'Minimum fee',
+          label: context.l10n.minimumFee,
           unit: 'TZS',
           integer: false,
         ),
         _numberField(
           controller: _pricingControllers['regional_rounding_increment']!,
-          label: 'Rounding increment',
+          label: context.l10n.roundingIncrement,
           unit: 'TZS',
           integer: true,
         ),
         Align(
           alignment: Alignment.centerRight,
           child: AppButton(
-            label: 'Save delivery pricing',
+            label: context.l10n.saveDeliveryPricing,
             onPressed: _savingPricing ? null : _savePricing,
             isLoading: _savingPricing,
             size: AppButtonSize.small,

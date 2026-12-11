@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -93,7 +94,7 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Regional delivery details',
+                                  context.l10n.regionalDeliveryDetails,
                                   style: text.titleSmall?.copyWith(
                                     color: AppColors.onSurfaceMuted,
                                     fontWeight: FontWeight.w600,
@@ -130,106 +131,106 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
                     ),
                     children: [
                       _DetailsSection(
-                        title: 'Distributor',
+                        title: context.l10n.distributor,
                         icon: Icons.person_pin_circle_outlined,
                         accent: AppColors.primary,
                         entries: [
                           _DetailsEntry(
-                            'Name',
+                            context.l10n.name,
                             _displayValue(delivery.distributorName),
                           ),
                           _DetailsEntry(
-                            'Phone number',
+                            context.l10n.phoneNumber,
                             _displayValue(delivery.distributorPhone),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _DetailsSection(
-                        title: 'Recipient & destination',
+                        title: context.l10n.recipientDestination,
                         icon: Icons.place_outlined,
                         accent: AppColors.accent,
                         entries: [
                           _DetailsEntry(
-                            'Recipient name',
+                            context.l10n.recipientName,
                             _displayValue(delivery.recipientName),
                           ),
                           _DetailsEntry(
-                            'Phone number',
+                            context.l10n.phoneNumber,
                             _displayValue(delivery.recipientPhone),
                           ),
                           _DetailsEntry(
-                            'Region',
+                            context.l10n.region,
                             _displayValue(delivery.destinationRegion),
                           ),
                           _DetailsEntry(
-                            'District',
+                            context.l10n.district,
                             _displayValue(delivery.destinationDistrict),
                           ),
                           _DetailsEntry(
-                            'Bus stop',
+                            context.l10n.busStopName,
                             _displayValue(delivery.destinationBusStop),
                           ),
                           if (_hasValue(delivery.destinationAddress))
                             _DetailsEntry(
-                              'Additional address',
+                              context.l10n.additionalAddress,
                               delivery.destinationAddress!.trim(),
                             ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _DetailsSection(
-                        title: 'Order & request',
+                        title: context.l10n.orderRequest,
                         icon: Icons.receipt_long_outlined,
                         accent: AppColors.info,
                         entries: [
                           _DetailsEntry(
-                            'ODS order ID',
+                            context.l10n.odsOrderId,
                             delivery.trackingId,
                           ),
                           _DetailsEntry(
-                            'Delivery record',
+                            context.l10n.deliveryRecord,
                             '#${delivery.id}',
                           ),
                           _DetailsEntry(
-                            'Pickup branch',
+                            context.l10n.pickupBranch,
                             _displayValue(delivery.pickupBranchName),
                           ),
                           if (_hasValue(delivery.pickupBranchAddress))
                             _DetailsEntry(
-                              'Branch address',
+                              context.l10n.branchAddress,
                               delivery.pickupBranchAddress!.trim(),
                             ),
                           _DetailsEntry(
-                            'Request created',
+                            context.l10n.requestCreated,
                             _formatDateTime(context, delivery.createdAt),
                           ),
                           _DetailsEntry(
-                            'ODS delivery fee',
+                            context.l10n.odsDeliveryFee,
                             _money(delivery.odsDeliveryFee, delivery.currency),
                           ),
                           _DetailsEntry(
-                            'Estimated bus/cargo fare',
+                            context.l10n.estimatedBusCargoFare,
                             _money(delivery.busCargoFare, delivery.currency),
                           ),
                           _DetailsEntry(
-                            'Total recorded',
+                            context.l10n.totalRecorded,
                             _money(delivery.totalAmount, delivery.currency),
                           ),
                           if (_hasValue(delivery.notes))
                             _DetailsEntry(
-                              'Distributor notes',
+                              context.l10n.distributorNotes,
                               delivery.notes!.trim(),
                             ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _DetailsSection(
-                        title: 'Order identifiers & items',
+                        title: context.l10n.orderIdentifiersItems,
                         icon: Icons.inventory_2_outlined,
                         accent: AppColors.primaryDark,
                         entries: _orderEntries(),
-                        emptyMessage: 'No order identifiers or items recorded.',
+                        emptyMessage: context.l10n.noOrderIdentifiersOrItemsRecorded,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _dispatchSection(context),
@@ -252,19 +253,19 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
       final item = items[index];
       final orderId = item.exgoOrderId?.trim();
       if (orderId != null && orderId.isNotEmpty) {
-        entries.add(_DetailsEntry('Order ID ${index + 1}', orderId));
+        entries.add(_DetailsEntry(messages.orderId(index + 1), orderId));
       } else if (_hasValue(item.productName)) {
-        entries.add(_DetailsEntry('Item ${index + 1}', item.displayLabel));
+        entries.add(_DetailsEntry(messages.itemLabel(index + 1), item.displayLabel));
       }
 
       if (_hasValue(item.productCode)) {
         entries.add(
-          _DetailsEntry('Item ${index + 1} code', item.productCode!.trim()),
+          _DetailsEntry(messages.itemCode(index + 1), item.productCode!.trim()),
         );
       }
       if (_hasValue(item.notes)) {
         entries.add(
-          _DetailsEntry('Item ${index + 1} notes', item.notes!.trim()),
+          _DetailsEntry(messages.itemNotes(index + 1), item.notes!.trim()),
         );
       }
     }
@@ -275,18 +276,18 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
   Widget _dispatchSection(BuildContext context) {
     final ticket = delivery.dispatcherTicket;
     if (ticket == null) {
-      return const _DetailsSection(
-        title: 'Provider dispatch',
+      return _DetailsSection(
+        title: context.l10n.providerDispatch,
         icon: Icons.confirmation_number_outlined,
         accent: AppColors.warning,
         entries: [],
         emptyMessage:
-            'Provider and ticket details will appear here after dispatch.',
+            context.l10n.providerAndTicketDetailsWillAppearHereAfterDispatch,
       );
     }
 
     return _DetailsSection(
-      title: 'Provider dispatch',
+      title: context.l10n.providerDispatch,
       icon: Icons.confirmation_number_outlined,
       accent: AppColors.success,
       entries: _dispatchEntries(context, ticket),
@@ -298,67 +299,67 @@ class RegionalDeliveryDetailsSheet extends StatelessWidget {
     DispatcherTicket ticket,
   ) {
     return [
-      _DetailsEntry('Provider', ticket.providerName),
-      _DetailsEntry('Provider type', ticket.providerTypeLabel),
+      _DetailsEntry(context.l10n.provider, ticket.providerName),
+      _DetailsEntry(context.l10n.providerType, ticket.providerTypeLabel),
       _DetailsEntry(
-        'Ticket number',
-        _displayValue(ticket.ticketNumber, fallback: 'Not entered'),
+        context.l10n.ticketNumber,
+        _displayValue(ticket.ticketNumber, fallback: context.l10n.notEntered),
       ),
-      _DetailsEntry('Route from', ticket.routeFrom),
-      _DetailsEntry('Route to', ticket.routeTo),
+      _DetailsEntry(context.l10n.routeFrom, ticket.routeFrom),
+      _DetailsEntry(context.l10n.routeTo, ticket.routeTo),
       _DetailsEntry(
-        'Transport fare',
+        context.l10n.transportFare,
         _money(ticket.transportFare, ticket.currency),
       ),
       _DetailsEntry(
-        'Recorded by',
-        _displayValue(ticket.dispatcherName, fallback: 'Manager'),
+        context.l10n.recordedBy,
+        _displayValue(ticket.dispatcherName, fallback: context.l10n.manager),
       ),
       _DetailsEntry(
-        'Dispatch time',
+        context.l10n.dispatchTime,
         _formatDateTime(
           context,
           ticket.issuedAt ?? delivery.dispatchedAt ?? ticket.createdAt,
         ),
       ),
       _DetailsEntry(
-        'Provider confirmation',
+        context.l10n.providerConfirmation,
         ticket.providerConfirmedAt == null
-            ? 'Not confirmed'
+            ? context.l10n.notConfirmed
             : _formatDateTime(context, ticket.providerConfirmedAt),
       ),
       _DetailsEntry(
-        'Ticket image',
-        _hasValue(ticket.ticketImagePath) ? 'Attached' : 'Not attached',
+        context.l10n.ticketImage,
+        _hasValue(ticket.ticketImagePath) ? context.l10n.attached : context.l10n.notAttached,
       ),
       if (_hasValue(ticket.notes))
-        _DetailsEntry('Dispatch notes', ticket.notes!.trim()),
+        _DetailsEntry(context.l10n.dispatchNotes, ticket.notes!.trim()),
     ];
   }
 
   static String _displayValue(
     String? value, {
-    String fallback = 'Not recorded',
+    String? fallback,
   }) {
-    if (!_hasValue(value)) return fallback;
+    if (!_hasValue(value)) return fallback ?? messages.notRecorded;
     return value!.trim();
   }
 
   static bool _hasValue(String? value) => value?.trim().isNotEmpty == true;
 
   static String _money(double? value, String currency) {
-    if (value == null) return 'Not recorded';
+    if (value == null) return messages.notRecorded;
     return '$currency ${value.toStringAsFixed(0)}';
   }
 
   static String _formatDateTime(BuildContext context, DateTime? value) {
-    if (value == null) return 'Not recorded';
+    if (value == null) return context.l10n.notRecorded;
     final localValue = value.toLocal();
     final date = MaterialLocalizations.of(context).formatMediumDate(localValue);
     final time = MaterialLocalizations.of(context).formatTimeOfDay(
       TimeOfDay.fromDateTime(localValue),
     );
-    return '$date at $time';
+    return context.l10n.at(date, time);
   }
 }
 
@@ -417,7 +418,7 @@ class _DetailsSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           if (entries.isEmpty)
             Text(
-              emptyMessage ?? 'No information recorded.',
+              emptyMessage ?? context.l10n.noInformationRecorded,
               style: text.bodySmall?.copyWith(
                 color: AppColors.onSurfaceMuted,
                 height: 1.4,

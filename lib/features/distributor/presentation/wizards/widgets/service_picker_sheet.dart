@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -51,14 +52,14 @@ class ServicePickerSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'New delivery',
+                  context.l10n.newDelivery,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Choose the service you need.',
+                  context.l10n.chooseTheServiceYouNeed,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.black54,
                   ),
@@ -67,9 +68,9 @@ class ServicePickerSheet extends StatelessWidget {
                 _ServiceCard(
                   icon: Icons.inbox_rounded,
                   color: AppColors.primary,
-                  title: 'Receive',
+                  title: context.l10n.receive,
                   description:
-                      'Receive parcels or products sent to you at a branch.',
+                      context.l10n.receiveParcelsOrProductsSentToYouAtA,
                   onTap: () =>
                       Navigator.of(context).pop(DeliveryServiceChoice.receive),
                 ),
@@ -77,9 +78,9 @@ class ServicePickerSheet extends StatelessWidget {
                 _ServiceCard(
                   icon: Icons.send_rounded,
                   color: AppColors.accent,
-                  title: 'Send',
+                  title: context.l10n.send,
                   description:
-                      'Send a package to a recipient anywhere in Tanzania.',
+                      context.l10n.sendAPackageToARecipientAnywhereInTanzania,
                   onTap: () =>
                       Navigator.of(context).pop(DeliveryServiceChoice.send),
                 ),
@@ -87,9 +88,9 @@ class ServicePickerSheet extends StatelessWidget {
                 _ServiceCard(
                   icon: Icons.local_shipping_rounded,
                   color: AppColors.info,
-                  title: 'Regional',
+                  title: context.l10n.regional,
                   description:
-                      'Send goods to another region via bus or cargo carrier.',
+                      context.l10n.sendGoodsToAnotherRegionViaBusOrCargo,
                   onTap: () =>
                       Navigator.of(context).pop(DeliveryServiceChoice.regional),
                 ),

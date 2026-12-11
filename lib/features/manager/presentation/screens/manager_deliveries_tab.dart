@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ods_app/features/shared/presentation/screens/delivery_detail_screen.dart';
@@ -60,8 +61,8 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
             children: [
               AppTextField(
                 controller: _searchController,
-                label: 'Search',
-                hint: 'Tracking ID',
+                label: context.l10n.search,
+                hint: context.l10n.trackingId,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
@@ -74,9 +75,9 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
         const Divider(height: 1),
         Expanded(
           child: deliveriesAsync.when(
-            loading: () => const LoadingView(message: 'Loading deliveries…'),
+            loading: () => LoadingView(message: context.l10n.loadingDeliveries),
             error: (_, __) => ErrorView(
-              message: 'Could not load deliveries.',
+              message: context.l10n.couldNotLoadDeliveries,
               onRetry: () => ref.invalidate(managerDeliveriesProvider),
             ),
             data: (deliveries) {
@@ -85,16 +86,16 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
                     filter.serviceType != null ||
                     filter.search != null;
                 return EmptyView(
-                  title: 'No deliveries',
+                  title: context.l10n.noDeliveries,
                   subtitle: hasFilter
-                      ? 'Try clearing the filters.'
-                      : 'Deliveries will appear here as they come in.',
+                      ? context.l10n.tryClearingTheFilters
+                      : context.l10n.deliveriesWillAppearHereAsTheyComeIn,
                   icon: Icons.local_shipping_outlined,
                   action: hasFilter
                       ? SizedBox(
                           width: 200,
                           child: AppButton(
-                            label: 'Clear filters',
+                            label: context.l10n.clearFilters,
                             onPressed: () {
                               _searchController.clear();
                               ref
@@ -160,21 +161,21 @@ class _FilterChips extends ConsumerWidget {
   final ManagerDeliveriesFilter filter;
   const _FilterChips({required this.filter});
 
-  static const _statusGroups = <_StatusGroup>[
+  static List<_StatusGroup> get _statusGroups => <_StatusGroup>[
     _StatusGroup(
-      label: 'All',
+      label: messages.all,
       statuses: null,
     ),
     _StatusGroup(
-      label: 'Waiting pickup',
+      label: messages.waitingPickup,
       statuses: [DeliveryStatus.paid],
     ),
     _StatusGroup(
-      label: 'In transit',
+      label: messages.inTransit,
       statuses: [DeliveryStatus.picked_up, DeliveryStatus.dispatched],
     ),
     _StatusGroup(
-      label: 'Delivered',
+      label: messages.delivered,
       statuses: [DeliveryStatus.delivered],
     ),
   ];

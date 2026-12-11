@@ -1,3 +1,5 @@
+import 'package:ods_app/l10n/messages.dart';
+
 /// Flutter-side description of how to render and validate each setting.
 ///
 /// The authoritative source of truth for validation rules is the
@@ -39,204 +41,214 @@ enum SettingInputType {
   chipList, // multi-select from `options`
 }
 
+final _schemasByLanguage = <String, Map<String, SettingMeta>>{};
+
 /// Every setting the Owner can edit through the settings UI.
 ///
 /// Keys match the backend `SettingsSchema` exactly.
-const Map<String, SettingMeta> settingsMeta = {
-  // ─── Location ────────────────────────────────────────────
-  'location.pickup_radius_km': SettingMeta(
-    label: 'Pickup radius',
-    type: SettingInputType.number,
-    unit: 'km',
-    min: 0,
-    max: 500,
-    hint: 'Maximum distance to consider a rider for pickup',
-  ),
-  'location.location_freshness_minutes': SettingMeta(
-    label: 'Location freshness',
-    type: SettingInputType.integer,
-    unit: 'minutes',
-    min: 0,
-    max: 120,
-    hint: 'How old a rider location can be before it counts as stale',
-  ),
-  'location.assignment_timeout_minutes': SettingMeta(
-    label: 'Assignment timeout',
-    type: SettingInputType.integer,
-    unit: 'minutes',
-    min: 1,
-    max: 60,
-    hint: 'How long a rider has to accept an assignment',
-  ),
+Map<String, SettingMeta> get settingsMeta => _schemasByLanguage.putIfAbsent(
+    messages.localeName, () => Map.unmodifiable(_localizedSchema()));
 
-  // ─── Batching ────────────────────────────────────────────
-  'batching.enabled': SettingMeta(
-    label: 'Batching enabled',
-    type: SettingInputType.bool,
-    hint: 'Allow the system to group eligible deliveries into batches',
-  ),
-  'batching.window_minutes': SettingMeta(
-    label: 'Batching window',
-    type: SettingInputType.integer,
-    unit: 'minutes',
-    min: 1,
-    max: 120,
-    hint: 'Window for grouping regional deliveries',
-  ),
-  'batching.early_closure_minutes': SettingMeta(
-    label: 'Early closure',
-    type: SettingInputType.integer,
-    unit: 'minutes',
-    min: 0,
-    max: 60,
-    hint: 'Close a batch early if no new orders arrive',
-  ),
-  'batching.max_batch_size': SettingMeta(
-    label: 'Max batch size',
-    type: SettingInputType.integer,
-    min: 1,
-    max: 100,
-    hint: 'Maximum number of deliveries per batch',
-  ),
+Map<String, SettingMeta> _localizedSchema() => {
+      // ─── Location ────────────────────────────────────────────
+      'location.pickup_radius_km': SettingMeta(
+        label: messages.pickupRadius,
+        type: SettingInputType.number,
+        unit: messages.km,
+        min: 0,
+        max: 500,
+        hint: messages.maximumDistanceToConsiderARiderForPickup,
+      ),
+      'location.location_freshness_minutes': SettingMeta(
+        label: messages.locationFreshness,
+        type: SettingInputType.integer,
+        unit: messages.minutes,
+        min: 0,
+        max: 120,
+        hint: messages.howOldARiderLocationCanBeBeforeIt,
+      ),
+      'location.assignment_timeout_minutes': SettingMeta(
+        label: messages.assignmentTimeout,
+        type: SettingInputType.integer,
+        unit: messages.minutes,
+        min: 1,
+        max: 60,
+        hint: messages.howLongARiderHasToAcceptAnAssignment,
+      ),
 
-  // ─── Finance ─────────────────────────────────────────────
-  'finance.payout_schedule': SettingMeta(
-    label: 'Payout schedule',
-    type: SettingInputType.dropdown,
-    options: ['daily', 'weekly', 'biweekly', 'monthly'],
-  ),
-  'finance.payout_day': SettingMeta(
-    label: 'Payout day',
-    type: SettingInputType.dropdown,
-    options: [
-      'monday',
-      'tuesday',
-      'wednesday',
-      'thursday',
-      'friday',
-      'saturday',
-      'sunday',
-    ],
-  ),
-  'finance.expense_categories': SettingMeta(
-    label: 'Expense categories',
-    type: SettingInputType.chipList,
-    options: [
-      'fuel',
-      'salary',
-      'rent',
-      'utilities',
-      'supplies',
-      'maintenance',
-      'transport_provider',
-      'other',
-    ],
-  ),
+      // ─── Batching ────────────────────────────────────────────
+      'batching.enabled': SettingMeta(
+        label: messages.batchingEnabled,
+        type: SettingInputType.bool,
+        hint: messages.allowTheSystemToGroupEligibleDeliveriesIntoBatches,
+      ),
+      'batching.window_minutes': SettingMeta(
+        label: messages.batchingWindow,
+        type: SettingInputType.integer,
+        unit: messages.minutes,
+        min: 1,
+        max: 120,
+        hint: messages.windowForGroupingRegionalDeliveries,
+      ),
+      'batching.early_closure_minutes': SettingMeta(
+        label: messages.earlyClosure,
+        type: SettingInputType.integer,
+        unit: messages.minutes,
+        min: 0,
+        max: 60,
+        hint: messages.closeABatchEarlyIfNoNewOrdersArrive,
+      ),
+      'batching.max_batch_size': SettingMeta(
+        label: messages.maxBatchSize,
+        type: SettingInputType.integer,
+        min: 1,
+        max: 100,
+        hint: messages.maximumNumberOfDeliveriesPerBatch,
+      ),
 
-  // ─── Payments ────────────────────────────────────────────
-  'payments.enabled_methods': SettingMeta(
-    label: 'Payment methods',
-    type: SettingInputType.chipList,
-    options: ['clickpesa', 'cash', 'manual'],
-  ),
-  'payments.refund_window_hours': SettingMeta(
-    label: 'Refund window',
-    type: SettingInputType.integer,
-    unit: 'hours',
-    min: 0,
-    max: 720,
-    hint: 'Time during which a payment can be refunded',
-  ),
-  'payments.max_manual_refund_tsh': SettingMeta(
-    label: 'Max manual refund',
-    type: SettingInputType.integer,
-    unit: 'TZS',
-    min: 0,
-    max: 10000000,
-    hint: 'Largest manual refund a Manager can approve',
-  ),
+      // ─── Finance ─────────────────────────────────────────────
+      'finance.payout_schedule': SettingMeta(
+        label: messages.payoutSchedule,
+        type: SettingInputType.dropdown,
+        options: ['daily', 'weekly', 'biweekly', 'monthly'],
+      ),
+      'finance.payout_day': SettingMeta(
+        label: messages.payoutDay,
+        type: SettingInputType.dropdown,
+        options: [
+          'monday',
+          'tuesday',
+          'wednesday',
+          'thursday',
+          'friday',
+          'saturday',
+          'sunday',
+        ],
+      ),
+      'finance.expense_categories': SettingMeta(
+        label: messages.expenseCategories,
+        type: SettingInputType.chipList,
+        options: [
+          'fuel',
+          'salary',
+          'rent',
+          'utilities',
+          'supplies',
+          'maintenance',
+          'transport_provider',
+          'other',
+        ],
+      ),
 
-  // ─── Security ────────────────────────────────────────────
-  'security.verification_required_pickup': SettingMeta(
-    label: 'Require code at pickup',
-    type: SettingInputType.bool,
-    hint: 'DISTRIBUTOR_CODE must be entered at pickup',
-  ),
-  'security.verification_required_delivery': SettingMeta(
-    label: 'Require code at delivery',
-    type: SettingInputType.bool,
-    hint: 'RECIPIENT_CODE must be entered at delivery',
-  ),
-  'security.max_verification_attempts': SettingMeta(
-    label: 'Max code attempts',
-    type: SettingInputType.integer,
-    min: 1,
-    max: 10,
-    hint: 'Wrong-code attempts before code expires',
-  ),
-  'security.verification_code_ttl_hours': SettingMeta(
-    label: 'Code validity',
-    type: SettingInputType.integer,
-    unit: 'hours',
-    min: 1,
-    max: 720,
-    hint: 'How long a verification code remains valid',
-  ),
+      // ─── Payments ────────────────────────────────────────────
+      'payments.enabled_methods': SettingMeta(
+        label: messages.paymentMethods,
+        type: SettingInputType.chipList,
+        options: ['clickpesa', 'cash', 'manual'],
+      ),
+      'payments.refund_window_hours': SettingMeta(
+        label: messages.refundWindow,
+        type: SettingInputType.integer,
+        unit: messages.hoursLabel,
+        min: 0,
+        max: 720,
+        hint: messages.timeDuringWhichAPaymentCanBeRefunded,
+      ),
+      'payments.max_manual_refund_tsh': SettingMeta(
+        label: messages.maxManualRefund,
+        type: SettingInputType.integer,
+        unit: 'TZS',
+        min: 0,
+        max: 10000000,
+        hint: messages.largestManualRefundAManagerCanApprove,
+      ),
 
-  // ─── Notifications ───────────────────────────────────────
-  'notifications.sms_enabled': SettingMeta(
-    label: 'SMS notifications',
-    type: SettingInputType.bool,
-    hint: 'Send SMS via Beem Africa',
-  ),
-  'notifications.push_enabled': SettingMeta(
-    label: 'Push notifications',
-    type: SettingInputType.bool,
-    hint: 'Send push via FCM',
-  ),
-  'notifications.email_enabled': SettingMeta(
-    label: 'Email notifications',
-    type: SettingInputType.bool,
-    hint: 'Send email notifications',
-  ),
+      // ─── Security ────────────────────────────────────────────
+      'security.verification_required_pickup': SettingMeta(
+        label: messages.requireCodeAtPickup,
+        type: SettingInputType.bool,
+        hint: messages.distributorCodeMustBeEnteredAtPickup,
+      ),
+      'security.verification_required_delivery': SettingMeta(
+        label: messages.requireCodeAtDelivery,
+        type: SettingInputType.bool,
+        hint: messages.recipientCodeMustBeEnteredAtDelivery,
+      ),
+      'security.max_verification_attempts': SettingMeta(
+        label: messages.maxCodeAttempts,
+        type: SettingInputType.integer,
+        min: 1,
+        max: 10,
+        hint: messages.wrongCodeAttemptsBeforeCodeExpires,
+      ),
+      'security.verification_code_ttl_hours': SettingMeta(
+        label: messages.codeValidity,
+        type: SettingInputType.integer,
+        unit: messages.hoursLabel,
+        min: 1,
+        max: 720,
+        hint: messages.howLongAVerificationCodeRemainsValid,
+      ),
 
-  // ─── App ─────────────────────────────────────────────────
-  'app.min_supported_version': SettingMeta(
-    label: 'Minimum app version',
-    type: SettingInputType.text,
-    hint: 'Clients older than this must upgrade (e.g. 0.1.0)',
-  ),
-  'app.play_store_url': SettingMeta(
-    label: 'Play Store update link',
-    type: SettingInputType.text,
-    hint: 'Google Play URL opened by the required-update screen',
-  ),
-  'app.maintenance_mode': SettingMeta(
-    label: 'Maintenance mode',
-    type: SettingInputType.bool,
-    hint: 'Only the owner can sign in while maintenance is enabled',
-  ),
-  'app.app_name': SettingMeta(
-    label: 'App name',
-    type: SettingInputType.text,
-    hint: 'Displayed throughout the app',
-  ),
-};
+      // ─── Notifications ───────────────────────────────────────
+      'notifications.sms_enabled': SettingMeta(
+        label: messages.smsNotifications,
+        type: SettingInputType.bool,
+        hint: messages.sendSmsViaBeemAfrica,
+      ),
+      'notifications.push_enabled': SettingMeta(
+        label: messages.pushNotifications,
+        type: SettingInputType.bool,
+        hint: messages.sendPushViaFcm,
+      ),
+      'notifications.email_enabled': SettingMeta(
+        label: messages.emailNotifications,
+        type: SettingInputType.bool,
+        hint: messages.sendEmailNotifications,
+      ),
+
+      // ─── App ─────────────────────────────────────────────────
+      'app.min_supported_version': SettingMeta(
+        label: messages.minimumAppVersion,
+        type: SettingInputType.text,
+        hint: messages.clientsOlderThanThisMustUpgradeEG0,
+      ),
+      'app.play_store_url': SettingMeta(
+        label: messages.playStoreUpdateLink,
+        type: SettingInputType.text,
+        hint: messages.googlePlayUrlOpenedByTheRequiredUpdateScreen,
+      ),
+      'app.maintenance_mode': SettingMeta(
+        label: messages.maintenanceMode,
+        type: SettingInputType.bool,
+        hint: messages.onlyTheOwnerCanSignInWhileMaintenanceIs,
+      ),
+      'app.app_name': SettingMeta(
+        label: messages.appName,
+        type: SettingInputType.text,
+        hint: messages.displayedThroughoutTheApp,
+      ),
+    };
 
 /// Human-readable label for a category key.
 String categoryLabel(String category) => switch (category) {
-      'location' => 'Location',
-      'batching' => 'Batching',
-      'finance' => 'Finance',
-      'payments' => 'Payments',
-      'security' => 'Security',
-      'notifications' => 'Notifications',
-      'app' => 'App',
+      'location' => messages.location,
+      'batching' => messages.batching,
+      'finance' => messages.finance,
+      'payments' => messages.payments,
+      'security' => messages.security,
+      'notifications' => messages.notifications,
+      'app' => messages.app,
       _ => category[0].toUpperCase() + category.substring(1),
     };
 
 /// Human-readable label for an option value.
-String optionLabel(String value) => value
-    .split('_')
-    .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
-    .join(' ');
+String optionLabel(String value) {
+  final translated = messages.codeLabel(value);
+  return translated == value
+      ? value
+          .split('_')
+          .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+          .join(' ')
+      : translated;
+}

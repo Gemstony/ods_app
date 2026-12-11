@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,19 +32,18 @@ class _RiderAcceptTaskButtonState extends ConsumerState<RiderAcceptTaskButton> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Accept this task?'),
+        title: Text(messages.acceptThisTask),
         content: Text(
-          'You are accepting to deliver ${widget.delivery.trackingId}. '
-          'Be ready to pick it up from the branch.',
+          messages.youAreAcceptingToDeliverBeReadyToPick(widget.delivery.trackingId),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(messages.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Accept'),
+            child: Text(messages.accept),
           ),
         ],
       ),
@@ -63,9 +63,9 @@ class _RiderAcceptTaskButtonState extends ConsumerState<RiderAcceptTaskButton> {
         ref.invalidate(riderHomeProvider);
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(const SnackBar(
+          ..showSnackBar(SnackBar(
             content: Text(
-              'Task accepted. Open the Active tab to pick it up.',
+              messages.taskAcceptedOpenTheActiveTabToPickIt,
             ),
           ));
       },
@@ -94,7 +94,7 @@ class _RiderAcceptTaskButtonState extends ConsumerState<RiderAcceptTaskButton> {
                 ),
               )
             : const Icon(Icons.check_circle_rounded),
-        label: Text(_isAccepting ? 'Accepting…' : 'Accept task'),
+        label: Text(_isAccepting ? context.l10n.accepting : context.l10n.acceptTask),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,

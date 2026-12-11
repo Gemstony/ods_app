@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/branch.dart';
@@ -52,6 +53,7 @@ Widget _wrap(Widget child) => MaterialApp(theme: AppTheme.light, home: child);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   testWidgets('validates required fields on empty submit', (tester) async {
     await tester.pumpWidget(_wrap(const BranchFormScreen()));
@@ -92,7 +94,8 @@ void main() {
       status: BranchStatus.active,
     );
 
-    await tester.pumpWidget(_wrap(const BranchFormScreen(initialBranch: branch)));
+    await tester
+        .pumpWidget(_wrap(const BranchFormScreen(initialBranch: branch)));
     await tester.pumpAndSettle();
 
     expect(find.text('Existing Branch'), findsOneWidget);

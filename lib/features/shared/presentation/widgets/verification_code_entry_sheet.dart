@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -97,7 +98,7 @@ class _VerificationCodeEntrySheetState
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Verification code required',
+                  context.l10n.verificationCodeRequired,
                   style: text.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -111,8 +112,7 @@ class _VerificationCodeEntrySheetState
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Enter the 6-digit ${_codeTypeLabel()} code to '
-                  '${widget.actionLabel} this delivery.',
+                  context.l10n.verificationInstruction(widget.actionLabel, widget.codeType),
                   style: text.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
@@ -181,7 +181,7 @@ class _VerificationCodeEntrySheetState
                 const SizedBox(height: AppSpacing.md),
                 if (!_terminal) ...[
                   AppButton(
-                    label: _submitting ? 'Verifying…' : 'Verify',
+                    label: _submitting ? context.l10n.verifying : context.l10n.verify,
                     icon: _submitting ? null : Icons.verified_user_rounded,
                     onPressed: _submitting || _controller.text.length != 6
                         ? null
@@ -192,7 +192,7 @@ class _VerificationCodeEntrySheetState
                 TextButton(
                   onPressed:
                       _submitting ? null : () => Navigator.of(context).pop(),
-                  child: Text(_terminal ? 'Close' : 'Cancel'),
+                  child: Text(_terminal ? context.l10n.close : context.l10n.cancel),
                 ),
               ],
             ),
@@ -200,10 +200,6 @@ class _VerificationCodeEntrySheetState
         ),
       ),
     );
-  }
-
-  String _codeTypeLabel() {
-    return widget.codeType == 'recipient' ? 'recipient' : 'distributor';
   }
 
   Future<void> _submit() async {

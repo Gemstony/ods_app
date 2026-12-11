@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -200,7 +201,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
     final branchAsync = ref.watch(managerBranchProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit staff' : 'Add staff'),
+        title: Text(_isEdit ? context.l10n.editStaff : context.l10n.addStaff),
       ),
       body: SafeArea(
         child: Form(
@@ -228,8 +229,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
-                          'Adding to: ${branchAsync.value!.name} '
-                          '(${branchAsync.value!.code})',
+                          context.l10n.addingTo(branchAsync.value!.name, branchAsync.value!.code),
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     fontWeight: FontWeight.w600,
@@ -266,14 +266,14 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Rider account',
+                              context.l10n.riderAccount,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             Text(
-                              'Managers can create Rider accounts only.',
+                              context.l10n.managersCanCreateRiderAccountsOnly,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall
@@ -291,29 +291,29 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
               // ─── Common fields ──────────────────────────────
               AppTextField(
                 controller: _nameController,
-                label: 'Full name',
+                label: context.l10n.fullName,
                 prefixIcon: Icons.person_outline,
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
-                    _serverErrors['name'] ?? _required(v, 'Full name'),
+                    _serverErrors['name'] ?? _required(v, context.l10n.fullName),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: context.l10n.email,
                 keyboardType: TextInputType.emailAddress,
                 prefixIcon: Icons.mail_outline,
                 enabled: !_submitting && !_isEdit,
                 textInputAction: TextInputAction.next,
-                helperText: _isEdit ? 'Email cannot be changed' : null,
+                helperText: _isEdit ? context.l10n.emailCannotBeChanged : null,
                 validator: (v) => _serverErrors['email'] ?? _validateEmail(v),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 controller: _phoneController,
-                label: 'Phone',
-                hint: '0712 345 678',
+                label: context.l10n.phone,
+                hint: context.l10n.phoneNumberExample,
                 keyboardType: TextInputType.phone,
                 inputFormatters: tanzaniaPhoneInputFormatters,
                 prefixIcon: Icons.phone_outlined,
@@ -327,8 +327,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _passwordController,
-                  label: 'Password',
-                  hint: 'At least 8 characters',
+                  label: context.l10n.password,
+                  hint: context.l10n.atLeast8Characters,
                   obscureText: true,
                   prefixIcon: Icons.lock_outline,
                   enabled: !_submitting,
@@ -339,12 +339,12 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _passwordConfirmController,
-                  label: 'Confirm password',
+                  label: context.l10n.confirmPassword,
                   obscureText: true,
                   prefixIcon: Icons.lock_outline,
                   enabled: !_submitting,
                   validator: (v) => v != _passwordController.text
-                      ? 'Passwords do not match.'
+                      ? context.l10n.passwordsDoNotMatch
                       : null,
                 ),
               ],
@@ -353,9 +353,9 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
               if (_role == 'receiver') ...[
                 const SizedBox(height: AppSpacing.md),
                 SwitchListTile.adaptive(
-                  title: const Text('Dispatcher enabled'),
-                  subtitle: const Text(
-                    'Allows this receiver to dispatch regional deliveries.',
+                  title: Text(context.l10n.dispatcherEnabled),
+                  subtitle: Text(
+                    context.l10n.allowsThisReceiverToDispatchRegionalDeliveries,
                   ),
                   value: _dispatcherEnabled,
                   onChanged: _submitting
@@ -370,8 +370,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _nidaController,
-                  label: 'NIDA number',
-                  hint: '20 digits',
+                  label: context.l10n.nidaNumber,
+                  hint: context.l10n.label20Digits,
                   keyboardType: TextInputType.number,
                   prefixIcon: Icons.badge_outlined,
                   enabled: !_submitting,
@@ -384,11 +384,11 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
                   initialValue: _sex,
-                  decoration: const InputDecoration(labelText: 'Sex'),
-                  items: const [
-                    DropdownMenuItem(value: 'male', child: Text('Male')),
-                    DropdownMenuItem(value: 'female', child: Text('Female')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                  decoration: InputDecoration(labelText: context.l10n.sex),
+                  items: [
+                    DropdownMenuItem(value: 'male', child: Text(context.l10n.male)),
+                    DropdownMenuItem(value: 'female', child: Text(context.l10n.female)),
+                    DropdownMenuItem(value: 'other', child: Text(context.l10n.otherOption)),
                   ],
                   onChanged: _submitting
                       ? null
@@ -397,8 +397,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _dobController,
-                  label: 'Date of birth',
-                  hint: 'YYYY-MM-DD',
+                  label: context.l10n.dateOfBirth,
+                  hint: context.l10n.yyyyMmDd,
                   prefixIcon: Icons.calendar_today_outlined,
                   enabled: !_submitting,
                   validator: (v) =>
@@ -407,34 +407,34 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _vehicleTypeController,
-                  label: 'Vehicle type',
-                  hint: 'Motorcycle, Car, Bicycle…',
+                  label: context.l10n.vehicleType,
+                  hint: context.l10n.motorcycleCarBicycle,
                   prefixIcon: Icons.two_wheeler_outlined,
                   enabled: !_submitting,
                   validator: (v) =>
                       _serverErrors['vehicle_type'] ??
-                      _required(v, 'Vehicle type'),
+                      _required(v, context.l10n.vehicleType),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _vehicleColorController,
-                  label: 'Vehicle color',
-                  hint: 'Red',
+                  label: context.l10n.vehicleColor,
+                  hint: context.l10n.red,
                   prefixIcon: Icons.color_lens_outlined,
                   enabled: !_submitting,
                   validator: (v) =>
                       _serverErrors['vehicle_color'] ??
-                      _required(v, 'Vehicle color'),
+                      _required(v, context.l10n.vehicleColor),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
                   initialValue: _vehicleOwnership,
                   decoration:
-                      const InputDecoration(labelText: 'Vehicle ownership'),
-                  items: const [
-                    DropdownMenuItem(value: 'owned', child: Text('Owned')),
-                    DropdownMenuItem(value: 'rented', child: Text('Rented')),
-                    DropdownMenuItem(value: 'company', child: Text('Company')),
+                      InputDecoration(labelText: context.l10n.vehicleOwnership),
+                  items: [
+                    DropdownMenuItem(value: 'owned', child: Text(context.l10n.owned)),
+                    DropdownMenuItem(value: 'rented', child: Text(context.l10n.rented)),
+                    DropdownMenuItem(value: 'company', child: Text(context.l10n.company)),
                   ],
                   onChanged: _submitting
                       ? null
@@ -444,19 +444,19 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   controller: _plateController,
-                  label: 'Plate number',
-                  hint: 'T123ABC',
+                  label: context.l10n.plateNumber,
+                  hint: context.l10n.t123abc,
                   prefixIcon: Icons.tag_outlined,
                   enabled: !_submitting,
                   validator: (v) =>
                       _serverErrors['plate_number'] ??
-                      _required(v, 'Plate number'),
+                      _required(v, context.l10n.plateNumber),
                 ),
               ],
 
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: _isEdit ? 'Save changes' : 'Create staff member',
+                label: _isEdit ? context.l10n.saveChanges : context.l10n.createStaffMember,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),
@@ -470,44 +470,44 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
 
   // ─── Validators ─────────────────────────────────────────────
   String? _required(String? v, String label) =>
-      (v == null || v.trim().isEmpty) ? '$label is required.' : null;
+      (v == null || v.trim().isEmpty) ? context.l10n.isRequired(label) : null;
 
   String? _validateEmail(String? v) {
     final s = v?.trim() ?? '';
-    if (s.isEmpty) return 'Email is required.';
+    if (s.isEmpty) return context.l10n.emailIsRequired;
     if (!RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$')
         .hasMatch(s)) {
-      return 'Enter a valid email address.';
+      return context.l10n.enterAValidEmailAddress;
     }
     return null;
   }
 
   String? _validatePhone(String? v) {
-    return Validators.required(v, label: 'Phone') ?? Validators.phone(v);
+    return Validators.required(v, label: context.l10n.phone) ?? Validators.phone(v);
   }
 
   String? _validatePassword(String? v) {
-    if (v == null || v.isEmpty) return 'Password is required.';
-    if (v.length < 8) return 'Password must be at least 8 characters.';
+    if (v == null || v.isEmpty) return context.l10n.passwordIsRequired;
+    if (v.length < 8) return context.l10n.passwordMustBeAtLeast8Characters;
     return null;
   }
 
   String? _validateNida(String? v) {
     final s = v?.trim() ?? '';
-    if (s.isEmpty) return 'NIDA number is required.';
-    if (s.length != 20) return 'NIDA number must be exactly 20 digits.';
+    if (s.isEmpty) return context.l10n.nidaNumberIsRequired;
+    if (s.length != 20) return context.l10n.nidaNumberMustBeExactly20Digits;
     return null;
   }
 
   String? _validateDate(String? v) {
     final s = v?.trim() ?? '';
-    if (s.isEmpty) return 'Date of birth is required.';
+    if (s.isEmpty) return context.l10n.dateOfBirthIsRequired;
     if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s)) {
-      return 'Use the format YYYY-MM-DD.';
+      return context.l10n.useTheFormatYyyyMmDd;
     }
     final parsed = DateTime.tryParse(s);
-    if (parsed == null) return 'Enter a valid date.';
-    if (!parsed.isBefore(DateTime.now())) return 'Must be in the past.';
+    if (parsed == null) return context.l10n.enterAValidDate;
+    if (!parsed.isBefore(DateTime.now())) return context.l10n.mustBeInThePast;
     return null;
   }
 }

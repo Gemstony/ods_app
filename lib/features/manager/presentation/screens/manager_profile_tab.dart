@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,9 +26,9 @@ class ManagerProfileTab extends ConsumerWidget {
     final branchAsync = ref.watch(managerBranchProvider);
 
     return branchAsync.when(
-      loading: () => const LoadingView(message: 'Loading your branch…'),
+      loading: () => LoadingView(message: context.l10n.loadingYourBranch),
       error: (_, __) => ErrorView(
-        message: 'Could not load your branch.',
+        message: context.l10n.couldNotLoadYourBranch,
         onRetry: () => ref.invalidate(managerBranchProvider),
       ),
       data: (branch) => RefreshIndicator(
@@ -135,7 +136,7 @@ class _BranchHeaderCard extends StatelessWidget {
             ),
           ),
           StatusChip(
-            label: branch.isActive ? 'Active' : 'Inactive',
+            label: branch.isActive ? context.l10n.active : context.l10n.inactive,
             type: branch.isActive ? StatusType.success : StatusType.warning,
           ),
         ],
@@ -166,7 +167,7 @@ class _InactiveBanner extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'This branch is currently inactive. Contact the Owner to reactivate.',
+              context.l10n.thisBranchIsCurrentlyInactiveContactTheOwnerTo,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.onSurface,
@@ -190,28 +191,28 @@ class _BranchInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.info_outline_rounded,
-        title: 'Branch details',
+        title: context.l10n.branchDetails,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _kv(context, 'Address', branch.address),
-      _kv(context, 'GPS', branch.coordinates),
+      _kv(context, context.l10n.address, branch.address),
+      _kv(context, context.l10n.gps, branch.coordinates),
       _kv(
         context,
-        'Hours',
+        context.l10n.hours,
         _formatHours(branch.operatingHours),
       ),
       _kv(
         context,
-        'Manager',
-        branch.currentManager?.name ?? 'Not assigned',
+        context.l10n.manager,
+        branch.currentManager?.name ?? context.l10n.notAssigned,
       ),
     ]);
   }
 
   static String _formatHours(Map<String, dynamic>? hours) {
-    if (hours == null || hours.isEmpty) return 'Not set';
+    if (hours == null || hours.isEmpty) return messages.notSet;
     final activeDays = hours.entries.where((entry) {
       final value = entry.value;
       if (value is! Map) return false;
@@ -220,8 +221,8 @@ class _BranchInfoCard extends StatelessWidget {
               value['open'] is String &&
               value['close'] is String);
     }).length;
-    if (activeDays == 0) return 'Not set';
-    return '$activeDays day${activeDays == 1 ? '' : 's'} configured';
+    if (activeDays == 0) return messages.notSet;
+    return messages.configuredDays(activeDays);
   }
 
   Widget _kv(BuildContext context, String label, String value) {
@@ -274,35 +275,21 @@ class _ManagerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      const _SectionTitle(
+      _SectionTitle(
         icon: Icons.person_outline_rounded,
-        title: 'Your profile',
+        title: context.l10n.yourProfile,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _kv(context, 'Name', name),
-      _kv(context, 'Email', email),
-      _kv(context, 'Phone', phone),
+      _kv(context, context.l10n.name, name),
+      _kv(context, context.l10n.email, email),
+      _kv(context, context.l10n.phone, phone),
       if (assignedAt != null)
-        _kv(context, 'Assigned', _formatDate(assignedAt!)),
+        _kv(context, context.l10n.assigned, _formatDate(assignedAt!)),
     ]);
   }
 
   String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
+    return messages.formatDate(dt);
   }
 
   Widget _kv(BuildContext context, String label, String value) {
@@ -346,7 +333,7 @@ class _EditButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppButton(
-      label: 'Edit branch details',
+      label: context.l10n.editBranchDetails,
       icon: Icons.edit_outlined,
       onPressed: () {
         Navigator.of(context).push(MaterialPageRoute(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/models/payment.dart';
@@ -71,7 +72,7 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
     PaymentStage stage = PaymentStage.full,
   }) async {
     _cancelTimers();
-    state = const PaymentFlowBusy('Sending USSD prompt…');
+    state = PaymentFlowBusy(messages.sendingUssdPrompt);
 
     final repo = ref.read(paymentRepositoryProvider);
     final result = await repo.initiate(
@@ -98,7 +99,7 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
     String? notes,
   }) async {
     _cancelTimers();
-    state = const PaymentFlowBusy('Recording manual payment…');
+    state = PaymentFlowBusy(messages.recordingManualPayment);
 
     final repo = ref.read(paymentRepositoryProvider);
     final result = await repo.manual(
@@ -195,8 +196,8 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
       if (_disposed) return;
       _pollTimer?.cancel();
       _pollTimer = null;
-      state = const PaymentFlowError(
-        'Taking longer than expected. Check your phone, or tap Refresh status.',
+      state = PaymentFlowError(
+        messages.takingLongerThanExpectedCheckYourPhoneOrTap,
       );
     });
   }

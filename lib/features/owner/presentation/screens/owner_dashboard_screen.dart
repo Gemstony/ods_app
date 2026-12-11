@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/coming_soon_tab.dart';
@@ -16,15 +17,15 @@ class OwnerDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleDashboardScaffold(
-      title: 'Owner',
+      title: context.l10n.owner,
       tabs: [
-        const RoleDashboardTab(
-          label: 'Home',
+        RoleDashboardTab(
+          label: context.l10n.home,
           icon: Icons.dashboard_rounded,
           body: OwnerHomeTab(),
         ),
         RoleDashboardTab(
-          label: 'Branches',
+          label: context.l10n.branches,
           icon: Icons.store_rounded,
           body: const OwnerBranchesTab(),
           floatingActionButton: Builder(
@@ -38,19 +39,19 @@ class OwnerDashboardScreen extends StatelessWidget {
             ),
           ),
         ),
-        const RoleDashboardTab(
-          label: 'Users',
+        RoleDashboardTab(
+          label: context.l10n.users,
           icon: Icons.people_rounded,
           body: OwnerUsersTab(),
           floatingActionButton: _AddUserFab(),
         ),
-        const RoleDashboardTab(
-          label: 'Finance',
+        RoleDashboardTab(
+          label: context.l10n.finance,
           icon: Icons.account_balance_wallet_rounded,
           body: OwnerFinanceTab(),
         ),
-        const RoleDashboardTab(
-          label: 'Settings',
+        RoleDashboardTab(
+          label: context.l10n.settings,
           icon: Icons.settings_rounded,
           body: OwnerSettingsTab(),
         ),
@@ -68,7 +69,7 @@ class _AddUserFab extends StatelessWidget {
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const UserFormScreen()),
       ),
-      tooltip: 'Add user',
+      tooltip: context.l10n.addUser,
       child: const Icon(Icons.add),
     );
   }

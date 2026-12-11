@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
@@ -234,6 +235,7 @@ Future<void> _pumpDashboard(WidgetTester tester, Widget dashboard) async {
 
 void main() {
   setUpAll(AppConfig.initialize);
+  setUp(() => Intl.defaultLocale = 'en');
 
   testWidgets('Owner dashboard renders with 5 tabs', (tester) async {
     await _pumpDashboard(tester, const OwnerDashboardScreen());

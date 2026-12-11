@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 
 /// The class is named [AppNotification] (not [Notification]) to avoid an
@@ -18,10 +19,10 @@ enum NotificationStatus {
   }
 
   String get displayLabel => switch (this) {
-        NotificationStatus.pending => 'Pending',
-        NotificationStatus.sent => 'Sent',
-        NotificationStatus.failed => 'Failed',
-        NotificationStatus.unknown => 'Unknown',
+        NotificationStatus.pending => messages.pending,
+        NotificationStatus.sent => messages.sent,
+        NotificationStatus.failed => messages.failed,
+        NotificationStatus.unknown => messages.unknown,
       };
 }
 
@@ -42,10 +43,10 @@ enum NotificationPriority {
   bool get isProminent => this == high || this == urgent;
 
   String get displayLabel => switch (this) {
-        NotificationPriority.low => 'Low',
-        NotificationPriority.normal => 'Normal',
-        NotificationPriority.high => 'High',
-        NotificationPriority.urgent => 'Urgent',
+        NotificationPriority.low => messages.low,
+        NotificationPriority.normal => messages.normal,
+        NotificationPriority.high => messages.high,
+        NotificationPriority.urgent => messages.urgent,
       };
 }
 

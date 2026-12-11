@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:dio/dio.dart';
 
 import '../errors/app_exception.dart';
@@ -272,7 +273,7 @@ class ErrorMappingInterceptor extends Interceptor {
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
         return AppException.network(
-          message: 'The request timed out. Please try again.',
+          message: messages.theRequestTimedOutPleaseTryAgain,
           cause: err,
         );
 
@@ -281,7 +282,7 @@ class ErrorMappingInterceptor extends Interceptor {
 
       case DioExceptionType.badCertificate:
         return AppException.network(
-          message: 'The server certificate could not be verified.',
+          message: messages.theServerCertificateCouldNotBeVerified,
           cause: err,
         );
 
@@ -290,7 +291,7 @@ class ErrorMappingInterceptor extends Interceptor {
 
       case DioExceptionType.unknown:
         return AppException.network(
-          message: 'Could not reach the server.',
+          message: messages.couldNotReachTheServer,
           cause: err,
         );
 
@@ -303,7 +304,7 @@ class ErrorMappingInterceptor extends Interceptor {
     final response = err.response;
     if (response == null) {
       return AppException.unknown(
-        message: 'No response from server.',
+        message: messages.noResponseFromServer,
         cause: err,
       );
     }
@@ -348,7 +349,7 @@ class ErrorMappingInterceptor extends Interceptor {
     }
 
     return AppException.unknown(
-      message: 'Unexpected response (status $status).',
+      message: messages.unexpectedResponseStatus(status),
       cause: err,
     );
   }
@@ -378,11 +379,11 @@ class ErrorMappingInterceptor extends Interceptor {
   }
 
   static String _defaultMessageFor(int status) {
-    if (status == 401) return 'Authentication required.';
-    if (status == 403) return 'You do not have access to this resource.';
-    if (status == 404) return 'The requested item could not be found.';
-    if (status == 422) return 'Please check your input and try again.';
-    if (status >= 500) return 'Something went wrong on our side.';
-    return 'The request could not be completed.';
+    if (status == 401) return messages.authenticationRequiredLabel;
+    if (status == 403) return messages.youDoNotHaveAccessToThisResource;
+    if (status == 404) return messages.theRequestedItemCouldNotBeFound;
+    if (status == 422) return messages.pleaseCheckYourInputAndTryAgain;
+    if (status >= 500) return messages.somethingWentWrongOnOurSide;
+    return messages.theRequestCouldNotBeCompleted;
   }
 }

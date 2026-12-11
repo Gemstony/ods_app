@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -35,12 +36,12 @@ class NewRegionalDeliveryWizard extends StatefulWidget {
 }
 
 class _NewRegionalDeliveryWizardState extends State<NewRegionalDeliveryWizard> {
-  static const _labels = [
-    'Branch',
-    'Order',
-    'Recipient',
-    'Bus fare',
-    'Review',
+  static List<String> get _labels => [
+    messages.branch,
+    messages.order,
+    messages.recipient,
+    messages.busFare,
+    messages.review,
   ];
 
   int _step = 0;
@@ -111,7 +112,7 @@ class _NewRegionalDeliveryWizardState extends State<NewRegionalDeliveryWizard> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('New Regional · ${_labels[_step]}'),
+          title: Text(context.l10n.newRegional(_labels[_step])),
           leading: IconButton(
             icon: Icon(_step == 0 ? Icons.close : Icons.arrow_back),
             onPressed: _onBack,
@@ -197,7 +198,7 @@ class _WizardProgress extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Step ${step + 1} of $total',
+                context.l10n.stepOf(step + 1, total),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                   fontWeight: FontWeight.w600,

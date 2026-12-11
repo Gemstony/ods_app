@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +121,7 @@ class _VerificationCodesSheetState
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Verification codes',
+                      context.l10n.verificationCodes,
                       style: text.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -148,7 +149,7 @@ class _VerificationCodesSheetState
                     const SizedBox(height: AppSpacing.md),
                     if (!_loading && _error == null)
                       AppButton(
-                        label: 'Done — I have saved the codes',
+                        label: context.l10n.doneIHaveSavedTheCodes,
                         onPressed: () => Navigator.of(context).pop(_result),
                       ),
                   ],
@@ -176,16 +177,16 @@ class VerificationCodesDisplay extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CodeCard(
-          label: 'Distributor code',
+          label: context.l10n.distributorCode,
           code: result.distributorCode,
-          hint: 'Give to the Rider or Receiver at pickup.',
+          hint: context.l10n.giveToTheRiderOrReceiverAtPickup,
           color: AppColors.primary,
         ),
         const SizedBox(height: AppSpacing.sm),
         _CodeCard(
-          label: 'Recipient code',
+          label: context.l10n.recipientCode,
           code: result.recipientCode,
-          hint: 'Give to the recipient at delivery handover.',
+          hint: context.l10n.giveToTheRecipientAtDeliveryHandover,
           color: AppColors.info,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -207,8 +208,7 @@ class VerificationCodesDisplay extends StatelessWidget {
               Expanded(
                 child: Text(
                   result.warning ??
-                      'Codes are encrypted on the server and remain available '
-                          'until they expire. Copy them before sharing.',
+                      context.l10n.codesAreEncryptedOnTheServerAndRemainAvailable,
                   style: text.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.onSurface,
@@ -290,14 +290,14 @@ class _CodeCard extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.copy_rounded),
-                tooltip: 'Copy',
+                tooltip: context.l10n.copy,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code.code));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context)
                       ..clearSnackBars()
                       ..showSnackBar(
-                        SnackBar(content: Text('$label copied.')),
+                        SnackBar(content: Text(context.l10n.copied(label))),
                       );
                   }
                 },
@@ -351,7 +351,7 @@ class _ErrorBlock extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Close',
+          label: context.l10n.close,
           onPressed: onClose,
           variant: AppButtonVariant.secondary,
         ),

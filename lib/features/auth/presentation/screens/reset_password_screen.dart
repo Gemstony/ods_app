@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -88,11 +89,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'If you requested a code in the last 5 minutes, use that code. '
-                'Otherwise, a new code will be sent to the registered phone if '
-                'this email matches an account.',
+                messages.ifYouRequestedACodeInTheLast5,
               ),
             ),
           );
@@ -148,9 +147,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Verify and reset'),
+        title: Text(context.l10n.verifyAndReset),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: _submitting || _resending
               ? null
@@ -180,7 +179,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Enter your verification code',
+            context.l10n.enterYourVerificationCode,
             textAlign: TextAlign.center,
             style: textTheme.headlineSmall,
           ),
@@ -188,8 +187,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           _buildRequestNotice(textTheme),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Enter the 6-digit code from your SMS. It expires 15 minutes '
-            'after it was issued.',
+            context.l10n.enterThe6DigitCodeFromYourSmsIt,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.onSurfaceMuted,
@@ -198,8 +196,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             controller: _otpController,
-            label: '6-digit code',
-            hint: '123456',
+            label: context.l10n.label6DigitCode,
+            hint: context.l10n.label123456,
             keyboardType: TextInputType.number,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -211,14 +209,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             validator: (value) =>
                 _serverErrors['otp'] ??
                 (value == null || !RegExp(r'^\d{6}$').hasMatch(value)
-                    ? 'Enter the 6-digit code from your SMS.'
+                    ? context.l10n.enterThe6DigitCodeFromYourSms
                     : null),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
             controller: _passwordController,
-            label: 'New password',
-            hint: 'At least 8 characters',
+            label: context.l10n.newPassword,
+            hint: context.l10n.atLeast8Characters,
             obscureText: true,
             textInputAction: TextInputAction.next,
             prefixIcon: Icons.lock_outline_rounded,
@@ -230,7 +228,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
             controller: _confirmationController,
-            label: 'Confirm new password',
+            label: context.l10n.confirmNewPassword,
             obscureText: true,
             textInputAction: TextInputAction.done,
             prefixIcon: Icons.lock_reset_rounded,
@@ -242,7 +240,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Change password',
+            label: context.l10n.changePassword,
             onPressed: _submitting ? null : _resetPassword,
             isLoading: _submitting,
             icon: Icons.check_rounded,
@@ -256,12 +254,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Resend code'),
+                : Text(context.l10n.resendCode),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Wait 5 minutes between requests, up to 5 codes in 12 hours. Five '
-            'incorrect code entries lock password reset for 12 hours.',
+            context.l10n.resetCodeRetryInstructions,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.onSurfaceSubtle,
@@ -293,7 +290,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Request received',
+                  context.l10n.requestReceived,
                   style: textTheme.titleSmall?.copyWith(
                     color: AppColors.success,
                     fontWeight: FontWeight.w700,
@@ -301,9 +298,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'If an account matches $_maskedEmail, a code will be sent '
-                  'to its registered phone. Delivery may take a few minutes. If '
-                  'you requested a code in the last 5 minutes, use that code.',
+                  context.l10n.resetCodeSentExplanation(_maskedEmail),
                   style: textTheme.bodySmall,
                 ),
               ],
@@ -326,13 +321,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'Password updated',
+          context.l10n.passwordUpdated,
           textAlign: TextAlign.center,
           style: textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Your password has been changed. Sign in using your new password.',
+          context.l10n.yourPasswordHasBeenChangedSignInUsingYour,
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(
             color: AppColors.onSurfaceMuted,
@@ -340,7 +335,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppButton(
-          label: 'Return to sign in',
+          label: context.l10n.returnToSignIn,
           onPressed: () => context.go(RouteNames.login),
           icon: Icons.login_rounded,
         ),

@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import '../errors/app_exception.dart';
 import '../errors/failure.dart';
 import '../utils/logger.dart';
@@ -101,7 +102,7 @@ sealed class ApiResult<T> {
         stackTrace: st,
       );
       final wrapped = AppException.network(
-        message: 'Network request failed',
+        message: messages.networkRequestFailed,
         cause: e,
         stackTrace: st,
       );
@@ -113,7 +114,7 @@ sealed class ApiResult<T> {
         stackTrace: st,
       );
       final wrapped = AppException.unknown(
-        message: 'Unexpected error',
+        message: messages.anUnexpectedErrorOccurred,
         cause: e,
         stackTrace: st,
       );

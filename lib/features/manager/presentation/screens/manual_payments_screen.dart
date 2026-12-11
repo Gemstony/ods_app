@@ -1,3 +1,4 @@
+import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,20 +30,20 @@ class ManualPaymentsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(forOwner ? 'Manual Payment Approvals' : 'Approvals'),
+        title: Text(forOwner ? context.l10n.manualPaymentApprovals : context.l10n.approvals),
       ),
       body: async.when(
-        loading: () => const LoadingView(message: 'Loading pending payments…'),
+        loading: () => LoadingView(message: context.l10n.loadingPendingPayments),
         error: (_, __) => ErrorView(
-          message: 'Could not load pending payments.',
+          message: context.l10n.couldNotLoadPendingPayments,
           onRetry: () => ref.invalidate(provider),
         ),
         data: (payments) {
           if (payments.isEmpty) {
-            return const EmptyView(
-              title: 'No pending approvals',
+            return EmptyView(
+              title: context.l10n.noPendingApprovals,
               subtitle:
-                  'Manual payments waiting for approval will appear here.',
+                  context.l10n.manualPaymentsWaitingForApprovalWillAppearHere,
               icon: Icons.check_circle_outline_rounded,
             );
           }
@@ -220,7 +221,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                           color: AppColors.error.withValues(alpha: 0.4),
                         ),
                       ),
-                      child: const Text('Reject'),
+                      child: Text(context.l10n.reject),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -241,7 +242,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Approve'),
+                          : Text(context.l10n.approve),
                     ),
                   ),
                 ],
@@ -278,7 +279,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not load order details.')),
+          SnackBar(content: Text(messages.couldNotLoadOrderDetails)),
         );
     } finally {
       if (mounted) setState(() => _openingDetails = false);
@@ -298,21 +299,18 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Approve payment?'),
+        title: Text(messages.approvePayment),
         content: Text(
-          'Confirm that you have received '
-          '${widget.payment.amountLabel} in '
-          '${widget.payment.methodLabel.toLowerCase()} for '
-          '${widget.payment.delivery?.trackingId ?? "this delivery"}.',
+          messages.confirmThatYouHaveReceivedInFor(widget.payment.amountLabel, widget.payment.methodLabel.toLowerCase(), widget.payment.delivery?.trackingId ?? messages.thisDelivery),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(messages.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Approve'),
+            child: Text(messages.approve),
           ),
         ],
       ),
@@ -324,7 +322,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
         paymentId: widget.payment.id,
         forOwner: widget.forOwner,
       ),
-      successMessage: 'Payment approved.',
+      successMessage: messages.paymentApproved,
     );
   }
 
@@ -340,7 +338,7 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
         reason: reason,
         forOwner: widget.forOwner,
       ),
-      successMessage: 'Payment rejected.',
+      successMessage: messages.paymentRejected,
     );
   }
 
@@ -421,13 +419,13 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Reject payment'),
+      title: Text(context.l10n.rejectPayment),
       content: TextField(
         controller: _controller,
         maxLines: 3,
         decoration: InputDecoration(
-          labelText: 'Reason',
-          hintText: 'e.g. cash not received at branch',
+          labelText: context.l10n.reason,
+          hintText: context.l10n.eGCashNotReceivedAtBranch,
           errorText: _error,
           border: const OutlineInputBorder(),
         ),
@@ -435,18 +433,18 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             final reason = _controller.text.trim();
             if (reason.length < 5) {
-              setState(() => _error = 'At least 5 characters required.');
+              setState(() => _error = context.l10n.atLeast5CharactersRequired);
               return;
             }
             Navigator.of(context).pop(reason);
           },
-          child: const Text('Reject'),
+          child: Text(context.l10n.reject),
         ),
       ],
     );
