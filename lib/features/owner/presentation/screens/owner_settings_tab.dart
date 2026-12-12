@@ -10,9 +10,9 @@ import '../../../../data/models/pricing_config.dart';
 import '../../../../data/models/setting.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/widgets/payment_methods_card.dart';
 import '../providers/owner_settings_providers.dart';
 import '../settings/settings_meta.dart';
-import '../widgets/payment_methods_card.dart';
 import 'owner_profile_screen.dart';
 import 'pricing_config_screen.dart';
 
@@ -226,7 +226,12 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
         buildSetting: _buildSettingWidget,
         // The Payments category leads with the dynamic payment-methods
         // manager (database-backed) instead of a plain setting row.
-        leading: category == 'payments' ? const PaymentMethodsCard() : null,
+        leading: category == 'payments'
+            ? PaymentMethodsCard(
+                methodsProvider: ownerPaymentMethodsProvider,
+                repositoryProvider: paymentMethodRepositoryProvider,
+              )
+            : null,
       ));
       widgets.add(const SizedBox(height: AppSpacing.lg));
     }

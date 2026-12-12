@@ -5,25 +5,31 @@ import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_result.dart';
 import '../models/payment_method.dart';
 
-/// Owner-facing payment-method management.
+/// Payment-method management for owner and manager.
 ///
-/// Methods:
-///   list()                    → GET /owner/payment-methods
-///   create(...)               → POST /owner/payment-methods
-///   update(id, ...)           → PUT /owner/payment-methods/{id}
-///   delete(id)                → DELETE /owner/payment-methods/{id}
+/// Methods (against [basePath], `/owner/payment-methods` by default or
+/// `/manager/payment-methods` for the manager variant):
+///   list()                    → GET {basePath}
+///   create(...)               → POST {basePath}
+///   update(id, ...)           → PUT {basePath}/{id}
+///   delete(id)                → DELETE {basePath}/{id}
 ///
 /// System methods (ClickPesa) can only have `isActive` changed — the API
 /// rejects renames and deletes with a 422.
 class PaymentMethodRepository {
   final Dio _dio;
+  final String _basePath;
 
-  PaymentMethodRepository({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
+  PaymentMethodRepository({
+    Dio? dio,
+    String basePath = ApiEndpoints.ownerPaymentMethods,
+  })  : _dio = dio ?? ApiClient.instance.dio,
+        _basePath = basePath;
 
   Future<ApiResult<List<PaymentMethod>>> list() {
     return ApiResult.guard(() async {
       final response = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.ownerPaymentMethods,
+        _basePath,
       );
 
       final body = response.data;
@@ -48,7 +54,7 @@ class PaymentMethodRepository {
   }) {
     return ApiResult.guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
-        ApiEndpoints.ownerPaymentMethods,
+        _basePath,
         data: {
           'name': name,
           if (description != null) 'description': description,
@@ -74,7 +80,7 @@ class PaymentMethodRepository {
   }) {
     return ApiResult.guard(() async {
       final response = await _dio.put<Map<String, dynamic>>(
-        '${ApiEndpoints.ownerPaymentMethods}/$id',
+        '$_basePath/$id',
         data: {
           if (name != null) 'name': name,
           if (!identical(description, _unset)) 'description': description,
@@ -93,7 +99,7 @@ class PaymentMethodRepository {
   Future<ApiResult<void>> delete(int id) {
     return ApiResult.guard(() async {
       await _dio.delete<Map<String, dynamic>>(
-        '${ApiEndpoints.ownerPaymentMethods}/$id',
+        '$_basePath/$id',
       );
     });
   }

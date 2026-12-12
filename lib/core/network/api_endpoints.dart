@@ -53,6 +53,7 @@ class ApiEndpoints {
   static const String managerDashboard = '/manager/dashboard';
   static const String managerSettings = '/manager/settings';
   static const String managerPricingConfig = '/manager/pricing-config';
+  static const String managerPaymentMethods = '/manager/payment-methods';
   static const String managerRegional = '/manager/regional';
 
   // ─── Manager — payments (Phase 13.7) ─────────────────────────────

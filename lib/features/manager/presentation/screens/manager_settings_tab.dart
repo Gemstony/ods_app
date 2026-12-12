@@ -11,6 +11,7 @@ import '../../../../data/models/manager_delivery_pricing.dart';
 import '../../../../data/models/setting.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/widgets/payment_methods_card.dart';
 import '../providers/manager_branch_providers.dart';
 import '../providers/manager_settings_providers.dart';
 import 'manager_profile_tab.dart';
@@ -224,6 +225,7 @@ class _ManagerSettingsContentState
     ref.invalidate(managerBranchProvider);
     ref.invalidate(managerOperationalSettingsProvider);
     ref.invalidate(managerDeliveryPricingProvider);
+    ref.invalidate(managerPaymentMethodsProvider);
     await ref.read(managerBranchProvider.future);
     await ref.read(managerOperationalSettingsProvider.future);
     await ref.read(managerDeliveryPricingProvider.future);
@@ -472,6 +474,11 @@ class _ManagerSettingsContentState
           _locationCard(),
           const SizedBox(height: AppSpacing.lg),
           _pricingCard(),
+          const SizedBox(height: AppSpacing.lg),
+          PaymentMethodsCard(
+            methodsProvider: managerPaymentMethodsProvider,
+            repositoryProvider: managerPaymentMethodRepositoryProvider,
+          ),
           const SizedBox(height: AppSpacing.xl),
         ],
       ),

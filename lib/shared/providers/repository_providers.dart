@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/network/api_endpoints.dart';
 import '../../data/repositories/branch_repository.dart';
 import '../../data/repositories/dashboard_repository.dart';
 import '../../data/repositories/delivery_repository.dart';
@@ -74,4 +75,10 @@ final ownerLedgerRepositoryProvider = Provider<OwnerLedgerRepository>(
 
 final paymentMethodRepositoryProvider = Provider<PaymentMethodRepository>(
   (ref) => PaymentMethodRepository(),
+);
+
+/// Manager variant — same surface, hits `/manager/payment-methods`.
+final managerPaymentMethodRepositoryProvider =
+    Provider<PaymentMethodRepository>(
+  (ref) => PaymentMethodRepository(basePath: ApiEndpoints.managerPaymentMethods),
 );

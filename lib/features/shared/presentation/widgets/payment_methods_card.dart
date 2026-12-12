@@ -5,9 +5,8 @@ import 'package:ods_app/l10n/messages.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/payment_method.dart';
-import '../../../../shared/providers/repository_providers.dart';
+import '../../../../data/repositories/payment_method_repository.dart';
 import '../../../../widgets/widgets.dart';
-import '../providers/owner_settings_providers.dart';
 
 /// Dynamic payment-method management card shown in the Payments section
 /// of the settings tab. Replaces the old hardcoded
@@ -16,10 +15,27 @@ import '../providers/owner_settings_providers.dart';
 /// Two groups:
 ///   - Online payment — system methods (ClickPesa USSD push) carry a
 ///     "System" badge; they can be toggled but never edited or deleted.
-///   - Custom payment methods — owner-managed offline methods with add,
-///     edit, activate/deactivate, and delete actions.
+///   - Custom payment methods — owner/manager-managed offline methods with
+///     add, edit, activate/deactivate, and delete actions.
+///
+/// Used by both the owner and the manager settings tabs — the caller
+/// passes the role-appropriate [methodsProvider] and [repositoryProvider]
+/// (`/owner/payment-methods` vs `/manager/payment-methods`).
 class PaymentMethodsCard extends ConsumerStatefulWidget {
-  const PaymentMethodsCard({super.key});
+  const PaymentMethodsCard({
+    super.key,
+    required this.methodsProvider,
+    required this.repositoryProvider,
+  });
+
+  /// Feeds the method list — e.g. `ownerPaymentMethodsProvider` or
+  /// `managerPaymentMethodsProvider`.
+  final FutureProvider<List<PaymentMethod>> methodsProvider;
+
+  /// Repository for create/update/delete — e.g.
+  /// `paymentMethodRepositoryProvider` or
+  /// `managerPaymentMethodRepositoryProvider`.
+  final Provider<PaymentMethodRepository> repositoryProvider;
 
   @override
   ConsumerState<PaymentMethodsCard> createState() => _PaymentMethodsCardState();
@@ -34,14 +50,14 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
   Future<void> _toggle(PaymentMethod method) async {
     setState(() => _busy.add(method.id));
 
-    final repo = ref.read(paymentMethodRepositoryProvider);
+    final repo = ref.read(widget.repositoryProvider);
     final result = await repo.update(method.id, isActive: !method.isActive);
 
     if (!mounted) return;
     setState(() => _busy.remove(method.id));
 
     result.fold(
-      onSuccess: (_) => ref.invalidate(ownerPaymentMethodsProvider),
+      onSuccess: (_) => ref.invalidate(widget.methodsProvider),
       onFailure: (failure) => _showError(failure.message),
     );
   }
@@ -70,7 +86,7 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _busy.add(method.id));
-    final repo = ref.read(paymentMethodRepositoryProvider);
+    final repo = ref.read(widget.repositoryProvider);
     final result = await repo.delete(method.id);
 
     if (!mounted) return;
@@ -78,7 +94,7 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
 
     result.fold(
       onSuccess: (_) {
-        ref.invalidate(ownerPaymentMethodsProvider);
+        ref.invalidate(widget.methodsProvider);
         _showOk(context.l10n.paymentMethodDeleted);
       },
       onFailure: (failure) => _showError(failure.message),
@@ -95,11 +111,14 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
           top: Radius.circular(AppSpacing.radiusXl),
         ),
       ),
-      builder: (_) => _PaymentMethodSheet(existing: existing),
+      builder: (_) => _PaymentMethodSheet(
+        existing: existing,
+        repositoryProvider: widget.repositoryProvider,
+      ),
     );
     if (saved != true || !mounted) return;
 
-    ref.invalidate(ownerPaymentMethodsProvider);
+    ref.invalidate(widget.methodsProvider);
     _showOk(existing == null
         ? context.l10n.paymentMethodAdded
         : context.l10n.paymentMethodUpdated);
@@ -124,7 +143,7 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
 
   @override
   Widget build(BuildContext context) {
-    final methodsAsync = ref.watch(ownerPaymentMethodsProvider);
+    final methodsAsync = ref.watch(widget.methodsProvider);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -140,7 +159,7 @@ class _PaymentMethodsCardState extends ConsumerState<PaymentMethodsCard> {
         ),
         error: (_, __) => ErrorView(
           message: context.l10n.couldNotLoadPaymentMethods,
-          onRetry: () => ref.invalidate(ownerPaymentMethodsProvider),
+          onRetry: () => ref.invalidate(widget.methodsProvider),
         ),
         data: (methods) => _buildContent(methods),
       ),
@@ -367,8 +386,12 @@ class _MethodTile extends StatelessWidget {
 /// Pops with `true` on success.
 class _PaymentMethodSheet extends ConsumerStatefulWidget {
   final PaymentMethod? existing;
+  final Provider<PaymentMethodRepository> repositoryProvider;
 
-  const _PaymentMethodSheet({this.existing});
+  const _PaymentMethodSheet({
+    this.existing,
+    required this.repositoryProvider,
+  });
 
   @override
   ConsumerState<_PaymentMethodSheet> createState() =>
@@ -418,7 +441,7 @@ class _PaymentMethodSheetState extends ConsumerState<_PaymentMethodSheet> {
 
     String? nullIfEmpty(String s) => s.trim().isEmpty ? null : s.trim();
 
-    final repo = ref.read(paymentMethodRepositoryProvider);
+    final repo = ref.read(widget.repositoryProvider);
     final result = widget.existing == null
         ? await repo.create(
             name: name,
