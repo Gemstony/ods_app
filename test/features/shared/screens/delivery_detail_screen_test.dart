@@ -7,6 +7,8 @@ import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/delivery_item.dart';
 import 'package:ods_app/data/models/dispatcher_ticket.dart';
+import 'package:ods_app/data/models/payment.dart';
+import 'package:ods_app/data/models/payment_method.dart' as pm;
 import 'package:ods_app/data/models/verification_issue_result.dart';
 import 'package:ods_app/data/repositories/delivery_repository.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -48,6 +50,7 @@ Delivery _delivery({
   String? batchId,
   List<DeliveryItem>? items,
   DispatcherTicket? dispatcherTicket,
+  Payment? payment,
   String? notes,
 }) =>
     Delivery(
@@ -89,6 +92,7 @@ Delivery _delivery({
       recipientPhone: recipientPhone,
       items: items,
       dispatcherTicket: dispatcherTicket,
+      payment: payment,
       notes: notes,
       createdAt: DateTime(2026, 11, 4, 10, 0),
     );
@@ -612,5 +616,61 @@ void main() {
 
     expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Handle with care'), findsOneWidget);
+  });
+
+  testWidgets('payment details show method, destination and payer',
+      (tester) async {
+    _useLargeViewport(tester);
+    await tester.pumpWidget(_wrap(
+      DeliveryDetailScreen(
+        delivery: _delivery(
+          payment: Payment(
+            id: 7,
+            deliveryId: 1,
+            stage: PaymentStage.full,
+            amount: 2000,
+            currency: 'TZS',
+            method: PaymentMethod.manual,
+            paymentMethodId: 3,
+            paymentMethodName: 'Bank Transfer',
+            paymentMethod: const pm.PaymentMethod(
+              id: 3,
+              name: 'Bank Transfer',
+              slug: 'bank_transfer',
+              isSystem: false,
+              isActive: true,
+              paymentNumber: '0152444555',
+              paymentName: 'ODS Logistics Ltd',
+            ),
+            payerName: 'Asha Distributor',
+            paymentReference: 'TXN-998877',
+            status: PaymentStatus.completed,
+            reference: 'PAY-20261212-ABCDEF',
+            initiatedBy: 42,
+            initiatedAt: DateTime(2026, 12, 12, 9, 0),
+            paidAt: DateTime(2026, 12, 12, 9, 5),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment Detail'), findsOneWidget);
+    expect(find.text('Bank Transfer'), findsWidgets);
+    expect(find.text('0152444555 — ODS Logistics Ltd'), findsOneWidget);
+    expect(find.text('Asha Distributor'), findsOneWidget);
+    expect(find.text('TXN-998877'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+  });
+
+  testWidgets('payment details hidden when delivery has no payment',
+      (tester) async {
+    _useLargeViewport(tester);
+    await tester.pumpWidget(_wrap(
+      DeliveryDetailScreen(delivery: _delivery()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment Detail'), findsNothing);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
+import 'payment_method.dart' as pm;
 
 /// Which stage of a payment this record represents.
 enum PaymentStage {
@@ -118,6 +119,21 @@ class Payment {
   final double amount;
   final String currency;
   final PaymentMethod method;
+
+  /// Catalogue entry chosen for manual payments (Cash, Bank Transfer,
+  /// Lipa Namba, …). Null for ClickPesa and legacy records.
+  final int? paymentMethodId;
+  final String? paymentMethodName;
+
+  /// The full catalogue entry when the backend embeds it (e.g. inside a
+  /// serialized delivery). Carries the destination details — payment
+  /// number / registered name — that flat id/name fields don't.
+  final pm.PaymentMethod? paymentMethod;
+
+  /// Proof of payment recorded for manual payments — the name on the
+  /// receipt and an optional transaction ID / sender phone.
+  final String? payerName;
+  final String? paymentReference;
   final PaymentStatus status;
   final String reference;
   final String? providerReference;
@@ -140,6 +156,11 @@ class Payment {
     required this.currency,
     required this.method,
     required this.status,
+    this.paymentMethodId,
+    this.paymentMethodName,
+    this.paymentMethod,
+    this.payerName,
+    this.paymentReference,
     required this.reference,
     required this.initiatedBy,
     required this.initiatedAt,
@@ -157,6 +178,7 @@ class Payment {
 
    factory Payment.fromJson(Map<String, dynamic> json) {
     final rawUssd = json['ussd'];
+    final rawMethod = json['payment_method'];
     return Payment(
       id: asInt(json['id']),
       deliveryId: asInt(json['delivery_id']),
@@ -165,6 +187,15 @@ class Payment {
       amount: asDouble(json['amount']),
       currency: json['currency'] as String? ?? 'TZS',
       method: PaymentMethod.fromString(json['method'] as String),
+      paymentMethodId: json['payment_method_id'] == null
+          ? null
+          : asInt(json['payment_method_id']),
+      paymentMethodName: json['payment_method_name'] as String?,
+      paymentMethod: rawMethod is Map
+          ? pm.PaymentMethod.fromJson(Map<String, dynamic>.from(rawMethod))
+          : null,
+      payerName: json['payer_name'] as String?,
+      paymentReference: json['payment_reference'] as String?,
       status: PaymentStatus.fromString(json['status'] as String),
       reference: json['reference'] as String,
       providerReference: json['provider_reference'] as String?,
@@ -195,6 +226,11 @@ class Payment {
         'amount': amount,
         'currency': currency,
         'method': method.name,
+        'payment_method_id': paymentMethodId,
+        'payment_method_name': paymentMethodName,
+        'payment_method': paymentMethod?.toJson(),
+        'payer_name': payerName,
+        'payment_reference': paymentReference,
         'status': status.name,
         'reference': reference,
         'provider_reference': providerReference,
@@ -222,5 +258,5 @@ class Payment {
   String get amountLabel => '$currency ${amount.toStringAsFixed(0)}';
   String get stageLabel => stage.displayLabel;
   String get statusLabel => status.displayLabel;
-  String get methodLabel => method.displayLabel;
+  String get methodLabel => paymentMethodName ?? method.displayLabel;
 }

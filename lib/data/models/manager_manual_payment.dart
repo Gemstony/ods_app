@@ -12,6 +12,16 @@ class ManagerManualPayment {
   final double amount;
   final String currency;
   final String method; // 'cash' | 'manual'
+
+  /// Catalogue entry the payer selected (e.g. "Bank Transfer") — the
+  /// display name of the `payment_methods` row when one was chosen.
+  final int? paymentMethodId;
+  final String? paymentMethodName;
+
+  /// Proof of payment — name on the receipt and optional transaction
+  /// ID / sender phone — for the approver to cross-check.
+  final String? payerName;
+  final String? paymentReference;
   final String stage; // 'full' | 'ods_fee' | 'transport_fare'
   final String status; // 'pending'
   final DateTime? initiatedAt;
@@ -26,6 +36,10 @@ class ManagerManualPayment {
     required this.method,
     required this.stage,
     required this.status,
+    this.paymentMethodId,
+    this.paymentMethodName,
+    this.payerName,
+    this.paymentReference,
     this.initiatedAt,
     this.delivery,
     this.initiatedBy,
@@ -41,6 +55,12 @@ class ManagerManualPayment {
       amount: asDouble(json['amount'] ?? 0),
       currency: (json['currency'] as String?) ?? 'TZS',
       method: (json['method'] as String?) ?? 'cash',
+      paymentMethodId: json['payment_method_id'] == null
+          ? null
+          : asInt(json['payment_method_id']),
+      paymentMethodName: json['payment_method_name'] as String?,
+      payerName: json['payer_name'] as String?,
+      paymentReference: json['payment_reference'] as String?,
       stage: (json['stage'] as String?) ?? 'full',
       status: (json['status'] as String?) ?? 'pending',
       initiatedAt: parseDate(json['initiated_at']),
@@ -60,7 +80,9 @@ class ManagerManualPayment {
   // ─── Display helpers ────────────────────────────────────
   String get amountLabel => '$currency ${amount.toStringAsFixed(0)}';
 
-  String get methodLabel => switch (method) {
+  String get methodLabel =>
+      paymentMethodName ??
+      switch (method) {
         'cash' => messages.cash,
         'manual' => messages.manual,
         _ => method,

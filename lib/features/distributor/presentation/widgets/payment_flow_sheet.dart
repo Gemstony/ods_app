@@ -1,5 +1,6 @@
 import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import '../../../../core/utils/tanzania_phone_input_formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../data/models/delivery.dart';
 import '../../../../data/models/payment.dart';
+import '../../../../data/models/payment_method.dart' as pm;
 import '../../../../shared/providers/auth_provider.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/payment_flow_providers.dart';
@@ -50,6 +52,10 @@ class PaymentFlowSheet extends ConsumerStatefulWidget {
 
 class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
   final _phoneController = TextEditingController();
+  final _amountController = TextEditingController();
+  final _payerNameController = TextEditingController();
+  final _referenceController = TextEditingController();
+  pm.PaymentMethod? _selectedMethod;
   bool _preFilled = false;
 
   @override
@@ -59,11 +65,18 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
     if (user?.phone != null && user!.phone.isNotEmpty) {
       _phoneController.text = _normalizePhone(user.phone);
     }
+    final total = widget.delivery.totalAmount;
+    if (total != null) {
+      _amountController.text = total.toStringAsFixed(0);
+    }
   }
 
   @override
   void dispose() {
     _phoneController.dispose();
+    _amountController.dispose();
+    _payerNameController.dispose();
+    _referenceController.dispose();
     super.dispose();
   }
 
@@ -105,9 +118,10 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         child: Material(
           color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            child: Column(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -140,6 +154,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               ],
             ),
           ),
+          ),
         ),
       ),
     );
@@ -160,6 +175,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
 
   // ─── Idle ────────────────────────────────────────────────
   Widget _buildIdle() {
+    final methodsAsync = ref.watch(distributorPaymentMethodsProvider);
     final amountLabel = widget.delivery.totalAmountLabel;
     final text = Theme.of(context).textTheme;
 
@@ -196,50 +212,195 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          context.l10n.ussdPromptWillBeSentTo,
-          style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        TextField(
-          controller: _phoneController,
-          keyboardType: TextInputType.phone,
-          inputFormatters: tanzaniaPhoneInputFormatters,
-          decoration: InputDecoration(
-            hintText: context.l10n.label0712345678Or255712345678,
-            prefixIcon: Icon(Icons.phone_rounded),
-            border: OutlineInputBorder(),
+        methodsAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: Center(child: CircularProgressIndicator()),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: context.l10n.sendUssdPrompt,
-          icon: Icons.sms_rounded,
-          onPressed: _onSubmit,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Center(
-          child: Text(
-            context.l10n.or,
-            style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+          error: (_, __) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.l10n.couldNotLoadPaymentMethods,
+                textAlign: TextAlign.center,
+                style: text.bodySmall?.copyWith(color: AppColors.error),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: context.l10n.retry,
+                onPressed: () =>
+                    ref.invalidate(distributorPaymentMethodsProvider),
+                variant: AppButtonVariant.secondary,
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        OutlinedButton.icon(
-          onPressed: _onManualTap,
-          icon: const Icon(Icons.storefront_rounded, size: 18),
-          label: Text(context.l10n.payAtBranchCash),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
-            padding: const EdgeInsets.symmetric(vertical: 12),
-          ),
+          data: _buildPaymentOptions,
         ),
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
+      ],
+    );
+  }
+
+  /// Payment options split by method kind: the system ClickPesa USSD
+  /// push (only when active) and every active custom/offline method.
+  Widget _buildPaymentOptions(List<pm.PaymentMethod> methods) {
+    final text = Theme.of(context).textTheme;
+
+    final clickPesaActive = methods.any((m) => m.isSystem && m.isActive);
+    final customMethods =
+        methods.where((m) => !m.isSystem && m.isActive).toList();
+
+    if (!clickPesaActive && customMethods.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Text(
+          context.l10n.noPaymentMethodsAvailable,
+          textAlign: TextAlign.center,
+          style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+        ),
+      );
+    }
+
+    // A previously picked method may have been deactivated meanwhile —
+    // treat it as unselected rather than rebuilding around a stale id.
+    final selected = customMethods.any((m) => m.id == _selectedMethod?.id)
+        ? _selectedMethod
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ── Section 1: ClickPesa USSD push (system method) ──
+        if (clickPesaActive) ...[
+          Text(
+            context.l10n.ussdPromptWillBeSentTo,
+            style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            inputFormatters: tanzaniaPhoneInputFormatters,
+            decoration: InputDecoration(
+              hintText: context.l10n.label0712345678Or255712345678,
+              prefixIcon: Icon(Icons.phone_rounded),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: context.l10n.sendUssdPrompt,
+            icon: Icons.sms_rounded,
+            onPressed: _onSubmit,
+          ),
+        ],
+        if (clickPesaActive && customMethods.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Center(
+            child: Text(
+              context.l10n.or,
+              style:
+                  text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        // ── Section 2: branch / offline methods ──
+        if (customMethods.isNotEmpty)
+          _buildManualSection(customMethods, selected),
+      ],
+    );
+  }
+
+  /// "Pay at branch" — the payer picks the custom method they used and
+  /// records proof of payment (amount, payer name, optional reference).
+  Widget _buildManualSection(
+    List<pm.PaymentMethod> methods,
+    pm.PaymentMethod? selected,
+  ) {
+    final text = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.storefront_rounded,
+                size: 18, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              context.l10n.payAtBranchTitle,
+              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          context.l10n.selectPaymentMethod,
+          style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final method in methods)
+              ChoiceChip(
+                label: Text(method.name),
+                selected: selected?.id == method.id,
+                onSelected: (_) => setState(() => _selectedMethod = method),
+              ),
+          ],
+        ),
+        if (selected != null) ...[
+          if (selected.paymentNumber?.isNotEmpty == true ||
+              selected.paymentName?.isNotEmpty == true) ...[
+            const SizedBox(height: AppSpacing.md),
+            _PayToBlock(method: selected),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _amountController,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: context.l10n.amountPaid,
+              prefixIcon: const Icon(Icons.payments_outlined),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _payerNameController,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: context.l10n.payerName,
+              hintText: context.l10n.payerNameHint,
+              prefixIcon: const Icon(Icons.badge_outlined),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _referenceController,
+            decoration: InputDecoration(
+              labelText: context.l10n.phoneOrPaymentReferenceOptional,
+              hintText: context.l10n.eGTransactionIdOrSenderPhone,
+              prefixIcon: const Icon(Icons.tag_rounded),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: context.l10n.recordPayment,
+            icon: Icons.check_circle_outline_rounded,
+            onPressed: () => _onManualRecord(selected),
+          ),
+        ],
       ],
     );
   }
@@ -261,18 +422,38 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         .initiate(phoneNumber: phone);
   }
 
-  Future<void> _onManualTap() async {
-    final result = await showDialog<_ManualConfirmResult>(
-      context: context,
-      builder: (_) => _ManualConfirmDialog(
-        amountLabel: widget.delivery.totalAmountLabel,
-      ),
+  void _onManualRecord(pm.PaymentMethod method) {
+    final messenger = ScaffoldMessenger.of(context);
+    final amount = double.tryParse(
+      _amountController.text.trim().replaceAll(',', ''),
     );
-    if (result == null || !mounted) return;
+    if (amount == null || amount <= 0) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.enterAValidNumber)),
+        );
+      return;
+    }
 
+    final payerName = _payerNameController.text.trim();
+    if (payerName.isEmpty) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(messages.isRequired(messages.payerName)),
+          ),
+        );
+      return;
+    }
+
+    final reference = _referenceController.text.trim();
     ref.read(paymentFlowProvider(widget.delivery.id).notifier).initiateManual(
-          method: result.method,
-          notes: result.notes,
+          paymentMethodId: method.id,
+          amount: amount,
+          payerName: payerName,
+          paymentReference: reference.isEmpty ? null : reference,
         );
   }
 
@@ -551,100 +732,79 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// Manual confirm dialog
+// "Pay to" block — destination details of the selected custom method
 // ═══════════════════════════════════════════════════════════════
 
-class _ManualConfirmResult {
-  final String method;
-  final String? notes;
-  const _ManualConfirmResult({required this.method, this.notes});
-}
+class _PayToBlock extends StatelessWidget {
+  final pm.PaymentMethod method;
+  const _PayToBlock({required this.method});
 
-class _ManualConfirmDialog extends StatefulWidget {
-  final String amountLabel;
-  const _ManualConfirmDialog({required this.amountLabel});
-
-  @override
-  State<_ManualConfirmDialog> createState() => _ManualConfirmDialogState();
-}
-
-class _ManualConfirmDialogState extends State<_ManualConfirmDialog> {
-  String _method = 'cash';
-  final _notesController = TextEditingController();
-
-  @override
-  void dispose() {
-    _notesController.dispose();
-    super.dispose();
+  Future<void> _copyDestination(BuildContext context) async {
+    final value = method.paymentNumber?.isNotEmpty == true
+        ? method.paymentNumber!
+        : method.paymentName!;
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.copied(value))));
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
-      title: Text(context.l10n.payAtBranch),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.l10n.recordManualPaymentPrompt(widget.amountLabel),
-              style: text.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              context.l10n.method,
-              style: text.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.onSurfaceMuted,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: 8,
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ChoiceChip(
-                  label: Text(context.l10n.cash),
-                  selected: _method == 'cash',
-                  onSelected: (_) => setState(() => _method = 'cash'),
+                Text(
+                  context.l10n.payTo.toUpperCase(),
+                  style: text.labelSmall?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
-                ChoiceChip(
-                  label: Text(context.l10n.manualOther),
-                  selected: _method == 'manual',
-                  onSelected: (_) => setState(() => _method = 'manual'),
-                ),
+                if (method.paymentNumber?.isNotEmpty == true)
+                  Text(
+                    method.paymentNumber!,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                if (method.paymentName?.isNotEmpty == true)
+                  Text(
+                    method.paymentName!,
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.onSurface,
+                    ),
+                  ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: context.l10n.notesOptional,
-                hintText: context.l10n.eGPaidAtBranchReception,
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            onPressed: () => _copyDestination(context),
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            color: AppColors.primary,
+            tooltip: context.l10n.copy,
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            final notes = _notesController.text.trim();
-            Navigator.of(context).pop(_ManualConfirmResult(
-              method: _method,
-              notes: notes.isEmpty ? null : notes,
-            ));
-          },
-          child: Text(context.l10n.record),
-        ),
-      ],
     );
   }
 }

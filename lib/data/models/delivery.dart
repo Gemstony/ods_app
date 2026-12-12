@@ -2,6 +2,7 @@ import 'package:ods_app/l10n/messages.dart';
 import '../../core/utils/json_helpers.dart';
 import 'delivery_item.dart';
 import 'dispatcher_ticket.dart';
+import 'payment.dart';
 
 /// Which of the three ODS services this delivery belongs to.
 enum ServiceType {
@@ -157,6 +158,11 @@ class Delivery {
   final DispatcherTicket? dispatcherTicket;
   final bool manualPaymentPending;
 
+  /// The most recent payment attempt, when the detail endpoint embeds
+  /// it. Carries the method used, destination details, and any recorded
+  /// proof (payer name, reference).
+  final Payment? payment;
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
@@ -217,6 +223,7 @@ class Delivery {
     this.items,
     this.dispatcherTicket,
     this.manualPaymentPending = false,
+    this.payment,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -228,6 +235,7 @@ class Delivery {
     final rawRider = json['rider'];
     final rawDistributor = json['distributor'];
     final rawPickupBranch = json['pickup_branch'];
+    final rawPayment = json['payment'];
 
     return Delivery(
       id: asInt(json['id']),
@@ -322,6 +330,9 @@ class Delivery {
           ? DispatcherTicket.fromJson(Map<String, dynamic>.from(rawTicket))
           : null,
       manualPaymentPending: json['manual_payment_pending'] == true,
+      payment: rawPayment is Map && rawPayment.isNotEmpty
+          ? Payment.fromJson(Map<String, dynamic>.from(rawPayment))
+          : null,
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
       deletedAt: parseDate(json['deleted_at']),
@@ -378,6 +389,7 @@ class Delivery {
         'items': items?.map((i) => i.toJson()).toList(),
         'dispatcher_ticket': dispatcherTicket?.toJson(),
         'manual_payment_pending': manualPaymentPending,
+        'payment': payment?.toJson(),
         'created_at': createdAt?.toIso8601String(),
         'updated_at': updatedAt?.toIso8601String(),
         'deleted_at': deletedAt?.toIso8601String(),

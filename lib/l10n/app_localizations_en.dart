@@ -823,6 +823,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get record => 'Record';
 
   @override
+  String get payAtBranchTitle => 'Pay at branch';
+
+  @override
+  String get selectPaymentMethod => 'How did you pay?';
+
+  @override
+  String get amountPaid => 'Amount paid';
+
+  @override
+  String get payerName => 'Payer name';
+
+  @override
+  String get payerNameHint => 'Name shown on the payment or receipt';
+
+  @override
+  String get phoneOrPaymentReferenceOptional =>
+      'Phone number or payment reference (optional)';
+
+  @override
+  String get eGTransactionIdOrSenderPhone =>
+      'e.g. transaction ID or sender phone';
+
+  @override
+  String get recordPayment => 'Record payment';
+
+  @override
+  String get payer => 'Payer';
+
+  @override
+  String get paymentReference => 'Payment reference';
+
+  @override
   String get verificationCodes => 'Verification codes';
 
   @override

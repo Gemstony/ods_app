@@ -823,6 +823,38 @@ class AppLocalizationsSw extends AppLocalizations {
   String get record => 'Rekodi';
 
   @override
+  String get payAtBranchTitle => 'Lipa tawini';
+
+  @override
+  String get selectPaymentMethod => 'Umelipia kwa njia gani?';
+
+  @override
+  String get amountPaid => 'Kiasi kilicholipwa';
+
+  @override
+  String get payerName => 'Jina la mlipaji';
+
+  @override
+  String get payerNameHint => 'Jina linaloonekana kwenye malipo au risiti';
+
+  @override
+  String get phoneOrPaymentReferenceOptional =>
+      'Namba ya simu au kumbukumbu ya malipo (si lazima)';
+
+  @override
+  String get eGTransactionIdOrSenderPhone =>
+      'mfano: namba ya muamala au simu ya mtumaji';
+
+  @override
+  String get recordPayment => 'Rekodi malipo';
+
+  @override
+  String get payer => 'Mlipaji';
+
+  @override
+  String get paymentReference => 'Kumbukumbu ya malipo';
+
+  @override
   String get verificationCodes => 'Misimbo ya uthibitisho';
 
   @override

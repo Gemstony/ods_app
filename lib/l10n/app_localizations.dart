@@ -1568,6 +1568,66 @@ abstract class AppLocalizations {
   /// **'Record'**
   String get record;
 
+  /// No description provided for @payAtBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at branch'**
+  String get payAtBranchTitle;
+
+  /// No description provided for @selectPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you pay?'**
+  String get selectPaymentMethod;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid'**
+  String get amountPaid;
+
+  /// No description provided for @payerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Payer name'**
+  String get payerName;
+
+  /// No description provided for @payerNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown on the payment or receipt'**
+  String get payerNameHint;
+
+  /// No description provided for @phoneOrPaymentReferenceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number or payment reference (optional)'**
+  String get phoneOrPaymentReferenceOptional;
+
+  /// No description provided for @eGTransactionIdOrSenderPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. transaction ID or sender phone'**
+  String get eGTransactionIdOrSenderPhone;
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get recordPayment;
+
+  /// No description provided for @payer.
+  ///
+  /// In en, this message translates to:
+  /// **'Payer'**
+  String get payer;
+
+  /// No description provided for @paymentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reference'**
+  String get paymentReference;
+
   /// No description provided for @verificationCodes.
   ///
   /// In en, this message translates to:

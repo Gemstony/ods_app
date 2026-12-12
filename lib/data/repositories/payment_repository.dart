@@ -31,11 +31,16 @@ class PaymentRepository {
 
   /// POST /distributor/payments/manual
   ///
-  /// Records a manual payment (cash / manual). Delivery stays
-  /// `pending_payment` until a Manager approves.
+  /// Records a manual payment against an active custom payment method
+  /// (`paymentMethodId` — Cash, Bank Transfer, Lipa Namba, …) with the
+  /// payer's proof of payment. Delivery stays `pending_payment` until a
+  /// Manager approves.
   Future<ApiResult<Payment>> manual({
     required int deliveryId,
-    required String method, // 'cash' | 'manual'
+    required int paymentMethodId,
+    required double amount,
+    required String payerName,
+    String? paymentReference,
     PaymentStage stage = PaymentStage.full,
     String? notes,
   }) {
@@ -44,8 +49,12 @@ class PaymentRepository {
         ApiEndpoints.distributorPaymentsManual,
         data: {
           'delivery_id': deliveryId,
-          'method': method,
+          'payment_method_id': paymentMethodId,
+          'amount': amount,
+          'payer_name': payerName,
           'stage': stage.name,
+          if (paymentReference != null && paymentReference.isNotEmpty)
+            'payment_reference': paymentReference,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
         },
       );

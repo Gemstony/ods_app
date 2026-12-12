@@ -11,7 +11,9 @@ import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/payment.dart';
+import 'package:ods_app/data/models/payment_method.dart' as pm;
 import 'package:ods_app/data/repositories/payment_repository.dart';
+import 'package:ods_app/features/distributor/presentation/providers/payment_flow_providers.dart';
 import 'package:ods_app/features/distributor/presentation/widgets/payment_flow_sheet.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -96,14 +98,24 @@ AuthUser _user() {
   );
 }
 
+const _clickPesa = pm.PaymentMethod(
+  id: 1,
+  name: 'ClickPesa',
+  slug: 'clickpesa',
+  isSystem: true,
+  isActive: true,
+);
+
 Widget _wrapSheet({
   required PaymentRepository repo,
   required void Function(bool?) onResult,
+  List<pm.PaymentMethod> methods = const [_clickPesa],
 }) {
   return ProviderScope(
     overrides: [
       paymentRepositoryProvider.overrideWithValue(repo),
       currentUserProvider.overrideWithValue(_user()),
+      distributorPaymentMethodsProvider.overrideWith((ref) async => methods),
     ],
     child: MaterialApp(
       theme: AppTheme.light,

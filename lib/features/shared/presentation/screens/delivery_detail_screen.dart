@@ -12,6 +12,7 @@ import '../../../../data/models/dispatcher_ticket.dart';
 import '../../../../data/models/verification_issue_result.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../distributor/presentation/providers/payment_flow_providers.dart';
 import '../../../distributor/presentation/widgets/payment_action_section.dart';
 import '../../../distributor/presentation/widgets/verification_codes_sheet.dart';
 
@@ -25,7 +26,7 @@ import '../../../distributor/presentation/widgets/verification_codes_sheet.dart'
 ///
 /// Everything else (contacts, route, records, timeline, pricing, items,
 /// dispatch ticket, notes, and extra sections) is common to all roles.
-class DeliveryDetailScreen extends StatefulWidget {
+class DeliveryDetailScreen extends ConsumerStatefulWidget {
   final Delivery delivery;
   final Future<Delivery?> Function()? onRefresh;
   final List<Widget> extraSections;
@@ -44,10 +45,12 @@ class DeliveryDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<DeliveryDetailScreen> createState() => _DeliveryDetailScreenState();
+  ConsumerState<DeliveryDetailScreen> createState() =>
+      _DeliveryDetailScreenState();
 }
 
-class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
+class _DeliveryDetailScreenState
+    extends ConsumerState<DeliveryDetailScreen> {
   late Delivery _delivery;
   bool _manualPaymentPending = false;
 
@@ -123,6 +126,13 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
   Widget build(BuildContext context) {
     final d = _delivery;
 
+    // Prefetch the active payment-method catalogue so the payment sheet
+    // opens with the right sections (ClickPesa vs branch methods) resolved.
+    if (widget.showDistributorPayment &&
+        d.status == DeliveryStatus.pending_payment) {
+      ref.watch(distributorPaymentMethodsProvider);
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(d.trackingId)),
       body: RefreshIndicator(
@@ -169,6 +179,10 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
             ],
             const SizedBox(height: AppSpacing.lg),
             PaymentSummary(delivery: d),
+            if (d.payment != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _PaymentDetailsSection(delivery: d),
+            ],
             if (widget.showDistributorPayment &&
                 d.status == DeliveryStatus.pending_payment) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -1250,6 +1264,55 @@ class _PricingDetailsSection extends StatelessWidget {
         _KeyValueRow(
           label: context.l10n.calculatedFee,
           value: _formatMoney(delivery.calculatedFee, delivery.currency),
+        ),
+    ]);
+  }
+}
+
+class _PaymentDetailsSection extends StatelessWidget {
+  final Delivery delivery;
+
+  const _PaymentDetailsSection({required this.delivery});
+
+  @override
+  Widget build(BuildContext context) {
+    final payment = delivery.payment;
+    if (payment == null) return const SizedBox.shrink();
+
+    final method = payment.paymentMethod;
+    final destination = [
+      if (_hasText(method?.paymentNumber)) method!.paymentNumber!.trim(),
+      if (_hasText(method?.paymentName)) method!.paymentName!.trim(),
+    ].join(' — ');
+
+    return _SurfaceCard(children: [
+      _SectionTitle(
+        icon: Icons.payments_outlined,
+        title: context.l10n.paymentDetail,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _KeyValueRow(label: context.l10n.method, value: payment.methodLabel),
+      if (destination.isNotEmpty)
+        _KeyValueRow(label: context.l10n.payTo, value: destination),
+      _KeyValueRow(
+        label: context.l10n.amountPaid,
+        value: payment.amountLabel,
+      ),
+      if (_hasText(payment.payerName))
+        _KeyValueRow(
+          label: context.l10n.payer,
+          value: payment.payerName!.trim(),
+        ),
+      if (_hasText(payment.paymentReference))
+        _KeyValueRow(
+          label: context.l10n.paymentReference,
+          value: payment.paymentReference!.trim(),
+        ),
+      _KeyValueRow(label: context.l10n.status, value: payment.statusLabel),
+      if (payment.paidAt != null)
+        _KeyValueRow(
+          label: context.l10n.paidAt,
+          value: _formatDateTime(context, payment.paidAt),
         ),
     ]);
   }

@@ -107,9 +107,13 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
     );
   }
 
-  /// Phase 13.7 — Manual payment. No polling after this call.
+  /// Phase 13.7 — Manual payment against a custom payment method.
+  /// No polling after this call.
   Future<void> initiateManual({
-    required String method, // 'cash' | 'manual'
+    required int paymentMethodId,
+    required double amount,
+    required String payerName,
+    String? paymentReference,
     PaymentStage stage = PaymentStage.full,
     String? notes,
   }) async {
@@ -119,7 +123,10 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
     final repo = ref.read(paymentRepositoryProvider);
     final result = await repo.manual(
       deliveryId: deliveryId,
-      method: method,
+      paymentMethodId: paymentMethodId,
+      amount: amount,
+      payerName: payerName,
+      paymentReference: paymentReference,
       stage: stage,
       notes: notes,
     );

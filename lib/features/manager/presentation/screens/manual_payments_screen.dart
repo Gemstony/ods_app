@@ -209,6 +209,52 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                   ],
                 ),
               ],
+              if (p.payerName != null && p.payerName!.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.badge_outlined,
+                      size: 14,
+                      color: AppColors.onSurfaceMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '${context.l10n.payer}: ${p.payerName}',
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (p.paymentReference != null &&
+                  p.paymentReference!.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.confirmation_number_outlined,
+                      size: 14,
+                      color: AppColors.onSurfaceMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        p.paymentReference!,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceMuted,
+                          fontFamily: 'monospace',
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [

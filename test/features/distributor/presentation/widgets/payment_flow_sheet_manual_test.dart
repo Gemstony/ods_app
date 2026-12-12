@@ -9,7 +9,9 @@ import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/payment.dart';
+import 'package:ods_app/data/models/payment_method.dart' as pm;
 import 'package:ods_app/data/repositories/payment_repository.dart';
+import 'package:ods_app/features/distributor/presentation/providers/payment_flow_providers.dart';
 import 'package:ods_app/features/distributor/presentation/widgets/payment_flow_sheet.dart';
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
@@ -26,6 +28,34 @@ Delivery _delivery() => Delivery(
       totalAmount: 5000,
     );
 
+const _clickPesa = pm.PaymentMethod(
+  id: 1,
+  name: 'ClickPesa',
+  slug: 'clickpesa',
+  isSystem: true,
+  isActive: true,
+);
+
+const _cash = pm.PaymentMethod(
+  id: 2,
+  name: 'Cash',
+  slug: 'cash',
+  isSystem: false,
+  isActive: true,
+);
+
+const _bank = pm.PaymentMethod(
+  id: 3,
+  name: 'Bank Transfer',
+  slug: 'bank_transfer',
+  isSystem: false,
+  isActive: true,
+  paymentNumber: '0152444555',
+  paymentName: 'ODS Ltd',
+);
+
+const _defaultMethods = [_clickPesa, _cash, _bank];
+
 Payment _manualPayment({
   int id = 1,
   PaymentStatus status = PaymentStatus.pending,
@@ -37,11 +67,14 @@ Payment _manualPayment({
     stage: PaymentStage.full,
     amount: 5000,
     currency: 'TZS',
-    method: PaymentMethod.cash,
+    method: PaymentMethod.manual,
     status: status,
-    reference: 'PAY-CASH-1',
+    reference: 'PAY-MANUAL-1',
     initiatedBy: 42,
     initiatedAt: DateTime.now(),
+    paymentMethodId: _bank.id,
+    paymentMethodName: _bank.name,
+    payerName: 'Juma Abdalla',
   );
 }
 
@@ -49,15 +82,26 @@ class _FakePaymentRepo extends PaymentRepository {
   _FakePaymentRepo({this.manualResult}) : super(dio: Dio());
   final ApiResult<Payment>? manualResult;
   int manualCalls = 0;
+  int? lastPaymentMethodId;
+  double? lastAmount;
+  String? lastPayerName;
+  String? lastPaymentReference;
 
   @override
   Future<ApiResult<Payment>> manual({
     required int deliveryId,
-    required String method,
+    required int paymentMethodId,
+    required double amount,
+    required String payerName,
+    String? paymentReference,
     PaymentStage stage = PaymentStage.full,
     String? notes,
   }) async {
     manualCalls++;
+    lastPaymentMethodId = paymentMethodId;
+    lastAmount = amount;
+    lastPayerName = payerName;
+    lastPaymentReference = paymentReference;
     return manualResult ?? ApiSuccess(_manualPayment());
   }
 }
@@ -76,11 +120,13 @@ AuthUser _user() => AuthUser(
 Widget _host({
   required PaymentRepository repo,
   required void Function(bool?) onResult,
+  List<pm.PaymentMethod> methods = _defaultMethods,
 }) {
   return ProviderScope(
     overrides: [
       paymentRepositoryProvider.overrideWithValue(repo),
       currentUserProvider.overrideWithValue(_user()),
+      distributorPaymentMethodsProvider.overrideWith((ref) async => methods),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -107,11 +153,17 @@ Future<void> _openSheet(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+Future<void> _selectMethod(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(AppConfig.initialize);
 
-  testWidgets('idle state shows Pay at branch affordance', (tester) async {
+  testWidgets('idle shows USSD + branch sections when both kinds active',
+      (tester) async {
     await tester.pumpWidget(_host(
       repo: _FakePaymentRepo(),
       onResult: (_) {},
@@ -119,54 +171,130 @@ void main() {
     await _openSheet(tester);
 
     expect(find.text('Send USSD prompt'), findsOneWidget);
-    expect(find.text('Pay at branch (cash)'), findsOneWidget);
+    expect(find.text('Pay at branch'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('Bank Transfer'), findsOneWidget);
   });
 
-  testWidgets('tap Pay at branch opens confirm dialog', (tester) async {
+  testWidgets('hides USSD section when ClickPesa is inactive',
+      (tester) async {
+    await tester.pumpWidget(_host(
+      repo: _FakePaymentRepo(),
+      onResult: (_) {},
+      methods: const [_cash, _bank],
+    ));
+    await _openSheet(tester);
+
+    expect(find.text('Send USSD prompt'), findsNothing);
+    expect(find.text('Pay at branch'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+  });
+
+  testWidgets('hides branch section when no custom methods are active',
+      (tester) async {
+    await tester.pumpWidget(_host(
+      repo: _FakePaymentRepo(),
+      onResult: (_) {},
+      methods: const [_clickPesa],
+    ));
+    await _openSheet(tester);
+
+    expect(find.text('Send USSD prompt'), findsOneWidget);
+    expect(find.text('Pay at branch'), findsNothing);
+  });
+
+  testWidgets('shows empty message when no payment methods are available',
+      (tester) async {
+    await tester.pumpWidget(_host(
+      repo: _FakePaymentRepo(),
+      onResult: (_) {},
+      methods: const [],
+    ));
+    await _openSheet(tester);
+
+    expect(find.text('Send USSD prompt'), findsNothing);
+    expect(find.text('No payment methods available yet.'), findsOneWidget);
+  });
+
+  testWidgets('selecting a method reveals destination + proof form',
+      (tester) async {
     await tester.pumpWidget(_host(
       repo: _FakePaymentRepo(),
       onResult: (_) {},
     ));
     await _openSheet(tester);
 
-    await tester.tap(find.text('Pay at branch (cash)'));
-    await tester.pumpAndSettle();
+    // No form until a method is picked.
+    expect(find.text('Record payment'), findsNothing);
 
-    expect(find.text('Pay at branch?'), findsOneWidget);
-    expect(find.text('Cash'), findsOneWidget);
-    expect(find.text('Manual / other'), findsOneWidget);
-    expect(find.text('Record'), findsOneWidget);
+    await _selectMethod(tester, 'Bank Transfer');
+
+    // "Pay to" destination block renders the method's details.
+    expect(find.text('PAY TO'), findsOneWidget);
+    expect(find.text('0152444555'), findsOneWidget);
+    expect(find.text('ODS Ltd'), findsOneWidget);
+
+    expect(find.text('Amount paid'), findsOneWidget);
+    expect(find.text('Payer name'), findsOneWidget);
+    expect(
+      find.text('Phone number or payment reference (optional)'),
+      findsOneWidget,
+    );
+    expect(find.text('Record payment'), findsOneWidget);
+
+    // Amount is pre-filled with the delivery total.
+    final amountField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Amount paid'),
+    );
+    expect(amountField.controller?.text, '5000');
   });
 
-  testWidgets('cancel confirm dialog keeps sheet idle', (tester) async {
+  testWidgets('record requires a payer name', (tester) async {
     final repo = _FakePaymentRepo();
     await tester.pumpWidget(_host(repo: repo, onResult: (_) {}));
     await _openSheet(tester);
 
-    await tester.tap(find.text('Pay at branch (cash)'));
+    await _selectMethod(tester, 'Cash');
+    await tester.ensureVisible(find.text('Record payment'));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Cancel').last);
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record payment'));
+    await tester.pump();
 
     expect(repo.manualCalls, 0);
-    expect(find.text('Send USSD prompt'), findsOneWidget);
+    expect(find.textContaining('required'), findsOneWidget);
   });
 
-  testWidgets('confirming manual payment calls repo + shows awaiting state',
+  testWidgets('recording manual payment submits method + proof fields',
       (tester) async {
     final repo = _FakePaymentRepo();
     await tester.pumpWidget(_host(repo: repo, onResult: (_) {}));
     await _openSheet(tester);
 
-    await tester.tap(find.text('Pay at branch (cash)'));
-    await tester.pumpAndSettle();
+    await _selectMethod(tester, 'Bank Transfer');
 
-    await tester.tap(find.text('Record'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Payer name'),
+      'Juma Abdalla',
+    );
+    await tester.enterText(
+      find.widgetWithText(
+        TextField,
+        'Phone number or payment reference (optional)',
+      ),
+      'TXN-9988',
+    );
+
+    await tester.ensureVisible(find.text('Record payment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record payment'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(repo.manualCalls, 1);
+    expect(repo.lastPaymentMethodId, _bank.id);
+    expect(repo.lastAmount, 5000);
+    expect(repo.lastPayerName, 'Juma Abdalla');
+    expect(repo.lastPaymentReference, 'TXN-9988');
     expect(find.text('Awaiting approval'), findsOneWidget);
     expect(find.text('Check status'), findsOneWidget);
   });
@@ -183,10 +311,14 @@ void main() {
     await tester.pumpWidget(_host(repo: repo, onResult: (_) {}));
     await _openSheet(tester);
 
-    await tester.tap(find.text('Pay at branch (cash)'));
+    await _selectMethod(tester, 'Cash');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Payer name'),
+      'Juma Abdalla',
+    );
+    await tester.ensureVisible(find.text('Record payment'));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Record'));
+    await tester.tap(find.text('Record payment'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -202,12 +334,19 @@ void main() {
     await tester.pumpWidget(_host(repo: repo, onResult: (r) => result = r));
     await _openSheet(tester);
 
-    await tester.tap(find.text('Pay at branch (cash)'));
+    await _selectMethod(tester, 'Cash');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Payer name'),
+      'Juma Abdalla',
+    );
+    await tester.ensureVisible(find.text('Record payment'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Record'));
+    await tester.tap(find.text('Record payment'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    await tester.ensureVisible(find.text('Close'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Close'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
