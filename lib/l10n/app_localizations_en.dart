@@ -3866,4 +3866,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCustomPaymentMethodsYet => 'No custom payment methods yet.';
+
+  @override
+  String get waysToPayForDeliveries => 'Ways you can pay for your deliveries.';
+
+  @override
+  String get payTo => 'Pay to';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get noPaymentMethodsAvailable => 'No payment methods available yet.';
 }

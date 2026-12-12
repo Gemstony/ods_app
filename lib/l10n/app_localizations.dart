@@ -6945,6 +6945,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No custom payment methods yet.'**
   String get noCustomPaymentMethodsYet;
+
+  /// No description provided for @waysToPayForDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways you can pay for your deliveries.'**
+  String get waysToPayForDeliveries;
+
+  /// No description provided for @payTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay to'**
+  String get payTo;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @noPaymentMethodsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment methods available yet.'**
+  String get noPaymentMethodsAvailable;
 }
 
 class _AppLocalizationsDelegate

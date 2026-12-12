@@ -1923,5 +1923,9 @@
   "paymentMethodUpdated": "Payment method updated.",
   "paymentMethodDeleted": "Payment method deleted.",
   "couldNotLoadPaymentMethods": "Could not load payment methods.",
-  "noCustomPaymentMethodsYet": "No custom payment methods yet."
+  "noCustomPaymentMethodsYet": "No custom payment methods yet.",
+  "waysToPayForDeliveries": "Ways you can pay for your deliveries.",
+  "payTo": "Pay to",
+  "online": "Online",
+  "noPaymentMethodsAvailable": "No payment methods available yet."
 }

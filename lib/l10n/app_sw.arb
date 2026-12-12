@@ -1171,5 +1171,9 @@
   "paymentMethodUpdated": "Njia ya malipo imesasishwa.",
   "paymentMethodDeleted": "Njia ya malipo imefutwa.",
   "couldNotLoadPaymentMethods": "Imeshindikana kupakia njia za malipo.",
-  "noCustomPaymentMethodsYet": "Hakuna njia maalum za malipo bado."
+  "noCustomPaymentMethodsYet": "Hakuna njia maalum za malipo bado.",
+  "waysToPayForDeliveries": "Njia unazoweza kutumia kulipia usafirishaji wako.",
+  "payTo": "Lipa kwa",
+  "online": "Mtandaoni",
+  "noPaymentMethodsAvailable": "Hakuna njia za malipo zinazopatikana bado."
 }

@@ -4,7 +4,22 @@ import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/models/payment.dart';
+import '../../../../data/models/payment_method.dart' as pm;
 import '../../../../shared/providers/repository_providers.dart';
+
+/// Active payment methods the Distributor can use — read-only catalogue
+/// powering the "ways to pay" card (Office hours tab). The `pm.` alias
+/// avoids clashing with the `PaymentMethod` enum in `payment.dart`.
+final distributorPaymentMethodsProvider =
+    FutureProvider<List<pm.PaymentMethod>>((ref) async {
+  final repo = ref.watch(distributorPaymentMethodRepositoryProvider);
+  final result = await repo.list();
+
+  return result.fold(
+    onSuccess: (methods) => methods,
+    onFailure: (failure) => throw failure,
+  );
+});
 
 /// State machine for a single payment attempt.
 sealed class PaymentFlowState {

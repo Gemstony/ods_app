@@ -3840,4 +3840,18 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get noCustomPaymentMethodsYet => 'Hakuna njia maalum za malipo bado.';
+
+  @override
+  String get waysToPayForDeliveries =>
+      'Njia unazoweza kutumia kulipia usafirishaji wako.';
+
+  @override
+  String get payTo => 'Lipa kwa';
+
+  @override
+  String get online => 'Mtandaoni';
+
+  @override
+  String get noPaymentMethodsAvailable =>
+      'Hakuna njia za malipo zinazopatikana bado.';
 }

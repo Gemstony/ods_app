@@ -71,6 +71,8 @@ class ApiEndpoints {
   // ─── Distributor — payments (Phase 11.2 + 13.7) ──────────────────
   // Referenced by PaymentRepository (initiate / manual / show / refresh).
   static const String distributorPayments = '/distributor/payments';
+  static const String distributorPaymentMethods =
+      '/distributor/payment-methods';
   static const String distributorPaymentsInitiate =
       '/distributor/payments/initiate';
   static const String distributorPaymentsManual =

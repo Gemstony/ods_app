@@ -8,6 +8,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/branch.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
+import '../../../shared/presentation/widgets/payment_methods_info_card.dart';
+import '../providers/payment_flow_providers.dart';
 import '../widgets/branch_office_hours_widgets.dart';
 
 class DistributorOfficeHoursTab extends ConsumerStatefulWidget {
@@ -51,6 +53,11 @@ class _DistributorOfficeHoursTabState
     );
   }
 
+  Future<void> _refresh() async {
+    ref.invalidate(distributorPaymentMethodsProvider);
+    await _loadBranches();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -62,16 +69,9 @@ class _DistributorOfficeHoursTabState
         onRetry: _loadBranches,
       );
     }
-    if (_branches.isEmpty) {
-      return EmptyView(
-        title: context.l10n.noActiveOffices,
-        subtitle: context.l10n.thereAreNoActivePickupBranchesToShow,
-        icon: Icons.schedule_outlined,
-      );
-    }
 
     return RefreshIndicator(
-      onRefresh: _loadBranches,
+      onRefresh: _refresh,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenH),
         physics: const AlwaysScrollableScrollPhysics(),
@@ -90,10 +90,68 @@ class _DistributorOfficeHoursTabState
                 ),
           ),
           const SizedBox(height: AppSpacing.md),
-          for (final branch in _branches) ...[
-            BranchOfficeHoursTable(branch: branch),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          if (_branches.isEmpty)
+            _NoOfficesCard()
+          else
+            for (final branch in _branches) ...[
+              BranchOfficeHoursTable(branch: branch),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          const SizedBox(height: AppSpacing.lg),
+          PaymentMethodsInfoCard(
+            methodsProvider: distributorPaymentMethodsProvider,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact empty state shown when no active branches exist — kept slim so
+/// the payment-methods card below it stays visible.
+class _NoOfficesCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+            child: const Icon(
+              Icons.schedule_outlined,
+              color: AppColors.primary,
+              size: 16,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.noActiveOffices,
+                  style: text.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  context.l10n.thereAreNoActivePickupBranchesToShow,
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

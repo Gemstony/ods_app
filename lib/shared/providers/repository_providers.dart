@@ -82,3 +82,11 @@ final managerPaymentMethodRepositoryProvider =
     Provider<PaymentMethodRepository>(
   (ref) => PaymentMethodRepository(basePath: ApiEndpoints.managerPaymentMethods),
 );
+
+/// Distributor variant — read-only catalogue, `/distributor/payment-methods`.
+final distributorPaymentMethodRepositoryProvider =
+    Provider<PaymentMethodRepository>(
+  (ref) => PaymentMethodRepository(
+    basePath: ApiEndpoints.distributorPaymentMethods,
+  ),
+);
