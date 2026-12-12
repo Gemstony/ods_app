@@ -6819,6 +6819,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items'**
   String get itemsColumn;
+
+  /// No description provided for @onlinePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment'**
+  String get onlinePayment;
+
+  /// No description provided for @customPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom payment methods'**
+  String get customPaymentMethods;
+
+  /// No description provided for @chooseWhichPaymentMethodsAreAvailableWhenRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which payment methods are available when recording payments.'**
+  String get chooseWhichPaymentMethodsAreAvailableWhenRecording;
+
+  /// No description provided for @system.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get system;
+
+  /// No description provided for @addPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment method'**
+  String get addPaymentMethod;
+
+  /// No description provided for @editPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment method'**
+  String get editPaymentMethod;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deletePaymentMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete payment method?'**
+  String get deletePaymentMethodTitle;
+
+  /// No description provided for @thisPaymentMethodWillBePermanentlyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment method will be permanently removed.'**
+  String get thisPaymentMethodWillBePermanentlyRemoved;
+
+  /// No description provided for @paymentMethodNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bank transfer, Lipa namba'**
+  String get paymentMethodNameHint;
+
+  /// No description provided for @paymentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment number'**
+  String get paymentNumber;
+
+  /// No description provided for @paymentNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0754 123 456, Lipa namba, bank account'**
+  String get paymentNumberHint;
+
+  /// No description provided for @paymentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered name'**
+  String get paymentName;
+
+  /// No description provided for @paymentNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ODS Logistics Ltd, John Doe'**
+  String get paymentNameHint;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @paymentMethodNameIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method name is required.'**
+  String get paymentMethodNameIsRequired;
+
+  /// No description provided for @paymentMethodAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method added.'**
+  String get paymentMethodAdded;
+
+  /// No description provided for @paymentMethodUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method updated.'**
+  String get paymentMethodUpdated;
+
+  /// No description provided for @paymentMethodDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method deleted.'**
+  String get paymentMethodDeleted;
+
+  /// No description provided for @couldNotLoadPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load payment methods.'**
+  String get couldNotLoadPaymentMethods;
+
+  /// No description provided for @noCustomPaymentMethodsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom payment methods yet.'**
+  String get noCustomPaymentMethodsYet;
 }
 
 class _AppLocalizationsDelegate

@@ -3772,4 +3772,72 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get itemsColumn => 'Bidhaa';
+
+  @override
+  String get onlinePayment => 'Malipo mtandaoni';
+
+  @override
+  String get customPaymentMethods => 'Njia maalum za malipo';
+
+  @override
+  String get chooseWhichPaymentMethodsAreAvailableWhenRecording =>
+      'Chagua njia za malipo zinazopatikana wakati wa kurekodi malipo.';
+
+  @override
+  String get system => 'Mfumo';
+
+  @override
+  String get addPaymentMethod => 'Ongeza njia ya malipo';
+
+  @override
+  String get editPaymentMethod => 'Hariri njia ya malipo';
+
+  @override
+  String get delete => 'Futa';
+
+  @override
+  String get deletePaymentMethodTitle => 'Futa njia ya malipo?';
+
+  @override
+  String get thisPaymentMethodWillBePermanentlyRemoved =>
+      'Njia hii ya malipo itafutwa kabisa.';
+
+  @override
+  String get paymentMethodNameHint => 'mf. Uhamisho wa benki, Lipa namba';
+
+  @override
+  String get paymentNumber => 'Nambari ya malipo';
+
+  @override
+  String get paymentNumberHint =>
+      'mf. 0754 123 456, Lipa namba, akaunti ya benki';
+
+  @override
+  String get paymentName => 'Jina lililosajiliwa';
+
+  @override
+  String get paymentNameHint => 'mf. ODS Logistics Ltd, John Doe';
+
+  @override
+  String get descriptionOptional => 'Maelezo (hiari)';
+
+  @override
+  String get paymentMethodNameIsRequired =>
+      'Jina la njia ya malipo linahitajika.';
+
+  @override
+  String get paymentMethodAdded => 'Njia ya malipo imeongezwa.';
+
+  @override
+  String get paymentMethodUpdated => 'Njia ya malipo imesasishwa.';
+
+  @override
+  String get paymentMethodDeleted => 'Njia ya malipo imefutwa.';
+
+  @override
+  String get couldNotLoadPaymentMethods =>
+      'Imeshindikana kupakia njia za malipo.';
+
+  @override
+  String get noCustomPaymentMethodsYet => 'Hakuna njia maalum za malipo bado.';
 }

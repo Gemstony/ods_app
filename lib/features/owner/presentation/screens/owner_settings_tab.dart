@@ -12,6 +12,7 @@ import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../providers/owner_settings_providers.dart';
 import '../settings/settings_meta.dart';
+import '../widgets/payment_methods_card.dart';
 import 'owner_profile_screen.dart';
 import 'pricing_config_screen.dart';
 
@@ -187,6 +188,7 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
                 onRefresh: () async {
                   ref.invalidate(ownerSettingsProvider);
                   ref.invalidate(ownerPricingConfigProvider);
+                  ref.invalidate(ownerPaymentMethodsProvider);
                   await ref.read(ownerSettingsProvider.future);
                 },
                 child: ListView(
@@ -222,6 +224,9 @@ class _OwnerSettingsTabState extends ConsumerState<OwnerSettingsTab> {
         category: category,
         settings: items,
         buildSetting: _buildSettingWidget,
+        // The Payments category leads with the dynamic payment-methods
+        // manager (database-backed) instead of a plain setting row.
+        leading: category == 'payments' ? const PaymentMethodsCard() : null,
       ));
       widgets.add(const SizedBox(height: AppSpacing.lg));
     }
@@ -451,7 +456,10 @@ class _PricingConfigCard extends StatelessWidget {
                     Text(
                       config == null
                           ? context.l10n.tapToEdit
-                          : context.l10n.tzsKmRider(config!.localRatePerKm.toStringAsFixed(0), config!.riderBaselinePercent.toStringAsFixed(0), config!.riderBonusPercent.toStringAsFixed(0)),
+                          : context.l10n.tzsKmRider(
+                              config!.localRatePerKm.toStringAsFixed(0),
+                              config!.riderBaselinePercent.toStringAsFixed(0),
+                              config!.riderBonusPercent.toStringAsFixed(0)),
                       style: text.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -480,10 +488,15 @@ class _CategorySection extends StatelessWidget {
   final List<Setting> settings;
   final Widget Function(Setting) buildSetting;
 
+  /// Optional widget rendered between the category title and the
+  /// settings card — e.g. the payment-methods manager on Payments.
+  final Widget? leading;
+
   const _CategorySection({
     required this.category,
     required this.settings,
     required this.buildSetting,
+    this.leading,
   });
 
   @override
@@ -501,6 +514,10 @@ class _CategorySection extends StatelessWidget {
                 ),
           ),
         ),
+        if (leading != null) ...[
+          leading!,
+          const SizedBox(height: AppSpacing.md),
+        ],
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -628,7 +645,7 @@ class _DropdownSetting extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xxs),
         DropdownButtonFormField<String>(
-          value: meta.options?.contains(value) == true ? value : null,
+          initialValue: meta.options?.contains(value) == true ? value : null,
           decoration: const InputDecoration(),
           items: meta.options
                   ?.map((o) =>

@@ -141,11 +141,9 @@ Map<String, SettingMeta> _localizedSchema() => {
       ),
 
       // ─── Payments ────────────────────────────────────────────
-      'payments.enabled_methods': SettingMeta(
-        label: messages.paymentMethods,
-        type: SettingInputType.chipList,
-        options: ['clickpesa', 'cash', 'manual'],
-      ),
+      // NOTE: `payments.enabled_methods` is intentionally absent — the
+      // payment_methods table (managed via the PaymentMethodsCard in the
+      // Payments section) is now the source of truth.
       'payments.refund_window_hours': SettingMeta(
         label: messages.refundWindow,
         type: SettingInputType.integer,

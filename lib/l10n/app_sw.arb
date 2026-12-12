@@ -1150,5 +1150,26 @@
     }
   },
   "manifestSummary": "Muhtasari",
-  "itemsColumn": "Bidhaa"
+  "itemsColumn": "Bidhaa",
+  "onlinePayment": "Malipo mtandaoni",
+  "customPaymentMethods": "Njia maalum za malipo",
+  "chooseWhichPaymentMethodsAreAvailableWhenRecording": "Chagua njia za malipo zinazopatikana wakati wa kurekodi malipo.",
+  "system": "Mfumo",
+  "addPaymentMethod": "Ongeza njia ya malipo",
+  "editPaymentMethod": "Hariri njia ya malipo",
+  "delete": "Futa",
+  "deletePaymentMethodTitle": "Futa njia ya malipo?",
+  "thisPaymentMethodWillBePermanentlyRemoved": "Njia hii ya malipo itafutwa kabisa.",
+  "paymentMethodNameHint": "mf. Uhamisho wa benki, Lipa namba",
+  "paymentNumber": "Nambari ya malipo",
+  "paymentNumberHint": "mf. 0754 123 456, Lipa namba, akaunti ya benki",
+  "paymentName": "Jina lililosajiliwa",
+  "paymentNameHint": "mf. ODS Logistics Ltd, John Doe",
+  "descriptionOptional": "Maelezo (hiari)",
+  "paymentMethodNameIsRequired": "Jina la njia ya malipo linahitajika.",
+  "paymentMethodAdded": "Njia ya malipo imeongezwa.",
+  "paymentMethodUpdated": "Njia ya malipo imesasishwa.",
+  "paymentMethodDeleted": "Njia ya malipo imefutwa.",
+  "couldNotLoadPaymentMethods": "Imeshindikana kupakia njia za malipo.",
+  "noCustomPaymentMethodsYet": "Hakuna njia maalum za malipo bado."
 }

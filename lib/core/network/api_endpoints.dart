@@ -31,6 +31,7 @@ class ApiEndpoints {
   static const String ownerUsers = '/owner/users';
   static const String ownerSettings = '/owner/settings';
   static const String ownerPricingConfig = '/owner/pricing-config';
+  static const String ownerPaymentMethods = '/owner/payment-methods';
   static const String ownerFinanceSummary = '/owner/finance/summary';
 
   // ─── Owner — ledger (Phase 11.4) ─────────────────────────────────

@@ -3801,4 +3801,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemsColumn => 'Items';
+
+  @override
+  String get onlinePayment => 'Online payment';
+
+  @override
+  String get customPaymentMethods => 'Custom payment methods';
+
+  @override
+  String get chooseWhichPaymentMethodsAreAvailableWhenRecording =>
+      'Choose which payment methods are available when recording payments.';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get addPaymentMethod => 'Add payment method';
+
+  @override
+  String get editPaymentMethod => 'Edit payment method';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deletePaymentMethodTitle => 'Delete payment method?';
+
+  @override
+  String get thisPaymentMethodWillBePermanentlyRemoved =>
+      'This payment method will be permanently removed.';
+
+  @override
+  String get paymentMethodNameHint => 'e.g. Bank transfer, Lipa namba';
+
+  @override
+  String get paymentNumber => 'Payment number';
+
+  @override
+  String get paymentNumberHint => 'e.g. 0754 123 456, Lipa namba, bank account';
+
+  @override
+  String get paymentName => 'Registered name';
+
+  @override
+  String get paymentNameHint => 'e.g. ODS Logistics Ltd, John Doe';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get paymentMethodNameIsRequired => 'Payment method name is required.';
+
+  @override
+  String get paymentMethodAdded => 'Payment method added.';
+
+  @override
+  String get paymentMethodUpdated => 'Payment method updated.';
+
+  @override
+  String get paymentMethodDeleted => 'Payment method deleted.';
+
+  @override
+  String get couldNotLoadPaymentMethods => 'Could not load payment methods.';
+
+  @override
+  String get noCustomPaymentMethodsYet => 'No custom payment methods yet.';
 }

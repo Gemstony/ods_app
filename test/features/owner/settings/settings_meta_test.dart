@@ -16,7 +16,6 @@ void main() {
         'finance.payout_schedule',
         'finance.payout_day',
         'finance.expense_categories',
-        'payments.enabled_methods',
         'payments.refund_window_hours',
         'payments.max_manual_refund_tsh',
         'security.verification_required_pickup',
@@ -55,11 +54,10 @@ void main() {
       });
     });
 
-    test('payments.enabled_methods offers the three known methods', () {
-      expect(
-        settingsMeta['payments.enabled_methods']!.options,
-        containsAll(['clickpesa', 'cash', 'manual']),
-      );
+    test('payments.enabled_methods is not a plain setting', () {
+      // Payment methods are managed via the payment_methods table
+      // (PaymentMethodsCard), not the settings key-value UI.
+      expect(settingsMeta.containsKey('payments.enabled_methods'), isFalse);
     });
 
     test('finance.payout_schedule offers four cadences', () {

@@ -8,6 +8,7 @@ import '../../data/repositories/finance_repository.dart';
 import '../../data/repositories/manager_settings_repository.dart';
 import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/owner_ledger_repository.dart';
+import '../../data/repositories/payment_method_repository.dart';
 import '../../data/repositories/payment_repository.dart';
 import '../../data/repositories/pricing_config_repository.dart';
 import '../../data/repositories/reward_repository.dart';
@@ -69,4 +70,8 @@ final earningsRepositoryProvider = Provider<EarningsRepository>(
 
 final ownerLedgerRepositoryProvider = Provider<OwnerLedgerRepository>(
   (ref) => OwnerLedgerRepository(),
+);
+
+final paymentMethodRepositoryProvider = Provider<PaymentMethodRepository>(
+  (ref) => PaymentMethodRepository(),
 );
