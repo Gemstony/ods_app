@@ -113,6 +113,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
       final result = await repo.update(
         widget.initialUser!.id,
         name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
         dispatcherEnabled: _role == 'receiver' ? _dispatcherEnabled : null,
         nida: _role == 'rider' ? _nidaController.text.trim() : null,
@@ -229,7 +230,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
-                          context.l10n.addingTo(branchAsync.value!.name, branchAsync.value!.code),
+                          context.l10n.addingTo(
+                              branchAsync.value!.name, branchAsync.value!.code),
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     fontWeight: FontWeight.w600,
@@ -296,7 +298,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 enabled: !_submitting,
                 textInputAction: TextInputAction.next,
                 validator: (v) =>
-                    _serverErrors['name'] ?? _required(v, context.l10n.fullName),
+                    _serverErrors['name'] ??
+                    _required(v, context.l10n.fullName),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -304,9 +307,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                 label: context.l10n.email,
                 keyboardType: TextInputType.emailAddress,
                 prefixIcon: Icons.mail_outline,
-                enabled: !_submitting && !_isEdit,
+                enabled: !_submitting,
                 textInputAction: TextInputAction.next,
-                helperText: _isEdit ? context.l10n.emailCannotBeChanged : null,
                 validator: (v) => _serverErrors['email'] ?? _validateEmail(v),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -386,9 +388,12 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                   initialValue: _sex,
                   decoration: InputDecoration(labelText: context.l10n.sex),
                   items: [
-                    DropdownMenuItem(value: 'male', child: Text(context.l10n.male)),
-                    DropdownMenuItem(value: 'female', child: Text(context.l10n.female)),
-                    DropdownMenuItem(value: 'other', child: Text(context.l10n.otherOption)),
+                    DropdownMenuItem(
+                        value: 'male', child: Text(context.l10n.male)),
+                    DropdownMenuItem(
+                        value: 'female', child: Text(context.l10n.female)),
+                    DropdownMenuItem(
+                        value: 'other', child: Text(context.l10n.otherOption)),
                   ],
                   onChanged: _submitting
                       ? null
@@ -432,9 +437,12 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
                   decoration:
                       InputDecoration(labelText: context.l10n.vehicleOwnership),
                   items: [
-                    DropdownMenuItem(value: 'owned', child: Text(context.l10n.owned)),
-                    DropdownMenuItem(value: 'rented', child: Text(context.l10n.rented)),
-                    DropdownMenuItem(value: 'company', child: Text(context.l10n.company)),
+                    DropdownMenuItem(
+                        value: 'owned', child: Text(context.l10n.owned)),
+                    DropdownMenuItem(
+                        value: 'rented', child: Text(context.l10n.rented)),
+                    DropdownMenuItem(
+                        value: 'company', child: Text(context.l10n.company)),
                   ],
                   onChanged: _submitting
                       ? null
@@ -456,7 +464,9 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
 
               const SizedBox(height: AppSpacing.lg),
               AppButton(
-                label: _isEdit ? context.l10n.saveChanges : context.l10n.createStaffMember,
+                label: _isEdit
+                    ? context.l10n.saveChanges
+                    : context.l10n.createStaffMember,
                 onPressed: _onSubmit,
                 isLoading: _submitting,
               ),
@@ -483,7 +493,8 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> {
   }
 
   String? _validatePhone(String? v) {
-    return Validators.required(v, label: context.l10n.phone) ?? Validators.phone(v);
+    return Validators.required(v, label: context.l10n.phone) ??
+        Validators.phone(v);
   }
 
   String? _validatePassword(String? v) {

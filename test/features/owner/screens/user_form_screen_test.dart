@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/network/api_interceptors.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
+import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/repositories/branch_repository.dart';
 import 'package:ods_app/data/repositories/user_repository.dart';
 import 'package:ods_app/features/owner/presentation/screens/user_form_screen.dart';
@@ -21,6 +22,7 @@ class _Adapter implements HttpClientAdapter {
   _Adapter({required this.statusCode, required this.body});
   final int statusCode;
   final Map<String, dynamic>? body;
+  RequestOptions? lastRequest;
 
   @override
   Future<ResponseBody> fetch(
@@ -28,6 +30,7 @@ class _Adapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    lastRequest = options;
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       statusCode,
@@ -97,6 +100,7 @@ void _useLargeViewport(WidgetTester tester) {
 Widget _wrap({
   required UserRepository userRepo,
   required BranchRepository branchRepo,
+  AuthUser? initialUser,
 }) =>
     ProviderScope(
       overrides: [
@@ -105,7 +109,7 @@ Widget _wrap({
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        home: const UserFormScreen(),
+        home: UserFormScreen(initialUser: initialUser),
       ),
     );
 
@@ -212,5 +216,53 @@ void main() {
 
     expect(find.text('NIDA number'), findsNothing);
     expect(find.text('Dispatcher enabled'), findsNothing);
+  });
+
+  testWidgets('owner can edit email without changing role or password',
+      (tester) async {
+    _useLargeViewport(tester);
+    final adapter = _Adapter(
+      statusCode: 200,
+      body: const {
+        'data': {
+          'id': 7,
+          'name': 'Existing Distributor',
+          'email': 'new@ods.test',
+          'phone': '0712345678',
+          'role': 'distributor',
+          'status': 'active',
+          'dispatcher_enabled': false,
+          'permissions': <String>[],
+        },
+      },
+    );
+    await tester.pumpWidget(_wrap(
+      userRepo: UserRepository(dio: _dioWith(adapter)),
+      branchRepo: _okBranchRepo(),
+      initialUser: const AuthUser(
+        id: 7,
+        name: 'Existing Distributor',
+        email: 'old@ods.test',
+        phone: '0712345678',
+        role: 'distributor',
+        status: 'active',
+        dispatcherEnabled: false,
+        permissions: [],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('old@ods.test'), findsOneWidget);
+    expect(find.text('Password'), findsNothing);
+    expect(find.text('Branch'), findsNothing);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'new@ods.test');
+    expect(find.text('new@ods.test'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.lastRequest?.method, 'PUT');
+    expect((adapter.lastRequest!.data as Map<String, dynamic>)['email'],
+        'new@ods.test');
   });
 }

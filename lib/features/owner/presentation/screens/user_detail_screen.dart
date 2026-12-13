@@ -8,8 +8,8 @@ import '../../../../data/models/auth/auth_user.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../shared/providers/dashboard_providers.dart';
 import '../../../../widgets/widgets.dart';
-import '../providers/owner_branch_providers.dart';
 import '../providers/owner_user_providers.dart';
+import 'user_form_screen.dart';
 
 class UserDetailScreen extends ConsumerWidget {
   final int userId;
@@ -201,6 +201,14 @@ class _ActionsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _SurfaceCard(children: [
+      AppButton(
+        label: context.l10n.editProfile,
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => UserFormScreen(initialUser: user)),
+        ),
+        icon: Icons.edit_outlined,
+      ),
+      const SizedBox(height: AppSpacing.sm),
       if (user.status == 'pending')
         AppButton(
           label: context.l10n.approveAccount,

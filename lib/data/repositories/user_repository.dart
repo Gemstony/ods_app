@@ -65,13 +65,14 @@ class UserRepository {
 
   // ─── Update basic info ────────────────────────────────────
   ///
-  /// Only mutable fields — email and role are immutable here.
+  /// Role is immutable here; email can be corrected by the owner.
   /// For Riders, always include all rider fields. For Receivers,
   /// `dispatcher_enabled` and `branch_id`. For Managers, `name` +
   /// `phone` only (branch change goes through assign-manager endpoint).
   Future<ApiResult<AuthUser>> update(
     int id, {
     required String name,
+    String? email,
     required String phone,
     int? branchId,
     bool? dispatcherEnabled,
@@ -88,6 +89,7 @@ class UserRepository {
         '${ApiEndpoints.ownerUsers}/$id',
         data: {
           'name': name,
+          if (email != null) 'email': email,
           'phone': phone,
           if (branchId != null) 'branch_id': branchId,
           if (dispatcherEnabled != null)
@@ -97,8 +99,7 @@ class UserRepository {
           if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
           if (vehicleType != null) 'vehicle_type': vehicleType,
           if (vehicleColor != null) 'vehicle_color': vehicleColor,
-          if (vehicleOwnership != null)
-            'vehicle_ownership': vehicleOwnership,
+          if (vehicleOwnership != null) 'vehicle_ownership': vehicleOwnership,
           if (plateNumber != null) 'plate_number': plateNumber,
         },
       );

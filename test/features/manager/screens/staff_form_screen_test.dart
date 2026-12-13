@@ -9,6 +9,7 @@ import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/network/api_interceptors.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/branch.dart';
+import 'package:ods_app/data/models/auth/auth_user.dart';
 import 'package:ods_app/data/repositories/staff_repository.dart';
 import 'package:ods_app/features/manager/presentation/screens/staff_form_screen.dart';
 import 'package:ods_app/features/manager/presentation/providers/manager_branch_providers.dart';
@@ -24,6 +25,7 @@ class _Adapter implements HttpClientAdapter {
   _Adapter({required this.statusCode, required this.body});
   final int statusCode;
   final Map<String, dynamic>? body;
+  RequestOptions? lastRequest;
 
   @override
   Future<ResponseBody> fetch(
@@ -31,6 +33,7 @@ class _Adapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    lastRequest = options;
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       statusCode,
@@ -84,14 +87,14 @@ const _branch = Branch(
   status: BranchStatus.active,
 );
 
-Widget _wrap({StaffRepository? repo}) => ProviderScope(
+Widget _wrap({StaffRepository? repo, AuthUser? initialUser}) => ProviderScope(
       overrides: [
         staffRepositoryProvider.overrideWithValue(repo ?? _okRepo()),
         managerBranchProvider.overrideWith((ref) async => _branch),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        home: const StaffFormScreen(),
+        home: StaffFormScreen(initialUser: initialUser),
       ),
     );
 
@@ -136,5 +139,48 @@ void main() {
     expect(find.text('Email is required.'), findsOneWidget);
     expect(find.text('Phone is required.'), findsOneWidget);
     expect(find.text('Password is required.'), findsOneWidget);
+  });
+
+  testWidgets('manager can edit existing staff email', (tester) async {
+    _useLargeViewport(tester);
+    final adapter = _Adapter(
+      statusCode: 200,
+      body: const {
+        'data': {
+          'id': 9,
+          'name': 'Receiver',
+          'email': 'new@ods.test',
+          'phone': '0712345678',
+          'role': 'receiver',
+          'status': 'active',
+          'dispatcher_enabled': false,
+          'permissions': <String>[],
+        },
+      },
+    );
+    await tester.pumpWidget(_wrap(
+        repo: StaffRepository(dio: _dioWith(adapter)),
+        initialUser: const AuthUser(
+          id: 9,
+          name: 'Receiver',
+          email: 'old@ods.test',
+          phone: '0712345678',
+          role: 'receiver',
+          status: 'active',
+          dispatcherEnabled: false,
+          permissions: [],
+        )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('old@ods.test'), findsOneWidget);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'new@ods.test');
+    expect(find.text('new@ods.test'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.lastRequest?.method, 'PUT');
+    expect((adapter.lastRequest!.data as Map<String, dynamic>)['email'],
+        'new@ods.test');
   });
 }

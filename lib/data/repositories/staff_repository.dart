@@ -92,10 +92,11 @@ class StaffRepository {
   // ─── Update ───────────────────────────────────────────────
   ///
   /// Password changes are NOT part of update — use [resetPassword].
-  /// Only `name`, `phone`, and role-specific fields are mutable here.
+  /// Name, email, phone, and role-specific fields are mutable here.
   Future<ApiResult<AuthUser>> update(
     int id, {
     required String name,
+    String? email,
     required String phone,
     bool? dispatcherEnabled,
     String? nida,
@@ -111,6 +112,7 @@ class StaffRepository {
         '${ApiEndpoints.managerStaff}/$id',
         data: {
           'name': name,
+          if (email != null) 'email': email,
           'phone': phone,
           if (dispatcherEnabled != null)
             'dispatcher_enabled': dispatcherEnabled,
