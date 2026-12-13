@@ -237,22 +237,11 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.l10n.exgoOrderIds,
-                style: text.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            TextButton.icon(
-              onPressed: _addExgoRow,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(context.l10n.addAnother),
-            ),
-          ],
+        Text(
+          context.l10n.exgoOrderIds,
+          style: text.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
@@ -294,6 +283,15 @@ class _OrderDetailsStepState extends ConsumerState<OrderDetailsStep> {
                     ),
                   ),
               ],
+            ),
+          ),
+        if (_exgoControllers.length < 20)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _addExgoRow,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.l10n.addAnother),
             ),
           ),
       ],

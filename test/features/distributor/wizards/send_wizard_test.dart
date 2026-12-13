@@ -193,6 +193,22 @@ void main() {
     expect(find.text('Pickup contact phone'), findsNothing);
   });
 
+  testWidgets('Add another stays below the last order ID', (tester) async {
+    _useLargeViewport(tester);
+    await _openWizard(tester);
+
+    final addButton = find.text('Add another');
+    expect(tester.getTopLeft(addButton).dy,
+        greaterThan(tester.getBottomLeft(find.text('Order ID 1')).dy));
+
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order ID 2'), findsOneWidget);
+    expect(tester.getTopLeft(addButton).dy,
+        greaterThan(tester.getBottomLeft(find.text('Order ID 2')).dy));
+  });
+
   testWidgets('personal pickup blocks submission when nearest office is closed',
       (tester) async {
     _useLargeViewport(tester);
