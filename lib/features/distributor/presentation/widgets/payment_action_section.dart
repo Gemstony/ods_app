@@ -51,8 +51,7 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
       } else if (latestDelivery.manualPaymentPending) {
         message = messages.paymentIsStillAwaitingManagerApproval;
       } else {
-        message =
-            messages.noManualPaymentIsAwaitingApprovalYouMayRetry;
+        message = messages.noManualPaymentIsAwaitingApprovalYouMayRetry;
       }
     } catch (_) {
       message = messages.unableToCheckPaymentStatusPleaseTryAgain;
@@ -115,7 +114,8 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
                 ? _checkingStatus
                     ? context.l10n.checkingStatus
                     : context.l10n.checkPaymentStatus
-                : context.l10n.pay(delivery.totalAmountLabel),
+                : context.l10n.pay(
+                    '${delivery.currency} ${delivery.remainingBalance.toStringAsFixed(0)}'),
             icon: isManualPaymentPending
                 ? Icons.refresh_rounded
                 : Icons.payment_rounded,

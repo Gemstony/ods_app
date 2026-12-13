@@ -146,6 +146,7 @@ class _ManagerDeliveriesTabState extends ConsumerState<ManagerDeliveriesTab> {
   Future<Delivery?> _refreshDelivery(int id) async {
     try {
       final provider = managerDeliveryDetailProvider(id);
+      ref.invalidate(provider);
       return await ref.read(provider.future);
     } catch (_) {
       return null;
@@ -162,23 +163,23 @@ class _FilterChips extends ConsumerWidget {
   const _FilterChips({required this.filter});
 
   static List<_StatusGroup> get _statusGroups => <_StatusGroup>[
-    _StatusGroup(
-      label: messages.all,
-      statuses: null,
-    ),
-    _StatusGroup(
-      label: messages.waitingPickup,
-      statuses: [DeliveryStatus.paid],
-    ),
-    _StatusGroup(
-      label: messages.inTransit,
-      statuses: [DeliveryStatus.picked_up, DeliveryStatus.dispatched],
-    ),
-    _StatusGroup(
-      label: messages.delivered,
-      statuses: [DeliveryStatus.delivered],
-    ),
-  ];
+        _StatusGroup(
+          label: messages.all,
+          statuses: null,
+        ),
+        _StatusGroup(
+          label: messages.waitingPickup,
+          statuses: [DeliveryStatus.paid],
+        ),
+        _StatusGroup(
+          label: messages.inTransit,
+          statuses: [DeliveryStatus.picked_up, DeliveryStatus.dispatched],
+        ),
+        _StatusGroup(
+          label: messages.delivered,
+          statuses: [DeliveryStatus.delivered],
+        ),
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

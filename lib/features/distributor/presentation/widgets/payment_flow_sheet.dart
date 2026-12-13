@@ -65,7 +65,9 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
     if (user?.phone != null && user!.phone.isNotEmpty) {
       _phoneController.text = _normalizePhone(user.phone);
     }
-    final total = widget.delivery.totalAmount;
+    final total = widget.delivery.remainingBalance > 0
+        ? widget.delivery.remainingBalance
+        : widget.delivery.totalAmount;
     if (total != null) {
       _amountController.text = total.toStringAsFixed(0);
     }
@@ -122,38 +124,38 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.black12,
-                      borderRadius: BorderRadius.circular(2),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.black12,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  context.l10n.payForDelivery,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 16),
+                  Text(
+                    context.l10n.payForDelivery,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.delivery.trackingId,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  const SizedBox(height: 4),
+                  Text(
+                    widget.delivery.trackingId,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                _buildBody(state),
-              ],
+                  const SizedBox(height: 20),
+                  _buildBody(state),
+                ],
+              ),
             ),
-          ),
           ),
         ),
       ),
@@ -176,7 +178,8 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
   // ─── Idle ────────────────────────────────────────────────
   Widget _buildIdle() {
     final methodsAsync = ref.watch(distributorPaymentMethodsProvider);
-    final amountLabel = widget.delivery.totalAmountLabel;
+    final amountLabel =
+        '${widget.delivery.currency} ${widget.delivery.remainingBalance.toStringAsFixed(0)}';
     final text = Theme.of(context).textTheme;
 
     return Column(
@@ -303,8 +306,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
           Center(
             child: Text(
               context.l10n.or,
-              style:
-                  text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+              style: text.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -365,8 +367,7 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _amountController,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: context.l10n.amountPaid,
               prefixIcon: const Icon(Icons.payments_outlined),
@@ -601,7 +602,8 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                context.l10n.manualPaymentRecorded(payment.methodLabel.toLowerCase(), payment.amountLabel),
+                context.l10n.manualPaymentRecorded(
+                    payment.methodLabel.toLowerCase(), payment.amountLabel),
                 style: text.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +53,12 @@ Delivery _delivery({
   List<DeliveryItem>? items,
   DispatcherTicket? dispatcherTicket,
   Payment? payment,
+  List<Payment>? payments,
+  double totalAmount = 2000,
+  String paymentStatus = 'unpaid',
+  double amountPaid = 0,
+  double remainingBalance = 0,
+  String? rejectionReason,
   String? notes,
 }) =>
     Delivery(
@@ -62,7 +70,11 @@ Delivery _delivery({
       rawStatus: status.name,
       discountAmount: 0,
       currency: 'TZS',
-      totalAmount: 2000,
+      totalAmount: totalAmount,
+      paymentStatus: paymentStatus,
+      amountPaid: amountPaid,
+      remainingBalance: remainingBalance,
+      rejectionReason: rejectionReason,
       odsDeliveryFee: 2000,
       pickupAddress: '123 Kariakoo',
       distributorName: distributorName,
@@ -93,6 +105,7 @@ Delivery _delivery({
       items: items,
       dispatcherTicket: dispatcherTicket,
       payment: payment,
+      payments: payments,
       notes: notes,
       createdAt: DateTime(2026, 11, 4, 10, 0),
     );
@@ -235,6 +248,33 @@ void main() {
     expect(find.text('Receive'), findsWidgets);
   });
 
+  testWidgets('shows balance and rejection reason on unpaid orders',
+      (tester) async {
+    _useLargeViewport(tester);
+    await tester.pumpWidget(_wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        paymentStatus: 'partial',
+        amountPaid: 500,
+        remainingBalance: 1500,
+      ),
+    )));
+    expect(find.text('Partial Payment'), findsOneWidget);
+    expect(find.textContaining('Remaining: TZS 1500'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        paymentStatus: 'rejected',
+        remainingBalance: 2000,
+        rejectionReason: 'Incorrect receipt number',
+      ),
+    )));
+    expect(find.text('Payment Rejected'), findsOneWidget);
+    expect(find.text('Reason: Incorrect receipt number'), findsOneWidget);
+  });
+
   testWidgets('renders route section', (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(_wrap(
@@ -326,7 +366,7 @@ void main() {
         overrides: [deliveryRepositoryProvider.overrideWithValue(repo)],
         child: _wrap(
           DeliveryDetailScreen(
-            delivery: _delivery(),
+            delivery: _delivery(payments: []),
             showDistributorVerification: true,
             onRefresh: () async {
               refreshCount++;
@@ -655,15 +695,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Payment Detail'), findsOneWidget);
+    expect(find.text('Payment History'), findsOneWidget);
     expect(find.text('Bank Transfer'), findsWidgets);
     expect(find.text('0152444555 — ODS Logistics Ltd'), findsOneWidget);
     expect(find.text('Asha Distributor'), findsOneWidget);
     expect(find.text('TXN-998877'), findsOneWidget);
-    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Approved'), findsOneWidget);
   });
 
-  testWidgets('payment details hidden when delivery has no payment',
+  testWidgets('payment summary shows zero paid when no payments exist',
       (tester) async {
     _useLargeViewport(tester);
     await tester.pumpWidget(_wrap(
@@ -671,6 +711,158 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Payment Detail'), findsNothing);
+    expect(find.text('Payment History'), findsOneWidget);
+    expect(find.text('No payments'), findsOneWidget);
+    expect(find.text('Total Paid'), findsOneWidget);
+  });
+
+  testWidgets('shows all installments and cumulative totals, not only latest',
+      (tester) async {
+    _useLargeViewport(tester);
+    final first = Payment(
+      id: 10,
+      deliveryId: 1,
+      stage: PaymentStage.full,
+      amount: 2000,
+      currency: 'TZS',
+      method: PaymentMethod.manual,
+      paymentMethodName: 'Bank Transfer',
+      status: PaymentStatus.completed,
+      reference: 'PAY-1',
+      initiatedBy: 42,
+      initiatedAt: DateTime(2026, 12, 10, 9),
+      paidAt: DateTime(2026, 12, 10, 10),
+    );
+    final rejected = Payment(
+      id: 11,
+      deliveryId: 1,
+      stage: PaymentStage.full,
+      amount: 500,
+      currency: 'TZS',
+      method: PaymentMethod.manual,
+      status: PaymentStatus.failed,
+      failureReason: 'Receipt could not be verified',
+      reference: 'PAY-2',
+      initiatedBy: 42,
+      initiatedAt: DateTime(2026, 12, 11, 9),
+    );
+    final finalPayment = Payment(
+      id: 12,
+      deliveryId: 1,
+      stage: PaymentStage.full,
+      amount: 500,
+      currency: 'TZS',
+      method: PaymentMethod.cash,
+      status: PaymentStatus.completed,
+      reference: 'PAY-3',
+      initiatedBy: 42,
+      initiatedAt: DateTime(2026, 12, 12, 9),
+    );
+
+    await tester.pumpWidget(_wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        totalAmount: 2500,
+        amountPaid: 2500,
+        remainingBalance: 0,
+        payment: finalPayment,
+        payments: [first, rejected, finalPayment],
+      ),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment History'), findsOneWidget);
+    expect(find.text('Order total'), findsOneWidget);
+    expect(find.text('Total Paid'), findsOneWidget);
+    expect(find.text('Remaining'), findsOneWidget);
+    expect(find.text('TZS 2500'), findsWidgets);
+    expect(find.text('TZS 0'), findsOneWidget);
+    expect(find.text('TZS 2000'), findsNWidgets(2));
+    expect(find.text('TZS 500'), findsNWidgets(2));
+    expect(find.text('Bank Transfer'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('Approved'), findsNWidgets(2));
+    expect(find.text('Payment Rejected'), findsOneWidget);
+    expect(find.text('Receipt could not be verified'), findsOneWidget);
+    expect(find.text('Paid at'), findsWidgets);
+  });
+
+  testWidgets('opens list delivery with fresh full payment history',
+      (tester) async {
+    _useLargeViewport(tester);
+    Payment installment(int id, double amount) => Payment(
+          id: id,
+          deliveryId: 1,
+          stage: PaymentStage.full,
+          amount: amount,
+          currency: 'TZS',
+          method: PaymentMethod.cash,
+          status: PaymentStatus.completed,
+          reference: 'PAY-$id',
+          initiatedBy: 42,
+          initiatedAt: DateTime(2026, 12, 12, 9),
+        );
+
+    final first = installment(1, 2000);
+    final latest = installment(2, 500);
+    var detailRequests = 0;
+    final detailResponse = Completer<Delivery?>();
+    await tester.pumpWidget(_wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        totalAmount: 2500,
+        amountPaid: 2500,
+        payment: latest,
+      ),
+      onRefresh: () {
+        detailRequests++;
+        return detailResponse.future;
+      },
+    )));
+    await tester.pump();
+
+    expect(detailRequests, 1);
+    expect(find.text('TZS 500'), findsNothing);
+
+    detailResponse.complete(_delivery(
+      totalAmount: 2500,
+      amountPaid: 2500,
+      payment: latest,
+      payments: [first, latest],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment History'), findsOneWidget);
+    expect(find.text('TZS 2000'), findsNWidgets(2)); // fee + first payment
+    expect(find.text('TZS 500'), findsOneWidget);
+    expect(find.text('Approved'), findsNWidgets(2));
+  });
+
+  testWidgets('pending installment does not inflate the paid balance',
+      (tester) async {
+    _useLargeViewport(tester);
+    final pending = Payment(
+      id: 14,
+      deliveryId: 1,
+      stage: PaymentStage.full,
+      amount: 500,
+      currency: 'TZS',
+      method: PaymentMethod.cash,
+      status: PaymentStatus.pending,
+      reference: 'PAY-4',
+      initiatedBy: 42,
+      initiatedAt: DateTime(2026, 12, 12, 9),
+    );
+    await tester.pumpWidget(_wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        amountPaid: 0,
+        remainingBalance: 2000,
+        payments: [pending],
+      ),
+    )));
+
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Total Paid'), findsOneWidget);
+    expect(find.text('TZS 0'), findsOneWidget);
+    expect(find.text('TZS 500'), findsOneWidget);
   });
 }

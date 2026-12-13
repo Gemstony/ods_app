@@ -101,12 +101,18 @@ class ManualPaymentDeliveryRef {
   final String trackingId;
   final String serviceType;
   final String status;
+  final double totalAmount;
+  final double amountPaid;
+  final double remainingBalance;
 
   const ManualPaymentDeliveryRef({
     required this.id,
     required this.trackingId,
     required this.serviceType,
     required this.status,
+    this.totalAmount = 0,
+    this.amountPaid = 0,
+    this.remainingBalance = 0,
   });
 
   factory ManualPaymentDeliveryRef.fromJson(Map<String, dynamic> json) =>
@@ -115,6 +121,9 @@ class ManualPaymentDeliveryRef {
         trackingId: (json['tracking_id'] as String?) ?? '',
         serviceType: (json['service_type'] as String?) ?? 'receive',
         status: (json['status'] as String?) ?? 'pending_payment',
+        totalAmount: asDouble(json['total_amount'] ?? 0),
+        amountPaid: asDouble(json['amount_paid'] ?? 0),
+        remainingBalance: asDouble(json['remaining_balance'] ?? 0),
       );
 }
 

@@ -197,6 +197,7 @@ Future<void> _openDetail(
         if (!context.mounted) return null;
         try {
           ref.invalidate(distributorDashboardProvider);
+          ref.invalidate(distributorDeliveryDetailProvider(delivery.id));
           return await ref.read(
             distributorDeliveryDetailProvider(delivery.id).future,
           );

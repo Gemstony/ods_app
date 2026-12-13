@@ -7029,6 +7029,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No payment methods available yet.'**
   String get noPaymentMethodsAvailable;
+
+  /// No description provided for @partialPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial Payment'**
+  String get partialPayment;
+
+  /// No description provided for @paymentRejectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Rejected'**
+  String get paymentRejectedBadge;
+
+  /// No description provided for @orderTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Order total'**
+  String get orderTotal;
+
+  /// No description provided for @totalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Paid'**
+  String get totalPaid;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment History'**
+  String get paymentHistory;
+
+  /// No description provided for @alreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get alreadyPaid;
+
+  /// No description provided for @remainingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remainingDue;
+
+  /// No description provided for @approvePartialPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve Partial Payment'**
+  String get approvePartialPayment;
+
+  /// No description provided for @confirmPartialPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Partial Payment'**
+  String get confirmPartialPayment;
+
+  /// No description provided for @partialApprovalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This approval records a partial payment. The order will remain awaiting payment.'**
+  String get partialApprovalNotice;
 }
 
 class _AppLocalizationsDelegate

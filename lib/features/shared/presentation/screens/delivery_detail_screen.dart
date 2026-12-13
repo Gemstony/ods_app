@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../data/models/delivery.dart';
 import '../../../../data/models/dispatcher_ticket.dart';
+import '../../../../data/models/payment.dart' as payment_model;
 import '../../../../data/models/verification_issue_result.dart';
 import '../../../../shared/providers/repository_providers.dart';
 import '../../../../widgets/widgets.dart';
@@ -49,15 +50,24 @@ class DeliveryDetailScreen extends ConsumerStatefulWidget {
       _DeliveryDetailScreenState();
 }
 
-class _DeliveryDetailScreenState
-    extends ConsumerState<DeliveryDetailScreen> {
+class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
   late Delivery _delivery;
   bool _manualPaymentPending = false;
+  bool _loadingPaymentHistory = false;
 
   @override
   void initState() {
     super.initState();
     _delivery = widget.delivery;
+    _loadingPaymentHistory =
+        widget.delivery.payments == null && widget.onRefresh != null;
+    // List and dashboard responses omit payment history; fetch the detail
+    // record on entry rather than waiting for the first pull-to-refresh.
+    if (_loadingPaymentHistory) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _refreshLatestDelivery();
+      });
+    }
   }
 
   @override
@@ -70,15 +80,21 @@ class _DeliveryDetailScreenState
 
   Future<Delivery?> _refreshLatestDelivery() async {
     if (widget.onRefresh == null) return null;
-    final updated = await widget.onRefresh!();
-    if (!mounted) return updated;
-    if (updated != null) {
+    try {
+      final updated = await widget.onRefresh!();
+      if (!mounted) return updated;
       setState(() {
-        _delivery = updated;
-        _manualPaymentPending = updated.manualPaymentPending;
+        _loadingPaymentHistory = false;
+        if (updated != null) {
+          _delivery = updated;
+          _manualPaymentPending = updated.manualPaymentPending;
+        }
       });
+      return updated;
+    } catch (_) {
+      if (mounted) setState(() => _loadingPaymentHistory = false);
+      return null;
     }
-    return updated;
   }
 
   Future<void> _refresh() async {
@@ -146,6 +162,43 @@ class _DeliveryDetailScreenState
               manualPaymentPending:
                   _manualPaymentPending || d.manualPaymentPending,
             ),
+            if (d.status == DeliveryStatus.pending_payment &&
+                (d.paymentStatus == 'partial' ||
+                    d.paymentStatus == 'rejected')) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: d.paymentStatus == 'rejected'
+                      ? AppColors.error.withValues(alpha: 0.1)
+                      : AppColors.warningSurface,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.paymentStatus == 'rejected'
+                          ? context.l10n.paymentRejectedBadge
+                          : context.l10n.partialPayment,
+                      style: TextStyle(
+                        color: d.paymentStatus == 'rejected'
+                            ? AppColors.error
+                            : AppColors.warning,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (d.paymentStatus == 'rejected' &&
+                        d.rejectionReason != null)
+                      Text('${context.l10n.reason}: ${d.rejectionReason}'),
+                    Text(
+                      '${context.l10n.alreadyPaid}: ${d.currency} ${d.amountPaid.toStringAsFixed(0)}'
+                      '  |  ${context.l10n.remainingDue}: ${d.currency} ${d.remainingBalance.toStringAsFixed(0)}',
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             _DistributorSection(delivery: d),
             if (_hasText(d.recipientName) || _hasText(d.recipientPhone)) ...[
@@ -179,10 +232,29 @@ class _DeliveryDetailScreenState
             ],
             const SizedBox(height: AppSpacing.lg),
             PaymentSummary(delivery: d),
-            if (d.payment != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
+            if (d.payments == null && widget.onRefresh != null)
+              _SurfaceCard(children: [
+                _SectionTitle(
+                  icon: Icons.payments_outlined,
+                  title: context.l10n.paymentHistory,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (_loadingPaymentHistory)
+                  const Center(child: CircularProgressIndicator())
+                else ...[
+                  Text(context.l10n.couldNotLoadPayments),
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _loadingPaymentHistory = true);
+                      _refresh();
+                    },
+                    child: Text(context.l10n.retry),
+                  ),
+                ],
+              ])
+            else
               _PaymentDetailsSection(delivery: d),
-            ],
             if (widget.showDistributorPayment &&
                 d.status == DeliveryStatus.pending_payment) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -193,7 +265,10 @@ class _DeliveryDetailScreenState
                 manualPaymentPending:
                     _manualPaymentPending || d.manualPaymentPending,
                 onManualPaymentPending: () {
-                  if (mounted) setState(() => _manualPaymentPending = true);
+                  if (mounted) {
+                    setState(() => _manualPaymentPending = true);
+                    _refresh();
+                  }
                 },
               ),
             ],
@@ -799,7 +874,8 @@ class _TimelineSection extends StatelessWidget {
 
     return _SurfaceCard(
       children: [
-        _SectionTitle(icon: Icons.timeline_rounded, title: context.l10n.progress),
+        _SectionTitle(
+            icon: Icons.timeline_rounded, title: context.l10n.progress),
         const SizedBox(height: AppSpacing.xs),
         ...events.map((e) => _TimelineRow(event: e)),
       ],
@@ -933,7 +1009,9 @@ class _RouteSection extends StatelessWidget {
     if (parts.isNotEmpty) {
       return parts.join(' · ');
     }
-    return d.pickupBranchId == null ? '—' : messages.branchLabel(d.pickupBranchId!);
+    return d.pickupBranchId == null
+        ? '—'
+        : messages.branchLabel(d.pickupBranchId!);
   }
 
   String _destinationLine() {
@@ -1192,10 +1270,14 @@ class _RecordSection extends StatelessWidget {
       ),
       const SizedBox(height: AppSpacing.sm),
       _KeyValueRow(label: context.l10n.recordId, value: '#${delivery.id}'),
-      _KeyValueRow(label: context.l10n.orderIdLabel, value: delivery.trackingId),
-      _KeyValueRow(label: context.l10n.service, value: delivery.serviceType.displayLabel),
       _KeyValueRow(
-          label: context.l10n.currentStatus, value: delivery.status.displayLabel),
+          label: context.l10n.orderIdLabel, value: delivery.trackingId),
+      _KeyValueRow(
+          label: context.l10n.service,
+          value: delivery.serviceType.displayLabel),
+      _KeyValueRow(
+          label: context.l10n.currentStatus,
+          value: delivery.status.displayLabel),
       _KeyValueRow(
         label: context.l10n.distributorId,
         value: '#${delivery.distributorId}',
@@ -1276,45 +1358,130 @@ class _PaymentDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final payment = delivery.payment;
-    if (payment == null) return const SizedBox.shrink();
+    final payments = delivery.paymentHistory;
 
+    return _SurfaceCard(children: [
+      _SectionTitle(
+        icon: Icons.payments_outlined,
+        title: context.l10n.paymentHistory,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _KeyValueRow(
+        label: context.l10n.orderTotal,
+        value: _formatMoney(delivery.totalAmount, delivery.currency),
+      ),
+      _KeyValueRow(
+        label: context.l10n.totalPaid,
+        value: _formatMoney(delivery.totalPaid, delivery.currency),
+      ),
+      _KeyValueRow(
+        label: context.l10n.remainingDue,
+        value: _formatMoney(delivery.remainingBalance, delivery.currency),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      const Divider(height: 1),
+      if (payments.isEmpty) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Text(context.l10n.noPayments),
+      ],
+      for (var i = 0; i < payments.length; i++) ...[
+        const SizedBox(height: AppSpacing.md),
+        _PaymentHistoryItem(payment: payments[i]),
+        if (i < payments.length - 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(height: 1),
+        ],
+      ],
+    ]);
+  }
+}
+
+class _PaymentHistoryItem extends StatelessWidget {
+  final payment_model.Payment payment;
+
+  const _PaymentHistoryItem({required this.payment});
+
+  @override
+  Widget build(BuildContext context) {
     final method = payment.paymentMethod;
     final destination = [
       if (_hasText(method?.paymentNumber)) method!.paymentNumber!.trim(),
       if (_hasText(method?.paymentName)) method!.paymentName!.trim(),
     ].join(' — ');
+    final rejected = payment.status == payment_model.PaymentStatus.failed &&
+        (payment.method == payment_model.PaymentMethod.cash ||
+            payment.method == payment_model.PaymentMethod.manual);
+    final label = switch (payment.status) {
+      payment_model.PaymentStatus.completed => context.l10n.approved,
+      payment_model.PaymentStatus.pending ||
+      payment_model.PaymentStatus.processing =>
+        context.l10n.pending,
+      payment_model.PaymentStatus.failed when rejected =>
+        context.l10n.paymentRejectedBadge,
+      _ => payment.statusLabel,
+    };
+    final color = switch (payment.status) {
+      payment_model.PaymentStatus.completed => AppColors.success,
+      payment_model.PaymentStatus.pending ||
+      payment_model.PaymentStatus.processing =>
+        AppColors.warning,
+      _ => AppColors.error,
+    };
 
-    return _SurfaceCard(children: [
-      _SectionTitle(
-        icon: Icons.payments_outlined,
-        title: context.l10n.paymentDetail,
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      _KeyValueRow(label: context.l10n.method, value: payment.methodLabel),
-      if (destination.isNotEmpty)
-        _KeyValueRow(label: context.l10n.payTo, value: destination),
-      _KeyValueRow(
-        label: context.l10n.amountPaid,
-        value: payment.amountLabel,
-      ),
-      if (_hasText(payment.payerName))
-        _KeyValueRow(
-          label: context.l10n.payer,
-          value: payment.payerName!.trim(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                payment.amountLabel,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Text(label, style: TextStyle(color: color, fontSize: 12)),
+            ),
+          ],
         ),
-      if (_hasText(payment.paymentReference))
+        _KeyValueRow(label: context.l10n.method, value: payment.methodLabel),
         _KeyValueRow(
-          label: context.l10n.paymentReference,
-          value: payment.paymentReference!.trim(),
+          label: payment.status == payment_model.PaymentStatus.completed
+              ? context.l10n.paidAt
+              : payment.status == payment_model.PaymentStatus.failed
+                  ? context.l10n.failedAt
+                  : context.l10n.created,
+          value: _formatDateTime(
+            context,
+            payment.paidAt ?? payment.failedAt ?? payment.initiatedAt,
+          ),
         ),
-      _KeyValueRow(label: context.l10n.status, value: payment.statusLabel),
-      if (payment.paidAt != null)
-        _KeyValueRow(
-          label: context.l10n.paidAt,
-          value: _formatDateTime(context, payment.paidAt),
-        ),
-    ]);
+        if (destination.isNotEmpty)
+          _KeyValueRow(label: context.l10n.payTo, value: destination),
+        if (_hasText(payment.payerName))
+          _KeyValueRow(
+            label: context.l10n.payer,
+            value: payment.payerName!.trim(),
+          ),
+        if (_hasText(payment.paymentReference))
+          _KeyValueRow(
+            label: context.l10n.paymentReference,
+            value: payment.paymentReference!.trim(),
+          ),
+        if (rejected && _hasText(payment.failureReason))
+          _KeyValueRow(
+            label: context.l10n.reason,
+            value: payment.failureReason!.trim(),
+          ),
+      ],
+    );
   }
 }
 
@@ -1391,10 +1558,14 @@ class _OperationsSection extends StatelessWidget {
       ));
     }
     if (_hasText(delivery.assignmentGroupId)) {
-      rows.add((context.l10n.assignmentGroup, delivery.assignmentGroupId!.trim()));
+      rows.add(
+          (context.l10n.assignmentGroup, delivery.assignmentGroupId!.trim()));
     }
     if (delivery.hoursAtBranch != null) {
-      rows.add((context.l10n.timeAtBranch, context.l10n.durationHours(delivery.hoursAtBranch!)));
+      rows.add((
+        context.l10n.timeAtBranch,
+        context.l10n.durationHours(delivery.hoursAtBranch!)
+      ));
     }
     if (delivery.cancelledAt != null) {
       rows.add((
@@ -1406,7 +1577,10 @@ class _OperationsSection extends StatelessWidget {
       rows.add((context.l10n.cancelledByUserId, '#${delivery.cancelledBy}'));
     }
     if (_hasText(delivery.cancellationReason)) {
-      rows.add((context.l10n.cancellationReason, delivery.cancellationReason!.trim()));
+      rows.add((
+        context.l10n.cancellationReason,
+        delivery.cancellationReason!.trim()
+      ));
     }
 
     return _SurfaceCard(children: [
@@ -1607,7 +1781,8 @@ class _NotesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SurfaceCard(children: [
-      _SectionTitle(icon: Icons.sticky_note_2_rounded, title: context.l10n.notes),
+      _SectionTitle(
+          icon: Icons.sticky_note_2_rounded, title: context.l10n.notes),
       const SizedBox(height: AppSpacing.xs),
       Text(notes, style: Theme.of(context).textTheme.bodyMedium),
     ]);

@@ -4,7 +4,8 @@ import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/widgets/delivery_card.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      home: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: child)),
+      home: Scaffold(
+          body: Padding(padding: const EdgeInsets.all(16), child: child)),
     );
 
 Delivery _delivery({
@@ -16,6 +17,7 @@ Delivery _delivery({
   String? destinationDistrict,
   DateTime? createdAt,
   double? totalAmount = 2000.00,
+  String paymentStatus = 'unpaid',
 }) {
   return Delivery(
     id: 1,
@@ -31,11 +33,30 @@ Delivery _delivery({
     destinationRegion: destinationRegion,
     destinationDistrict: destinationDistrict,
     totalAmount: totalAmount,
+    paymentStatus: paymentStatus,
     createdAt: createdAt ?? DateTime.now().subtract(const Duration(days: 5)),
   );
 }
 
 void main() {
+  testWidgets('shows partial and rejected payment badges', (tester) async {
+    await tester.pumpWidget(_wrap(DeliveryCard(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        paymentStatus: 'partial',
+      ),
+    )));
+    expect(find.text('Partial Payment'), findsOneWidget);
+
+    await tester.pumpWidget(_wrap(DeliveryCard(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        paymentStatus: 'rejected',
+      ),
+    )));
+    expect(find.text('Payment Rejected'), findsOneWidget);
+  });
+
   testWidgets('shows tracking ID and status chip', (tester) async {
     await tester.pumpWidget(_wrap(DeliveryCard(delivery: _delivery())));
     expect(find.text('ODS-20261024-ABC123'), findsOneWidget);

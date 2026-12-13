@@ -105,6 +105,32 @@ class DeliveryCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (delivery.status == DeliveryStatus.pending_payment &&
+                  (delivery.paymentStatus == 'partial' ||
+                      delivery.paymentStatus == 'rejected')) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: delivery.paymentStatus == 'rejected'
+                        ? AppColors.error.withValues(alpha: 0.1)
+                        : AppColors.warningSurface,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  ),
+                  child: Text(
+                    delivery.paymentStatus == 'rejected'
+                        ? context.l10n.paymentRejectedBadge
+                        : context.l10n.partialPayment,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: delivery.paymentStatus == 'rejected'
+                          ? AppColors.error
+                          : AppColors.warning,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.xs),
 
               // ─── Tracking ID ─────────────────────────────────

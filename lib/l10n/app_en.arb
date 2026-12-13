@@ -1937,5 +1937,15 @@
   "waysToPayForDeliveries": "Ways you can pay for your deliveries.",
   "payTo": "Pay to",
   "online": "Online",
-  "noPaymentMethodsAvailable": "No payment methods available yet."
+  "noPaymentMethodsAvailable": "No payment methods available yet.",
+  "partialPayment": "Partial Payment",
+  "paymentRejectedBadge": "Payment Rejected",
+  "orderTotal": "Order total",
+  "totalPaid": "Total Paid",
+  "paymentHistory": "Payment History",
+  "alreadyPaid": "Paid",
+  "remainingDue": "Remaining",
+  "approvePartialPayment": "Approve Partial Payment",
+  "confirmPartialPayment": "Confirm Partial Payment",
+  "partialApprovalNotice": "This approval records a partial payment. The order will remain awaiting payment."
 }

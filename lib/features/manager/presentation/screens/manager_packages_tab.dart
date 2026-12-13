@@ -72,7 +72,8 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                 return EmptyView(
                   title: context.l10n.noPackagesAtBranch,
                   subtitle: filter == PackageAgeFilter.all
-                      ? context.l10n.paidDeliveriesWaitingForARiderWillAppearHere
+                      ? context
+                          .l10n.paidDeliveriesWaitingForARiderWillAppearHere
                       : context.l10n.noPackagesMatchThisFilter,
                   icon: Icons.inventory_2_outlined,
                 );
@@ -126,9 +127,11 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
 
     if (!canAssign && !canReassign) return const SizedBox.shrink();
 
-    final riderName = package.riderName ?? context.l10n.riderById(package.riderId ?? '');
-    final title =
-        canReassign ? context.l10n.awaitingRiderAcceptance : context.l10n.readyForARider;
+    final riderName =
+        package.riderName ?? context.l10n.riderById(package.riderId ?? '');
+    final title = canReassign
+        ? context.l10n.awaitingRiderAcceptance
+        : context.l10n.readyForARider;
     final detail = canReassign
         ? context.l10n.assignedToWaitingInTheRiderTasksTab(riderName)
         : context.l10n.noRiderAssignedYet;
@@ -191,7 +194,9 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                         ? Icons.swap_horiz_rounded
                         : Icons.person_add_alt_1_rounded,
                   ),
-            label: Text(canReassign ? context.l10n.changeRider : context.l10n.assignRider),
+            label: Text(canReassign
+                ? context.l10n.changeRider
+                : context.l10n.assignRider),
           ),
         ],
       ),
@@ -302,14 +307,17 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  isReassignment ? context.l10n.changeAssignedRider : context.l10n.assignARider,
+                  isReassignment
+                      ? context.l10n.changeAssignedRider
+                      : context.l10n.assignARider,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  context.l10n.availableRiderCount(package.trackingId, riders.length),
+                  context.l10n
+                      .availableRiderCount(package.trackingId, riders.length),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
@@ -323,7 +331,8 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     ),
                     child: Text(
-                      context.l10n.riderReassignmentExplanation(currentRiderName),
+                      context.l10n
+                          .riderReassignmentExplanation(currentRiderName),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -463,6 +472,7 @@ class _ManagerPackagesTabState extends ConsumerState<ManagerPackagesTab> {
         showManagerVerification: true,
         onRefresh: () async {
           try {
+            ref.invalidate(managerDeliveryDetailProvider(delivery.id));
             return await ref.read(
               managerDeliveryDetailProvider(delivery.id).future,
             );

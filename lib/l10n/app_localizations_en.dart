@@ -3910,4 +3910,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPaymentMethodsAvailable => 'No payment methods available yet.';
+
+  @override
+  String get partialPayment => 'Partial Payment';
+
+  @override
+  String get paymentRejectedBadge => 'Payment Rejected';
+
+  @override
+  String get orderTotal => 'Order total';
+
+  @override
+  String get totalPaid => 'Total Paid';
+
+  @override
+  String get paymentHistory => 'Payment History';
+
+  @override
+  String get alreadyPaid => 'Paid';
+
+  @override
+  String get remainingDue => 'Remaining';
+
+  @override
+  String get approvePartialPayment => 'Approve Partial Payment';
+
+  @override
+  String get confirmPartialPayment => 'Confirm Partial Payment';
+
+  @override
+  String get partialApprovalNotice =>
+      'This approval records a partial payment. The order will remain awaiting payment.';
 }

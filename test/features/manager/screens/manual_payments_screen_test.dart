@@ -19,6 +19,7 @@ ManagerManualPayment _payment({
   int id = 1,
   String reference = 'PAY-CASH-1',
   String method = 'cash',
+  double remainingBalance = 0,
 }) {
   return ManagerManualPayment(
     id: id,
@@ -29,11 +30,13 @@ ManagerManualPayment _payment({
     stage: 'full',
     status: 'pending',
     initiatedAt: DateTime.now(),
-    delivery: const ManualPaymentDeliveryRef(
+    delivery: ManualPaymentDeliveryRef(
       id: 100,
       trackingId: 'ODS-TEST-1',
       serviceType: 'receive',
       status: 'pending_payment',
+      totalAmount: remainingBalance,
+      remainingBalance: remainingBalance,
     ),
     initiatedBy: const ManualPaymentUserRef(id: 42, name: 'Jane Distributor'),
   );
@@ -87,6 +90,7 @@ Delivery _detailDelivery({int id = 100}) => Delivery(
       discountAmount: 0,
       currency: 'TZS',
       totalAmount: 5000,
+      payments: const [],
     );
 
 class _FakeDeliveryRepo extends DeliveryRepository {
@@ -167,6 +171,23 @@ void main() {
     expect(find.text('Jane Distributor'), findsOneWidget);
     expect(find.text('Approve'), findsOneWidget);
     expect(find.text('Reject'), findsOneWidget);
+  });
+
+  testWidgets('partial approval shows outstanding balance before confirming',
+      (tester) async {
+    final repo = _FakeRepo(
+        listResult: ApiSuccess([
+      _payment(remainingBalance: 8000),
+    ]));
+    await tester.pumpWidget(_wrap(repo: repo));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Remaining: TZS 8000'), findsOneWidget);
+    await tester.tap(find.text('Approve Partial Payment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm Partial Payment'), findsOneWidget);
+    expect(find.textContaining('order will remain awaiting payment'),
+        findsOneWidget);
   });
 
   testWidgets('tapping a manager payment card opens delivery details',

@@ -19,8 +19,7 @@ class DistributorHistoryTab extends ConsumerStatefulWidget {
       _DistributorHistoryTabState();
 }
 
-class _DistributorHistoryTabState
-    extends ConsumerState<DistributorHistoryTab> {
+class _DistributorHistoryTabState extends ConsumerState<DistributorHistoryTab> {
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -101,8 +100,7 @@ class _DistributorHistoryTabState
                           onPressed: () {
                             _searchController.clear();
                             ref
-                                .read(distributorHistoryFilterProvider
-                                    .notifier)
+                                .read(distributorHistoryFilterProvider.notifier)
                                 .state = const DistributorHistoryFilter();
                           },
                           variant: AppButtonVariant.secondary,
@@ -143,6 +141,7 @@ class _DistributorHistoryTabState
         onRefresh: () async {
           try {
             ref.invalidate(distributorHistoryProvider);
+            ref.invalidate(distributorDeliveryDetailProvider(delivery.id));
             return await ref.read(
               distributorDeliveryDetailProvider(delivery.id).future,
             );

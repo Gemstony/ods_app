@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/data/models/delivery.dart';
 import 'package:ods_app/data/models/delivery_item.dart';
+import 'package:ods_app/data/models/payment.dart';
 
 /// Sample JSON for a Receive delivery (pickup branch → distributor).
 /// All service-specific fields that don't apply are null.
@@ -114,8 +115,16 @@ void main() {
   group('DeliveryStatus', () {
     test('fromString maps all 11 statuses', () {
       const values = [
-        'pending_payment', 'paid', 'batched', 'assigned', 'accepted',
-        'picked_up', 'dispatched', 'delivered', 'cancelled', 'failed',
+        'pending_payment',
+        'paid',
+        'batched',
+        'assigned',
+        'accepted',
+        'picked_up',
+        'dispatched',
+        'delivered',
+        'cancelled',
+        'failed',
         'expired',
       ];
       for (final v in values) {
@@ -226,6 +235,45 @@ void main() {
       expect(d.recipientName, isNull);
       expect(d.recipientPhone, isNull);
     });
+  });
+
+  test('detail parses all payments and cumulative totals', () {
+    Map<String, dynamic> payment(int id, int amount, String status) => {
+          'id': id,
+          'delivery_id': 1,
+          'stage': 'full',
+          'amount': amount,
+          'currency': 'TZS',
+          'method': 'manual',
+          'status': status,
+          'reference': 'PAY-$id',
+          'initiated_by': 42,
+          'initiated_at': '2026-12-10T09:00:00+00:00',
+          if (status == 'rejected')
+            'rejection_reason': 'Receipt could not be verified',
+        };
+
+    final delivery = Delivery.fromJson({
+      ..._receiveJson(),
+      'total_amount': 2500,
+      'total_paid': 2500,
+      'remaining_balance': 0,
+      'payments': [
+        payment(1, 2000, 'approved'),
+        payment(2, 500, 'rejected'),
+        payment(3, 500, 'approved'),
+      ],
+    });
+
+    expect(delivery.totalPaid, 2500);
+    expect(delivery.remainingBalance, 0);
+    expect(
+        delivery.paymentHistory.map((item) => item.amount), [2000, 500, 500]);
+    expect(delivery.paymentHistory[0].status, PaymentStatus.completed);
+    expect(delivery.paymentHistory[1].status, PaymentStatus.failed);
+    expect(delivery.paymentHistory[1].failureReason,
+        'Receipt could not be verified');
+    expect(Delivery.fromJson(delivery.toJson()).paymentHistory.length, 3);
   });
 
   group('Delivery.fromJson — Send', () {

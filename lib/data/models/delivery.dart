@@ -125,6 +125,10 @@ class Delivery {
   final double discountAmount;
   final String? discountReason;
   final double? totalAmount;
+  final double amountPaid;
+  final double remainingBalance;
+  final String paymentStatus;
+  final String? rejectionReason;
   final String currency;
 
   final int? riderId;
@@ -158,10 +162,14 @@ class Delivery {
   final DispatcherTicket? dispatcherTicket;
   final bool manualPaymentPending;
 
-  /// The most recent payment attempt, when the detail endpoint embeds
-  /// it. Carries the method used, destination details, and any recorded
-  /// proof (payer name, reference).
+  /// Legacy latest-payment field, retained for older detail API responses.
   final Payment? payment;
+  final List<Payment>? payments;
+
+  List<Payment> get paymentHistory =>
+      payments ?? (payment == null ? const [] : [payment!]);
+
+  double get totalPaid => amountPaid;
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -202,6 +210,10 @@ class Delivery {
     this.busCargoFare,
     this.discountReason,
     this.totalAmount,
+    this.amountPaid = 0,
+    this.remainingBalance = 0,
+    this.paymentStatus = 'unpaid',
+    this.rejectionReason,
     this.riderId,
     this.riderName,
     this.assignedAt,
@@ -224,6 +236,7 @@ class Delivery {
     this.dispatcherTicket,
     this.manualPaymentPending = false,
     this.payment,
+    this.payments,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -302,6 +315,11 @@ class Delivery {
       discountReason: json['discount_reason'] as String?,
       totalAmount:
           json['total_amount'] == null ? null : asDouble(json['total_amount']),
+      amountPaid: asDouble(json['total_paid'] ?? json['amount_paid'] ?? 0),
+      remainingBalance:
+          asDouble(json['remaining_balance'] ?? json['total_amount'] ?? 0),
+      paymentStatus: json['payment_status'] as String? ?? 'unpaid',
+      rejectionReason: json['rejection_reason'] as String?,
       currency: json['currency'] as String? ?? 'TZS',
       riderId: json['rider_id'] == null ? null : asInt(json['rider_id']),
       riderName: rawRider is Map ? asStringOrNull(rawRider['name']) : null,
@@ -333,6 +351,7 @@ class Delivery {
       payment: rawPayment is Map && rawPayment.isNotEmpty
           ? Payment.fromJson(Map<String, dynamic>.from(rawPayment))
           : null,
+      payments: asList(json['payments'], Payment.fromJson),
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
       deletedAt: parseDate(json['deleted_at']),
@@ -368,6 +387,11 @@ class Delivery {
         'discount_amount': discountAmount,
         'discount_reason': discountReason,
         'total_amount': totalAmount,
+        'amount_paid': amountPaid,
+        'total_paid': totalPaid,
+        'remaining_balance': remainingBalance,
+        'payment_status': paymentStatus,
+        'rejection_reason': rejectionReason,
         'currency': currency,
         'rider_id': riderId,
         'assigned_at': assignedAt?.toIso8601String(),
@@ -390,6 +414,7 @@ class Delivery {
         'dispatcher_ticket': dispatcherTicket?.toJson(),
         'manual_payment_pending': manualPaymentPending,
         'payment': payment?.toJson(),
+        'payments': payments?.map((item) => item.toJson()).toList(),
         'created_at': createdAt?.toIso8601String(),
         'updated_at': updatedAt?.toIso8601String(),
         'deleted_at': deletedAt?.toIso8601String(),
@@ -417,7 +442,8 @@ class Delivery {
 
   String get feeSummaryLabel {
     if (isRegional && busCargoFare != null && odsDeliveryFee != null) {
-      return messages.transport(currency, odsDeliveryFee!.toStringAsFixed(0), busCargoFare!.toStringAsFixed(0));
+      return messages.transport(currency, odsDeliveryFee!.toStringAsFixed(0),
+          busCargoFare!.toStringAsFixed(0));
     }
     return totalAmountLabel;
   }

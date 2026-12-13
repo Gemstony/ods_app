@@ -16,7 +16,7 @@ import 'package:ods_app/features/distributor/presentation/widgets/payment_flow_s
 import 'package:ods_app/shared/providers/auth_provider.dart';
 import 'package:ods_app/shared/providers/repository_providers.dart';
 
-Delivery _delivery() => Delivery(
+Delivery _delivery({double remainingBalance = 0}) => Delivery(
       id: 100,
       trackingId: 'ODS-TEST-1',
       distributorId: 42,
@@ -26,6 +26,7 @@ Delivery _delivery() => Delivery(
       discountAmount: 0,
       currency: 'TZS',
       totalAmount: 5000,
+      remainingBalance: remainingBalance,
     );
 
 const _clickPesa = pm.PaymentMethod(
@@ -121,6 +122,7 @@ Widget _host({
   required PaymentRepository repo,
   required void Function(bool?) onResult,
   List<pm.PaymentMethod> methods = _defaultMethods,
+  Delivery? delivery,
 }) {
   return ProviderScope(
     overrides: [
@@ -135,7 +137,8 @@ Widget _host({
           builder: (context) => Center(
             child: ElevatedButton(
               onPressed: () async {
-                final r = await PaymentFlowSheet.show(context, _delivery());
+                final r = await PaymentFlowSheet.show(
+                    context, delivery ?? _delivery());
                 onResult(r);
               },
               child: const Text('Open'),
@@ -176,8 +179,7 @@ void main() {
     expect(find.text('Bank Transfer'), findsOneWidget);
   });
 
-  testWidgets('hides USSD section when ClickPesa is inactive',
-      (tester) async {
+  testWidgets('hides USSD section when ClickPesa is inactive', (tester) async {
     await tester.pumpWidget(_host(
       repo: _FakePaymentRepo(),
       onResult: (_) {},
@@ -247,6 +249,22 @@ void main() {
       find.widgetWithText(TextField, 'Amount paid'),
     );
     expect(amountField.controller?.text, '5000');
+  });
+
+  testWidgets('partial order defaults payment proof to remaining balance',
+      (tester) async {
+    await tester.pumpWidget(_host(
+      repo: _FakePaymentRepo(),
+      onResult: (_) {},
+      delivery: _delivery(remainingBalance: 3000),
+    ));
+    await _openSheet(tester);
+    await _selectMethod(tester, 'Bank Transfer');
+
+    final amountField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Amount paid'),
+    );
+    expect(amountField.controller?.text, '3000');
   });
 
   testWidgets('record requires a payer name', (tester) async {

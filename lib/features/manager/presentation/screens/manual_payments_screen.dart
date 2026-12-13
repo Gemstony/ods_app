@@ -30,10 +30,13 @@ class ManualPaymentsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(forOwner ? context.l10n.manualPaymentApprovals : context.l10n.approvals),
+        title: Text(forOwner
+            ? context.l10n.manualPaymentApprovals
+            : context.l10n.approvals),
       ),
       body: async.when(
-        loading: () => LoadingView(message: context.l10n.loadingPendingPayments),
+        loading: () =>
+            LoadingView(message: context.l10n.loadingPendingPayments),
         error: (_, __) => ErrorView(
           message: context.l10n.couldNotLoadPendingPayments,
           onRetry: () => ref.invalidate(provider),
@@ -155,6 +158,13 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
               ),
               if (p.delivery != null) ...[
                 const SizedBox(height: AppSpacing.sm),
+                Text(
+                  '${context.l10n.orderTotal}: ${p.currency} ${p.delivery!.totalAmount.toStringAsFixed(0)}'
+                  '  |  ${context.l10n.alreadyPaid}: ${p.currency} ${p.delivery!.amountPaid.toStringAsFixed(0)}'
+                  '  |  ${context.l10n.remainingDue}: ${p.currency} ${p.delivery!.remainingBalance.toStringAsFixed(0)}',
+                  style: text.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
                     Icon(
@@ -288,7 +298,10 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
                                 color: Colors.white,
                               ),
                             )
-                          : Text(context.l10n.approve),
+                          : Text(p.delivery != null &&
+                                  p.amount < p.delivery!.remainingBalance
+                              ? context.l10n.approvePartialPayment
+                              : context.l10n.approve),
                     ),
                   ),
                 ],
@@ -345,9 +358,14 @@ class _PendingPaymentCardState extends ConsumerState<_PendingPaymentCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(messages.approvePayment),
+        title: Text(widget.payment.delivery != null &&
+                widget.payment.amount <
+                    widget.payment.delivery!.remainingBalance
+            ? context.l10n.confirmPartialPayment
+            : messages.approvePayment),
         content: Text(
-          messages.confirmThatYouHaveReceivedInFor(widget.payment.amountLabel, widget.payment.methodLabel.toLowerCase(), widget.payment.delivery?.trackingId ?? messages.thisDelivery),
+          '${messages.confirmThatYouHaveReceivedInFor(widget.payment.amountLabel, widget.payment.methodLabel.toLowerCase(), widget.payment.delivery?.trackingId ?? messages.thisDelivery)}'
+          '${widget.payment.delivery != null && widget.payment.amount < widget.payment.delivery!.remainingBalance ? "\n\n${context.l10n.partialApprovalNotice}" : ""}',
         ),
         actions: [
           TextButton(

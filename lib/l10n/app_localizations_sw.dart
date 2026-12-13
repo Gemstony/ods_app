@@ -3886,4 +3886,35 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get noPaymentMethodsAvailable =>
       'Hakuna njia za malipo zinazopatikana bado.';
+
+  @override
+  String get partialPayment => 'Malipo ya Sehemu';
+
+  @override
+  String get paymentRejectedBadge => 'Malipo Yamekataliwa';
+
+  @override
+  String get orderTotal => 'Jumla ya oda';
+
+  @override
+  String get totalPaid => 'Jumla Iliyolipwa';
+
+  @override
+  String get paymentHistory => 'Historia ya Malipo';
+
+  @override
+  String get alreadyPaid => 'Imelipwa';
+
+  @override
+  String get remainingDue => 'Iliyobaki';
+
+  @override
+  String get approvePartialPayment => 'Idhinisha Malipo ya Sehemu';
+
+  @override
+  String get confirmPartialPayment => 'Thibitisha Malipo ya Sehemu';
+
+  @override
+  String get partialApprovalNotice =>
+      'Uidhinishaji huu unarekodi malipo ya sehemu. Oda itaendelea kusubiri malipo.';
 }

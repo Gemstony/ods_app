@@ -54,6 +54,8 @@ enum PaymentStatus {
   unknown;
 
   static PaymentStatus fromString(String value) {
+    if (value == 'approved') return PaymentStatus.completed;
+    if (value == 'rejected') return PaymentStatus.failed;
     return PaymentStatus.values.firstWhere(
       (s) => s.name == value,
       orElse: () => PaymentStatus.unknown,
@@ -176,7 +178,7 @@ class Payment {
     this.updatedAt,
   });
 
-   factory Payment.fromJson(Map<String, dynamic> json) {
+  factory Payment.fromJson(Map<String, dynamic> json) {
     final rawUssd = json['ussd'];
     final rawMethod = json['payment_method'];
     return Payment(
@@ -201,14 +203,14 @@ class Payment {
       providerReference: json['provider_reference'] as String?,
       // Defensive: some payloads (e.g. manual payment responses) may
       // omit `initiated_by`. `asInt(null)` would throw FormatException.
-      initiatedBy: json['initiated_by'] == null
-          ? 0
-          : asInt(json['initiated_by']),
+      initiatedBy:
+          json['initiated_by'] == null ? 0 : asInt(json['initiated_by']),
       initiatedAt: parseDate(json['initiated_at']) ?? DateTime.now(),
       paidAt: parseDate(json['paid_at']),
       failedAt: parseDate(json['failed_at']),
       expiresAt: parseDate(json['expires_at']),
-      failureReason: json['failure_reason'] as String?,
+      failureReason:
+          (json['rejection_reason'] ?? json['failure_reason']) as String?,
       metadata: asMap(json['metadata']),
       ussd: rawUssd is Map
           ? PaymentUssd.fromJson(Map<String, dynamic>.from(rawUssd))

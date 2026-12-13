@@ -1185,5 +1185,15 @@
   "waysToPayForDeliveries": "Njia unazoweza kutumia kulipia usafirishaji wako.",
   "payTo": "Lipa kwa",
   "online": "Mtandaoni",
-  "noPaymentMethodsAvailable": "Hakuna njia za malipo zinazopatikana bado."
+  "noPaymentMethodsAvailable": "Hakuna njia za malipo zinazopatikana bado.",
+  "partialPayment": "Malipo ya Sehemu",
+  "paymentRejectedBadge": "Malipo Yamekataliwa",
+  "orderTotal": "Jumla ya oda",
+  "totalPaid": "Jumla Iliyolipwa",
+  "paymentHistory": "Historia ya Malipo",
+  "alreadyPaid": "Imelipwa",
+  "remainingDue": "Iliyobaki",
+  "approvePartialPayment": "Idhinisha Malipo ya Sehemu",
+  "confirmPartialPayment": "Thibitisha Malipo ya Sehemu",
+  "partialApprovalNotice": "Uidhinishaji huu unarekodi malipo ya sehemu. Oda itaendelea kusubiri malipo."
 }
