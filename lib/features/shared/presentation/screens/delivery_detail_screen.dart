@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ods_app/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +56,9 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
   late Delivery _delivery;
   bool _manualPaymentPending = false;
   bool _loadingPaymentHistory = false;
+  Timer? _clickPesaPoll;
+  bool _checkingClickPesa = false;
+  int _pollAttempts = 0;
 
   @override
   void initState() {
@@ -68,13 +73,72 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
         if (mounted) _refreshLatestDelivery();
       });
     }
+    if (widget.delivery.payments != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateClickPesaPolling();
+      });
+    }
   }
 
   @override
   void didUpdateWidget(covariant DeliveryDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.delivery.id != widget.delivery.id) {
+      _clickPesaPoll?.cancel();
+      _pollAttempts = 0;
       _delivery = widget.delivery;
+      _updateClickPesaPolling();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clickPesaPoll?.cancel();
+    super.dispose();
+  }
+
+  payment_model.Payment? get _latestClickPesa {
+    final payments = _delivery.payments;
+    if (payments == null) return null;
+    for (final payment in payments.reversed) {
+      if (payment.method == payment_model.PaymentMethod.clickpesa) {
+        return payment;
+      }
+    }
+    return null;
+  }
+
+  void _updateClickPesaPolling() {
+    final payment = _latestClickPesa;
+    if (payment == null || !payment.status.isInFlight) {
+      _clickPesaPoll?.cancel();
+      _clickPesaPoll = null;
+      _pollAttempts = 0;
+    } else if (_clickPesaPoll == null && _pollAttempts < 120) {
+      _clickPesaPoll = Timer.periodic(const Duration(seconds: 5), (_) {
+        _checkClickPesa();
+      });
+    }
+  }
+
+  Future<void> _checkClickPesa() async {
+    final payment = _latestClickPesa;
+    if (_checkingClickPesa || payment == null || !payment.status.isInFlight) {
+      return;
+    }
+    _checkingClickPesa = true;
+    try {
+      final result =
+          await ref.read(paymentRepositoryProvider).refresh(payment.id);
+      if (!mounted) return;
+      if (result.isSuccess) await _refreshLatestDelivery();
+    } finally {
+      _checkingClickPesa = false;
+      _pollAttempts++;
+      if (_pollAttempts >= 120) {
+        _clickPesaPoll?.cancel();
+        _clickPesaPoll = null;
+      }
     }
   }
 
@@ -90,6 +154,7 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
           _manualPaymentPending = updated.manualPaymentPending;
         }
       });
+      _updateClickPesaPolling();
       return updated;
     } catch (_) {
       if (mounted) setState(() => _loadingPaymentHistory = false);
@@ -162,6 +227,37 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
               manualPaymentPending:
                   _manualPaymentPending || d.manualPaymentPending,
             ),
+            if (widget.showDistributorPayment &&
+                _latestClickPesa != null &&
+                (_latestClickPesa!.status.isInFlight ||
+                    _latestClickPesa!.status ==
+                        payment_model.PaymentStatus.failed ||
+                    _latestClickPesa!.status ==
+                        payment_model.PaymentStatus.cancelled ||
+                    _latestClickPesa!.status ==
+                        payment_model.PaymentStatus.expired) &&
+                d.status == DeliveryStatus.pending_payment) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _SurfaceCard(children: [
+                Text(
+                  _latestClickPesa!.status.isInFlight
+                      ? 'ClickPesa pending: check your phone and enter your PIN.'
+                      : 'ClickPesa ${_latestClickPesa!.status.displayLabel}: '
+                          '${_latestClickPesa!.failureReason ?? "Please try again."}',
+                  style: TextStyle(
+                    color: _latestClickPesa!.status.isInFlight
+                        ? AppColors.warning
+                        : AppColors.error,
+                  ),
+                ),
+                if (_latestClickPesa!.status.isInFlight)
+                  TextButton.icon(
+                    onPressed: _checkingClickPesa ? null : _checkClickPesa,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(context.l10n.refreshStatus),
+                  ),
+              ]),
+            ],
             if (d.status == DeliveryStatus.pending_payment &&
                 (d.paymentStatus == 'partial' ||
                     d.paymentStatus == 'rejected')) ...[
@@ -748,9 +844,9 @@ class _HeaderCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.hourglass_top_rounded,
+                  const Icon(Icons.hourglass_top_rounded,
                       size: 16, color: AppColors.warning),
-                  SizedBox(width: AppSpacing.xs),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(context.l10n.manualPaymentPendingApproval),
                 ],
               ),
@@ -1412,7 +1508,10 @@ class _PaymentHistoryItem extends StatelessWidget {
         (payment.method == payment_model.PaymentMethod.cash ||
             payment.method == payment_model.PaymentMethod.manual);
     final label = switch (payment.status) {
-      payment_model.PaymentStatus.completed => context.l10n.approved,
+      payment_model.PaymentStatus.completed =>
+        payment.method == payment_model.PaymentMethod.clickpesa
+            ? context.l10n.paid
+            : context.l10n.approved,
       payment_model.PaymentStatus.pending ||
       payment_model.PaymentStatus.processing =>
         context.l10n.pending,
@@ -1475,7 +1574,9 @@ class _PaymentHistoryItem extends StatelessWidget {
             label: context.l10n.paymentReference,
             value: payment.paymentReference!.trim(),
           ),
-        if (rejected && _hasText(payment.failureReason))
+        if ((rejected ||
+                payment.method == payment_model.PaymentMethod.clickpesa) &&
+            _hasText(payment.failureReason))
           _KeyValueRow(
             label: context.l10n.reason,
             value: payment.failureReason!.trim(),

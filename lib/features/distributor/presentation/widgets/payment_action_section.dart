@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/models/delivery.dart';
+import '../../../../data/models/payment.dart' as payment_model;
 import '../../../../widgets/widgets.dart';
 import 'payment_flow_sheet.dart';
 
@@ -50,6 +51,12 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
             : messages.paymentStatusUpdated(latestDelivery.status.displayLabel);
       } else if (latestDelivery.manualPaymentPending) {
         message = messages.paymentIsStillAwaitingManagerApproval;
+      } else if (latestDelivery.payments?.any((payment) =>
+              payment.method == payment_model.PaymentMethod.clickpesa &&
+              payment.status.isInFlight) ==
+          true) {
+        message =
+            'ClickPesa is still pending. Check your phone and enter your PIN.';
       } else {
         message = messages.noManualPaymentIsAwaitingApprovalYouMayRetry;
       }
@@ -73,6 +80,10 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
 
     final isManualPaymentPending =
         widget.manualPaymentPending || delivery.manualPaymentPending;
+    final isClickPesaPending = delivery.payments?.any((payment) =>
+            payment.method == payment_model.PaymentMethod.clickpesa &&
+            payment.status.isInFlight) ==
+        true;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -92,7 +103,9 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
               Text(
                 isManualPaymentPending
                     ? context.l10n.manualPaymentPending
-                    : context.l10n.paymentRequired,
+                    : isClickPesaPending
+                        ? context.l10n.waitingForConfirmation
+                        : context.l10n.paymentRequired,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -103,37 +116,42 @@ class _PaymentActionSectionState extends State<PaymentActionSection> {
           Text(
             isManualPaymentPending
                 ? context.l10n.yourManualPaymentRequestIsWaitingForApprovalCheck
-                : context.l10n.completePaymentToUnlockThisDeliveryForProcessing,
+                : isClickPesaPending
+                    ? context.l10n.enterYourPinOnTheUssdPromptToConfirm
+                    : context
+                        .l10n.completePaymentToUnlockThisDeliveryForProcessing,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceMuted,
                 ),
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: isManualPaymentPending
+            label: isManualPaymentPending || isClickPesaPending
                 ? _checkingStatus
                     ? context.l10n.checkingStatus
                     : context.l10n.checkPaymentStatus
                 : context.l10n.pay(
                     '${delivery.currency} ${delivery.remainingBalance.toStringAsFixed(0)}'),
-            icon: isManualPaymentPending
+            icon: isManualPaymentPending || isClickPesaPending
                 ? Icons.refresh_rounded
                 : Icons.payment_rounded,
-            variant: isManualPaymentPending
+            variant: isManualPaymentPending || isClickPesaPending
                 ? AppButtonVariant.secondary
                 : AppButtonVariant.primary,
             isLoading: _checkingStatus,
-            onPressed: isManualPaymentPending
+            onPressed: isManualPaymentPending || isClickPesaPending
                 ? _checkingStatus
                     ? null
                     : _checkPaymentStatus
                 : () async {
-                    final success = await PaymentFlowSheet.show(
+                    await PaymentFlowSheet.show(
                       context,
                       delivery,
                       onManualPaymentPending: widget.onManualPaymentPending,
                     );
-                    if (success == true) await widget.onRefresh();
+                    // The push can finish after this sheet closes; keep its
+                    // pending row visible and let the detail screen poll.
+                    await widget.onRefresh();
                   },
           ),
           if (_checkingStatus) ...[

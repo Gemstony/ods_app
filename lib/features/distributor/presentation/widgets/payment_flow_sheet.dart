@@ -104,8 +104,9 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         }
         if (next is PaymentFlowSuccess && _preFilled == false) {
           _preFilled = true;
+          final navigator = Navigator.of(context);
           Future.delayed(const Duration(milliseconds: 900), () {
-            if (mounted) Navigator.of(context).pop(true);
+            if (mounted && navigator.canPop()) navigator.pop(true);
           });
         }
       },
@@ -290,8 +291,18 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
             inputFormatters: tanzaniaPhoneInputFormatters,
             decoration: InputDecoration(
               hintText: context.l10n.label0712345678Or255712345678,
-              prefixIcon: Icon(Icons.phone_rounded),
-              border: OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.phone_rounded),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _amountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: context.l10n.amount,
+              prefixIcon: const Icon(Icons.payments_outlined),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -417,10 +428,22 @@ class _PaymentFlowSheetState extends ConsumerState<PaymentFlowSheet> {
         ));
       return;
     }
+    final amount = double.tryParse(
+      _amountController.text.trim().replaceAll(',', ''),
+    );
+    final due = widget.delivery.remainingBalance > 0
+        ? widget.delivery.remainingBalance
+        : widget.delivery.totalAmount ?? 0;
+    if (amount == null || amount <= 0 || amount > due) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.enterAValidNumber)));
+      return;
+    }
     final phone = _normalizePhone(rawPhone);
     ref
         .read(paymentFlowProvider(widget.delivery.id).notifier)
-        .initiate(phoneNumber: phone);
+        .initiate(phoneNumber: phone, amount: amount);
   }
 
   void _onManualRecord(pm.PaymentMethod method) {

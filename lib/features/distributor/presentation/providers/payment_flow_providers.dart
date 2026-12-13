@@ -85,6 +85,7 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
   Future<void> initiate({
     required String phoneNumber,
     PaymentStage stage = PaymentStage.full,
+    double? amount,
   }) async {
     _cancelTimers();
     state = PaymentFlowBusy(messages.sendingUssdPrompt);
@@ -94,6 +95,7 @@ class PaymentFlowNotifier extends StateNotifier<PaymentFlowState> {
       deliveryId: deliveryId,
       phoneNumber: phoneNumber,
       stage: stage,
+      amount: amount,
     );
 
     if (_disposed) return;

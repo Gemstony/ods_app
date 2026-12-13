@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ods_app/core/config/app_config.dart';
 import 'package:ods_app/core/theme/app_theme.dart';
 import 'package:ods_app/data/models/delivery.dart';
+import 'package:ods_app/data/models/payment.dart' as payment_model;
 import 'package:ods_app/features/distributor/presentation/widgets/payment_action_section.dart';
 import 'package:ods_app/widgets/app_button.dart';
 
@@ -13,6 +14,7 @@ Delivery _delivery({
   DeliveryStatus status = DeliveryStatus.pending_payment,
   double? totalAmount = 5000,
   bool manualPaymentPending = false,
+  List<payment_model.Payment>? payments,
 }) {
   return Delivery(
     id: 1,
@@ -24,7 +26,9 @@ Delivery _delivery({
     discountAmount: 0,
     currency: 'TZS',
     totalAmount: totalAmount,
+    remainingBalance: totalAmount ?? 0,
     manualPaymentPending: manualPaymentPending,
+    payments: payments,
   );
 }
 
@@ -69,6 +73,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pay TZS 7500'), findsOneWidget);
+  });
+
+  testWidgets(
+      'pending ClickPesa asks for PIN and offers status check, not retry',
+      (tester) async {
+    final payment = payment_model.Payment.fromJson({
+      'id': 3,
+      'delivery_id': 1,
+      'stage': 'full',
+      'amount': 5000,
+      'currency': 'TZS',
+      'method': 'clickpesa',
+      'status': 'processing',
+      'reference': 'PAY-3',
+      'initiated_at': '2026-12-13T10:00:00Z',
+    });
+    await tester.pumpWidget(_wrap(
+      delivery: _delivery(payments: [payment]),
+      onRefresh: () async {},
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Waiting for confirmation'), findsWidgets);
+    expect(find.text('Check payment status'), findsOneWidget);
+    expect(find.text('Pay TZS 5000'), findsNothing);
   });
 
   testWidgets('renders nothing when delivery is paid', (tester) async {

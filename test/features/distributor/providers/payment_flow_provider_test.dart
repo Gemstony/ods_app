@@ -46,16 +46,19 @@ class _FakePaymentRepo extends PaymentRepository {
   int refreshCalls = 0;
   String? lastInitiatePhone;
   int? lastInitiateDeliveryId;
+  double? lastInitiateAmount;
 
   @override
   Future<ApiResult<Payment>> initiate({
     required int deliveryId,
     String? phoneNumber,
     PaymentStage stage = PaymentStage.full,
+    double? amount,
   }) async {
     initiateCalls++;
     lastInitiateDeliveryId = deliveryId;
     lastInitiatePhone = phoneNumber;
+    lastInitiateAmount = amount;
     return initiateResult ??
         ApiSuccess(_payment(status: PaymentStatus.processing));
   }

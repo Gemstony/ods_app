@@ -14,6 +14,7 @@ class PaymentRepository {
     required int deliveryId,
     String? phoneNumber,
     PaymentStage stage = PaymentStage.full,
+    double? amount,
   }) {
     return ApiResult.guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -23,6 +24,7 @@ class PaymentRepository {
           if (phoneNumber != null && phoneNumber.isNotEmpty)
             'phone_number': phoneNumber,
           'stage': stage.name,
+          if (amount != null) 'amount': amount,
         },
       );
       return Payment.fromJson(_extractData(response));

@@ -70,6 +70,7 @@ class _FakePaymentRepo extends PaymentRepository {
     required int deliveryId,
     String? phoneNumber,
     PaymentStage stage = PaymentStage.full,
+    double? amount,
   }) async {
     initiateCalls++;
     initiatedPhone = phoneNumber;

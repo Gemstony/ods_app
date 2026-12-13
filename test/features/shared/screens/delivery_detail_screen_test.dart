@@ -865,4 +865,36 @@ void main() {
     expect(find.text('TZS 0'), findsOneWidget);
     expect(find.text('TZS 500'), findsOneWidget);
   });
+
+  testWidgets('failed ClickPesa attempt shows reason and remains retryable',
+      (tester) async {
+    _useLargeViewport(tester);
+    final failed = Payment(
+      id: 20,
+      deliveryId: 1,
+      stage: PaymentStage.full,
+      amount: 2000,
+      currency: 'TZS',
+      method: PaymentMethod.clickpesa,
+      status: PaymentStatus.cancelled,
+      failureReason: 'Customer declined',
+      reference: 'PAY-20',
+      initiatedBy: 42,
+      initiatedAt: DateTime(2026, 12, 12, 9),
+    );
+    await tester.pumpWidget(ProviderScope(
+        child: _wrap(DeliveryDetailScreen(
+      delivery: _delivery(
+        status: DeliveryStatus.pending_payment,
+        remainingBalance: 2000,
+        payments: [failed],
+      ),
+      showDistributorPayment: true,
+    ))));
+    await tester.pump();
+
+    expect(find.textContaining('ClickPesa Cancelled: Customer declined'),
+        findsOneWidget);
+    expect(find.text('Pay TZS 2000'), findsOneWidget);
+  });
 }
